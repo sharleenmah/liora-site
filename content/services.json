@@ -25,7 +25,13 @@
     "desc": "Elegant, candid coverage of your wedding day, capturing the emotion, details and quiet moments, followed with professional editing.",
     "price": "FROM £650",
     "link": "/pricing#wedding-photography",
-    "img": "/media/images/img0743.jpg"
+    "img": "/media/images/img4593-1.jpg"
+  },
+  {
+    "name": "READY MADE PRINTS",
+    "desc": "Inspired by music, film, sports and contemporary visual culture, each print is a statement artwork: bold enough to stand alone, yet versatile enough to complement any room.",
+    "price": "FROM £10",
+    "img": "/media/images/stranger-things-mockup-3-1-1.jpg"
   },
   {
     "name": "CUSTOM POSTER DESIGN",
@@ -56,11 +62,5 @@
     "price": "FROM £650",
     "link": "/pricing#web-design",
     "img": "/media/images/macbook-1.jpg"
-  },
-  {
-    "name": "READY MADE PRINTS",
-    "desc": "Inspired by music, film, sports and contemporary visual culture, each print is a statement artwork: bold enough to stand alone, yet versatile enough to complement any room.",
-    "price": "FROM £10",
-    "img": "/media/images/stranger-things-mockup-3-1-1.jpg"
   }
 ]
