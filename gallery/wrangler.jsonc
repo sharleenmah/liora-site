@@ -1,0 +1,37 @@
+{
+  // LIORA client galleries: a separate Worker from the main website,
+  // served at gallery.lioracreativestudio.com
+  "name": "liora-gallery",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+
+  // The gallery pages (client gallery + private admin page)
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+
+  // Where the photos and gallery details are kept (create this bucket first, see SETUP.md)
+  "r2_buckets": [
+    { "binding": "GALLERY", "bucket_name": "liora-galleries" }
+  ],
+
+  // Runs every hour: sends the 7-day and 48-hour reminder emails and deletes expired galleries
+  "triggers": { "crons": ["0 * * * *"] },
+
+  // Puts the gallery on its own address
+  "routes": [
+    { "pattern": "gallery.lioracreativestudio.com", "custom_domain": true }
+  ],
+
+  "vars": {
+    "SITE_URL": "https://lioracreativestudio.com",
+    "GALLERY_URL": "https://gallery.lioracreativestudio.com",
+    "FROM_EMAIL": "LIORA Creative Studio <gallery@lioracreativestudio.com>"
+    // Secrets (never put these in this file): ADMIN_PASSWORD, SESSION_SECRET, RESEND_API_KEY
+    // Optional setting in the Cloudflare dashboard: REPLY_TO (the email address client replies go to)
+  }
+}
