@@ -1,47 +1,51 @@
-:root{--char:#2B2B2D;--yel:#F4C430;--paper:#F3F1EA;--line:rgba(43,43,45,.14);--mute:#6d6d70}
+/* LIORA gallery: matches the main website (charcoal, grain, yellow, Bodoni + Jost) */
+:root{--char:#2B2B2D;--yel:#F4C430;--paper:#F3F1EA;--line:rgba(243,241,234,.16);--mute:rgba(243,241,234,.62);--card:rgba(24,24,26,.72);--yline:rgba(244,196,48,.5)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--char);font-family:'Jost',system-ui,sans-serif;font-weight:400;line-height:1.5}
-h1,h2,h3{font-family:'Bodoni Moda',Georgia,serif;font-weight:500;margin:0;line-height:1.15}
+body{margin:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.58'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.2'/%3E%3C/svg%3E"),var(--char);color:var(--paper);font:300 1.05rem/1.7 "Jost",system-ui,sans-serif;overflow-x:hidden;min-height:100vh}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.01em;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
+::selection{background:var(--yel);color:var(--char)}
 [hidden]{display:none!important}
+.sm{font:400 .78rem "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase}
 
-.top{background:var(--char);color:var(--paper);display:flex;align-items:center;gap:14px;padding:14px 24px}
-.top img{height:30px;width:auto;display:block}
-.top .brand{font-family:'Bodoni Moda',serif;letter-spacing:.38em;font-size:17px;color:var(--yel);font-weight:500}
+.top{display:flex;align-items:center;gap:14px;padding:16px clamp(16px,4vw,56px);position:relative;z-index:5}
+.logo{display:block;width:66px;height:50px;background:var(--yel);-webkit-mask:url(/mark.png) left center/contain no-repeat;mask:url(/mark.png) left center/contain no-repeat}
+.top a.logo{background:var(--yel);padding:0;font-size:0}.top a.logo::after{display:none}
 .top .sp{flex:1}
-.top a,.top button.lnk{color:var(--paper);opacity:.75;font-size:14px;text-decoration:none;background:none;border:0;padding:0}
-.top a:hover,.top button.lnk:hover{opacity:1}
+.top a,.top button.lnk{font:400 .78rem "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--paper);text-decoration:none;background:none;border:0;padding:0;position:relative}
+.top a::after,.top button.lnk::after{content:"";position:absolute;left:0;right:100%;bottom:-5px;height:1px;background:var(--yel);transition:right .35s}
+.top a:hover::after,.top button.lnk:hover::after{right:0}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--char);background:transparent;color:var(--char);border-radius:999px;padding:9px 18px;font-size:15px;font-weight:500;letter-spacing:.02em;transition:background .15s,color .15s,transform .1s;white-space:nowrap;text-decoration:none}
-.btn:hover{background:var(--char);color:var(--paper)}
-.btn:active{transform:scale(.98)}
-.btn.pri{background:var(--yel);border-color:var(--yel);color:var(--char)}
-.btn.pri:hover{background:#e6b61f;border-color:#e6b61f;color:var(--char)}
-.btn.dark{background:var(--char);color:var(--yel)}
-.btn.dark:hover{background:#000}
-.btn.sm{padding:6px 13px;font-size:13.5px}
-.btn.danger{border-color:#a33;color:#a33}
-.btn.danger:hover{background:#a33;color:#fff}
-.btn[disabled]{opacity:.45;pointer-events:none}
-.btn.on{background:var(--char);color:var(--yel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--yel);background:transparent;color:var(--yel);padding:.8rem 1.5rem;font:400 .78rem "Jost",sans-serif;letter-spacing:.2em;text-transform:uppercase;transition:background .3s,color .3s,transform .3s;white-space:nowrap;text-decoration:none;border-radius:0}
+.btn:hover{background:var(--yel);color:var(--char);transform:translateY(-2px)}
+.btn.pri{background:var(--yel);color:var(--char)}
+.btn.pri:hover{background:var(--paper);border-color:var(--paper)}
+.btn.dark{background:var(--yel);color:var(--char)}
+.btn.sm{padding:.55rem 1rem;font-size:.7rem}
+.btn.danger{border-color:#e07a7a;color:#e07a7a}
+.btn.danger:hover{background:#e07a7a;color:var(--char)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.on{background:var(--yel);color:var(--char)}
 
-.field{display:block;margin:0 0 14px}
-.field>span{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
-.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:6px;background:#fff;font-size:16px}
-.field input:focus,.field select:focus{outline:none;border-color:var(--char)}
-.err{color:#a33;font-size:14.5px;min-height:1.3em;margin:6px 0 0}
+.field{display:block;margin:0 0 16px}
+.field>span{display:block;font:400 .72rem "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.field input,.field select{width:100%;padding:.8rem .9rem;border:1px solid var(--line);border-radius:0;background:rgba(0,0,0,.28);color:var(--paper);font-size:1rem}
+.field input:focus,.field select:focus{outline:none;border-color:var(--yel);background:rgba(0,0,0,.4)}
+.err{color:#ff9b9b;font-size:.92rem;min-height:1.3em;margin:8px 0 0}
 
-.card{background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 30px rgba(0,0,0,.06)}
+.card{background:var(--card);border:1px solid var(--yline);border-radius:4px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--char);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--yel);color:var(--char);padding:.8rem 1.4rem;font:400 .82rem "Jost",sans-serif;letter-spacing:.08em;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-.modal{position:fixed;inset:0;background:rgba(20,20,22,.6);display:flex;align-items:center;justify-content:center;padding:18px;z-index:150}
-.modal .card{max-width:440px;width:100%;padding:30px 28px;position:relative}
-.modal h2{font-size:26px;margin-bottom:10px}
-.modal p{margin:0 0 16px;color:#444}
-.modal .x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;line-height:1;color:var(--mute)}
-.fine{font-size:13px;color:var(--mute);margin-top:12px}
+.modal{position:fixed;inset:0;background:rgba(10,10,12,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:150;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal .card{max-width:440px;width:100%;padding:34px 30px;position:relative;background:var(--char)}
+.modal h2{font-size:clamp(1.7rem,4vw,2.1rem);margin-bottom:10px;color:var(--yel)}
+.modal p{margin:0 0 16px;color:var(--paper)}
+.modal .x{position:absolute;top:10px;right:16px;background:none;border:0;font-size:1.8rem;line-height:1;color:var(--mute)}
+.modal .x:hover{color:var(--yel)}
+.fine{font-size:.82rem;color:var(--mute);margin-top:14px;line-height:1.55}
+.fine a{color:var(--yel);border-bottom:1px solid var(--yel);text-decoration:none}

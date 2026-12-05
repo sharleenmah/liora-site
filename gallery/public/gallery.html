@@ -12,11 +12,10 @@
 <link rel="stylesheet" href="/gallery.css">
 </head>
 <body>
-<header class="top">
-  <img src="/mark.png" alt="">
-  <span class="brand">LIORA</span>
+<header class="top" id="topbar">
+  <a href="https://lioracreativestudio.com" class="logo" aria-label="LIORA Creative Studio"></a>
   <span class="sp"></span>
-  <a href="https://lioracreativestudio.com">lioracreativestudio.com</a>
+  <a href="https://lioracreativestudio.com">Visit website</a>
 </header>
 
 <!-- message screens (loading, not found, expired) -->
@@ -26,24 +25,31 @@
 </main>
 
 <!-- password -->
-<main id="login" class="center" hidden>
-  <p class="eyebrow" id="loginClient"></p>
-  <h1 id="loginTitle"></h1>
-  <form id="loginForm" class="card loginbox" autocomplete="off">
-    <label class="field"><span>Gallery password</span>
-      <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></label>
-    <button class="btn pri" style="width:100%">View my photos</button>
-    <p class="err" id="loginErr" role="alert"></p>
-  </form>
-  <p class="fine">Lost your password? Check the email I sent you, or just get in touch.</p>
+<main id="login" class="gate" hidden>
+  <div class="cover" id="gateCover"></div>
+  <div class="gateIn">
+    <div class="biglogo" role="img" aria-label="LIORA Creative Studio"></div>
+    <p class="eyebrow sm" id="loginClient"></p>
+    <h1 id="loginTitle"></h1>
+    <form id="loginForm" class="card loginbox" autocomplete="off">
+      <label class="field"><span>Gallery password</span>
+        <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required></label>
+      <button class="btn pri" style="width:100%">View my photos</button>
+      <p class="err" id="loginErr" role="alert"></p>
+    </form>
+    <p class="fine">Lost your password? Check the email I sent you, or <a href="https://lioracreativestudio.com/contact">get in touch</a>.</p>
+  </div>
 </main>
 
 <!-- gallery -->
 <main id="app" hidden>
-  <section class="hero">
-    <p class="eyebrow" id="heroClient"></p>
+  <section class="hero" id="hero">
+    <div class="cover" id="heroCover"></div>
+    <div class="heroIn">
+    <p class="eyebrow sm" id="heroClient"></p>
     <h1 id="heroTitle"></h1>
     <p class="expiry" id="expiry"></p>
+    </div>
   </section>
 
   <div class="bar" id="bar">
@@ -70,7 +76,7 @@
 
   <footer class="foot">
     <p>Your gallery is private and will be permanently deleted on <span id="footDate"></span>.</p>
-    <p>&copy; LIORA Creative Studio &middot; <a href="https://lioracreativestudio.com/ts-cs">Terms &amp; privacy</a></p>
+    <p class="sm">&copy; LIORA Creative Studio &middot; <a href="https://lioracreativestudio.com/ts-cs">Terms &amp; privacy policy</a></p>
   </footer>
 </main>
 
@@ -108,7 +114,7 @@
       <input id="emailIn" type="email" autocomplete="email" inputmode="email" required></label>
     <button class="btn pri" style="width:100%">Start download</button>
     <p class="err" id="emailErr" role="alert"></p>
-    <p class="fine">I&rsquo;ll only use this to remind you before this gallery is deleted. No marketing, ever. See the <a href="https://lioracreativestudio.com/ts-cs">privacy policy</a>.</p>
+    <p class="fine">I&rsquo;ll only use this to remind you before this gallery is deleted. No marketing, ever. See the <a href="https://lioracreativestudio.com/ts-cs" target="_blank" rel="noopener">privacy policy</a>.</p>
   </form>
 </div>
 

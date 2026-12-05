@@ -203,7 +203,13 @@ async function api(req, env, ctx, url, p, m) {
     if (!meta) return json({ error: "Gallery not found" }, 404);
     if (Date.now() >= meta.expiresAt) return json({ error: "expired" }, 410);
 
-    if (sub === "/info" && m === "GET") return json({ title: meta.title, client: meta.client || "" });
+    if (sub === "/info" && m === "GET") return json({ title: meta.title, client: meta.client || "", cover: meta.cover || 0 });
+
+    if (sub === "/cover" && m === "GET") {
+      const o = await env.GALLERY.get(`g/${gid}/c/cover`);
+      if (!o) return new Response("Not found", { status: 404 });
+      return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" } });
+    }
 
     if (sub === "/login" && m === "POST") {
       const key = `g/${gid}/rl.json`;
@@ -231,6 +237,7 @@ async function api(req, env, ctx, url, p, m) {
       return json({
         title: meta.title,
         client: meta.client || "",
+        cover: meta.cover || 0,
         expiresAt: meta.expiresAt,
         photos: meta.photos.map((x) => ({ id: x.id, name: x.name, w: x.w, h: x.h, size: x.size })),
         favs,
@@ -465,6 +472,33 @@ async function adminApi(req, env, ctx, url, p, m) {
       }
       await saveMeta(env, meta);
       return json({ ok: true, added, rejected, total: meta.photos.length });
+    }
+
+    if (sub === "/cover" && m === "POST") {
+      const b = await body(req);
+      const ph = meta.photos.find((x) => x.id === clean(b.photoId, 16));
+      if (!ph) return json({ error: "Photo not found" }, 404);
+      const src = await env.GALLERY.get(`g/${gid}/p/${ph.id}`);
+      if (!src) return json({ error: "Preview missing" }, 404);
+      await env.GALLERY.put(`g/${gid}/c/cover`, src.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta.cover = Date.now();
+      meta.coverId = ph.id;
+      await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+    if (sub === "/cover" && m === "PUT") {
+      await env.GALLERY.put(`g/${gid}/c/cover`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta.cover = Date.now();
+      meta.coverId = null;
+      await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+    if (sub === "/cover" && m === "DELETE") {
+      await env.GALLERY.delete(`g/${gid}/c/cover`);
+      meta.cover = 0;
+      meta.coverId = null;
+      await saveMeta(env, meta);
+      return json({ ok: true });
     }
 
     om = sub.match(/^\/photos\/([a-z0-9]{6,16})$/);

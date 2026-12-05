@@ -20,6 +20,13 @@
   }
   function show(id) {
     ["#msg", "#login", "#app"].forEach(function (s) { $(s).hidden = s !== id; });
+    document.body.classList.toggle("gating", id === "#login");
+    window.scrollTo(0, 0);
+  }
+  function setCover(el, v) {
+    if (!v) return;
+    el.style.backgroundImage = 'url("/api/g/' + gid + "/cover?v=" + v + '")';
+    el.classList.add("has");
   }
   function message(t, p) {
     $("#msgT").textContent = t;
@@ -42,6 +49,7 @@
       document.title = j.title + " | LIORA Creative Studio";
       $("#loginTitle").textContent = j.title;
       $("#loginClient").textContent = j.client ? "Gallery for " + j.client : "Private gallery";
+      setCover($("#gateCover"), j.cover);
       return load(true);
     });
   }).catch(function () { message("Something went wrong", "Please refresh the page and try again."); });
@@ -76,6 +84,7 @@
     document.title = j.title + " | LIORA Creative Studio";
     $("#heroTitle").textContent = j.title;
     $("#heroClient").textContent = j.client ? "Gallery for " + j.client : "Your photos";
+    setCover($("#heroCover"), j.cover);
     var days = Math.ceil((j.expiresAt - Date.now()) / 86400000);
     var ex = $("#expiry");
     ex.textContent = days <= 7
