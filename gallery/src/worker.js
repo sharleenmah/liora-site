@@ -196,25 +196,31 @@ function cleanBook(b, meta) {
   const pid = (v) => (typeof v === "string" && ids.has(v) ? v : null);
   const st = bookSettings(meta);
   const spreads = Array.isArray(b.spreads) ? b.spreads.slice(0, Math.floor(st.maxPages / 2)) : [];
+  const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.round(Math.min(hi, Math.max(lo, x)) * 100) / 100 : d; };
+  const cpos = (p) => (p && typeof p === "object" ? { x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, 50), z: num(p.z, 1, 3, 1) } : null);
   const out = {
     size: BOOK_SIZES.includes(b.size) ? b.size : "square",
+    finish: b.finish === "matte" ? "matte" : "satin",
     cover: {
       style: clean(b.cover && b.cover.style, 20) || "full",
+      color: clean(b.cover && b.cover.color, 12) || "ivory",
       title: clean(b.cover && b.cover.title, 80),
       subtitle: clean(b.cover && b.cover.subtitle, 80),
-      photo: pid(b.cover && b.cover.photo)
+      photo: pid(b.cover && b.cover.photo),
+      pos: cpos(b.cover && b.cover.pos)
     },
     spreads: spreads.map((sp) => ({
       layout: clean(sp && sp.layout, 24) || "full",
       flip: !!(sp && sp.flip),
       bg: ["cream", "white", "ink"].includes(sp && sp.bg) ? sp.bg : "cream",
       slots: (Array.isArray(sp && sp.slots) ? sp.slots.slice(0, 9) : []).map(pid),
+      pos: (Array.isArray(sp && sp.pos) ? sp.pos.slice(0, 9) : []).map(cpos),
       texts: (Array.isArray(sp && sp.texts) ? sp.texts.slice(0, 3) : []).map((t) => clean(t, 240))
     }))
   };
   return { book: out };
 }
-const bookPhotoCount = (bk) => (bk.cover.photo ? 1 : 0) + bk.spreads.reduce((n, s) => n + s.slots.filter(Boolean).length, 0);
+const bookPhotoCount = (bk) => (bk.cover.photo && bk.cover.style !== "type" ? 1 : 0) + bk.spreads.reduce((n, s) => n + s.slots.filter(Boolean).length, 0);
 
 const loadBook = (env, gid) => getJSON(env, `g/${gid}/book.json`, { draft: null, order: null });
 const saveBook = (env, gid, v) => putJSON(env, `g/${gid}/book.json`, v);

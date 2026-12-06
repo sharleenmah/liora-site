@@ -46,11 +46,18 @@
           <div class="canvasBox"><div id="canvas" class="canvas"></div></div>
           <button class="navbtn" id="nextSp" aria-label="Next spread">&#8594;</button>
         </div>
+        <div class="adjBar" id="adjBar" hidden>
+          <span class="tlabel sm" style="margin:0">Move &amp; zoom</span>
+          <span class="adjhint">Drag the photo to reposition it.</span>
+          <input type="range" id="adjZoom" min="100" max="300" value="100" aria-label="Zoom">
+          <button class="btn sm" id="adjReset">Reset</button><button class="btn sm pri" id="adjDone">Done</button>
+        </div>
         <p class="spLabel" id="spLabel"></p>
 
         <div class="tools" id="tools">
           <div class="toolrow" id="coverTools" hidden>
             <label class="field mini"><span>Cover style</span><select id="covStyle"></select></label>
+            <div class="field mini"><span>Cover colour</span><div class="swrow" id="covColors"></div></div>
             <label class="field mini"><span>Title</span><input id="covTitle" maxlength="80"></label>
             <label class="field mini"><span>Subtitle</span><input id="covSub" maxlength="80" placeholder="Optional"></label>
           </div>
@@ -101,6 +108,7 @@
       <span class="pvlbl" id="pvLbl"></span>
       <button class="btn sm" id="pvNext">Next &#8594;</button>
     </div>
+    <div class="finishRow"><span class="tlabel sm" style="margin:0">Paper finish</span><span class="seg" id="finishSeg"><button data-fin="matte">Matte</button><button data-fin="satin">Satin</button></span><span class="fine" id="finishNote" style="margin:0"></span></div>
     <p class="fine" style="text-align:center">Click the book or use the arrows to turn the pages. This is a preview of your design; the printed book will have the same layout.</p>
   </section>
 

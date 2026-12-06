@@ -182,7 +182,7 @@ export const bookSizeLabel = (s) => SIZES[s] || SIZES.square;
 
 function bookFacts(order) {
   const b = order.book;
-  return `${b.spreads.length * 2} pages · ${order.photosUsed} photos · ${bookSizeLabel(b.size)}`;
+  return `${b.spreads.length * 2} pages · ${order.photosUsed} photos · ${bookSizeLabel(b.size)} · ${b.finish === "matte" ? "matte" : "satin"} paper`;
 }
 
 export function bookOwnerEmail(env, meta, order, adminLink) {

@@ -14,22 +14,32 @@
     { id: "full", n: "Full spread", s: [[0, 0, 100, 100]] },
     { id: "full-pg", n: "Full page", s: [[0, 0, 50, 100]] },
     { id: "two-full", n: "Two pages", s: [[0, 0, 50, 100], [50, 0, 50, 100]] },
+    { id: "one-framed", n: "Single framed", s: [[8, 12, 34, 76]] },
     { id: "two-framed", n: "Two framed", s: [[7, 13, 36, 74], [57, 13, 36, 74]] },
     { id: "big-two", n: "Large + two", s: [[0, 0, 50, 100], [57, 10, 36, 38], [57, 52, 36, 38]] },
-    { id: "mosaic", n: "Mosaic", s: [[0, 0, 50, 100], [55, 12, 22, 40], [80, 18, 14, 22], [55, 56, 15, 28], [73, 46, 21, 42]] },
     { id: "stack3", n: "Large + three", s: [[0, 0, 50, 100], [55, 10, 38, 24], [55, 38, 38, 24], [55, 66, 38, 24]] },
+    { id: "mosaic", n: "Collage", s: [[0, 0, 50, 100], [54, 10, 20, 50], [54, 62, 20, 28], [76, 10, 20, 28], [76, 40, 20, 50]] },
+    { id: "four-large", n: "Four + large", s: [[4, 8, 21, 41], [27, 8, 21, 41], [4, 51, 21, 41], [27, 51, 21, 41], [50, 0, 50, 100]] },
+    { id: "collage6", n: "Collage of six", s: [[4, 8, 44, 34], [4, 44, 21, 48], [27, 44, 21, 48], [52, 8, 21, 48], [75, 8, 21, 48], [52, 58, 44, 34]] },
     { id: "frame-text", n: "Photo + words", s: [[0, 0, 50, 100], [58, 38, 34, 52]], t: [[58, 17, 34, 14, "sm", "l"]] },
     { id: "quote", n: "Words + photo", s: [[57, 10, 36, 80]], t: [[8, 36, 36, 28, "xl", "c"]] },
     { id: "pano", n: "Panorama", s: [[6, 14, 88, 62]], t: [[6, 80, 88, 8, "md", "c"]] },
     { id: "quad", n: "Four", s: [[6, 14, 41, 34], [53, 14, 41, 34], [6, 52, 41, 34], [53, 52, 41, 34]] },
-    { id: "grid6", n: "Six", s: [[6, 16, 28, 32], [36, 16, 28, 32], [66, 16, 28, 32], [6, 52, 28, 32], [36, 52, 28, 32], [66, 52, 28, 32]] },
+    { id: "six-stack", n: "Six stacked", s: [[6, 10, 40, 24], [6, 37, 40, 24], [6, 64, 40, 24], [54, 10, 40, 24], [54, 37, 40, 24], [54, 64, 40, 24]] },
     { id: "chapter", n: "Words only", s: [], t: [[14, 38, 72, 24, "xl", "c"]] }
   ];
   var LBY = {}; LAYOUTS.forEach(function (l) { LBY[l.id] = l; });
-  var COVERS = [{ id: "full", n: "Full photo" }, { id: "framed", n: "Framed on cream" }, { id: "ink", n: "Charcoal & gold" }];
+  var COVERS = [
+    { id: "full", n: "Full photo, title at bottom" }, { id: "full-center", n: "Full photo, centred title" }, { id: "line", n: "Full photo with fine border" },
+    { id: "framed", n: "Framed photo on colour" }, { id: "split", n: "Photo above, colour band below" }, { id: "small", n: "Small photo on colour" },
+    { id: "type", n: "Title only (no photo)" }, { id: "ink", n: "Charcoal & gold" }
+  ];
+  var PALETTE = { ivory: ["#eeeade", "#2b2b2d", "Ivory"], sand: ["#c8b79b", "#2b2b2d", "Sand"], sage: ["#8a9a84", "#f6f3ea", "Sage"], navy: ["#1f2a44", "#f3f1ea", "Navy"], burgundy: ["#5b1f2b", "#f3e9de", "Burgundy"], charcoal: ["#1d1d1f", "#f3f1ea", "Charcoal"], black: ["#0e0e0f", "#f3f1ea", "Black"] };
+  var COLOR_STYLES = { framed: 1, split: 1, small: 1, type: 1 };
+  var noPhotoCover = function () { return S.book.cover.style === "type"; };
   var SIZES = { square: { n: "Square 8 × 8 in", w: 8, h: 8 }, portrait: { n: "Portrait 8 × 10 in", w: 8, h: 10 }, landscape: { n: "Landscape 10 × 8 in", w: 10, h: 8 } };
 
-  var S = { photos: [], by: {}, favs: new Set(), set: { enabled: true, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" }, book: null, sel: -1, pick: null, tab: "design", filter: "all", status: "", order: null, email: "", client: "", title: "" };
+  var S = { photos: [], by: {}, favs: new Set(), set: { enabled: true, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" }, book: null, sel: -1, pick: null, adj: null, tab: "design", filter: "all", status: "", order: null, email: "", client: "", title: "" };
   var toastT, saveT, saveSeq = 0;
 
   function toast(msg, ms) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, ms || 2800); }
@@ -40,24 +50,41 @@
   /* ---------- book helpers ---------- */
   function specAR() { var z = SIZES[S.book.size] || SIZES.square; return (2 * z.w) / z.h; }
   function pageAR() { var z = SIZES[S.book.size] || SIZES.square; return z.w / z.h; }
-  function newSpread(layout) { var l = LBY[layout || "two-framed"]; return { layout: l.id, flip: false, bg: "cream", slots: l.s.map(function () { return null; }), texts: (l.t || []).map(function () { return ""; }) }; }
-  function defaultBook() { return { size: "square", cover: { style: "full", title: S.title, subtitle: "", photo: null }, spreads: [] }; }
+  function newSpread(layout) { var l = LBY[layout || "two-framed"]; return { layout: l.id, flip: false, bg: "cream", slots: l.s.map(function () { return null; }), pos: l.s.map(function () { return null; }), texts: (l.t || []).map(function () { return ""; }) }; }
+  function defaultBook() { return { size: "square", cover: { style: "full", color: "ivory", title: S.title, subtitle: "", photo: null, pos: null }, finish: "satin", spreads: [] }; }
   function rects(sp) {
     var l = LBY[sp.layout] || LBY.full;
     var fx = function (r) { return sp.flip ? [100 - r[0] - r[2], r[1], r[2], r[3]].concat(r.slice(4)) : r; };
     return { s: l.s.map(fx), t: (l.t || []).map(fx) };
   }
-  function normSpread(sp) { var l = LBY[sp.layout] || LBY.full; while (sp.slots.length < l.s.length) sp.slots.push(null); sp.slots.length = l.s.length; var tl = (l.t || []).length; while (sp.texts.length < tl) sp.texts.push(""); sp.texts.length = tl; return sp; }
-  function usedCount() { var b = S.book; return (b.cover.photo ? 1 : 0) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(Boolean).length; }, 0); }
-  function emptyCount() { var b = S.book; return (b.cover.photo ? 0 : 1) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(function (x) { return !x; }).length; }, 0); }
-  function usedSet() { var u = {}, b = S.book; if (b.cover.photo) u[b.cover.photo] = 1; b.spreads.forEach(function (s) { s.slots.forEach(function (x) { if (x) u[x] = 1; }); }); return u; }
+  function normSpread(sp) { var l = LBY[sp.layout] || LBY.full; while (sp.slots.length < l.s.length) sp.slots.push(null); sp.slots.length = l.s.length; var tl = (l.t || []).length; while (sp.texts.length < tl) sp.texts.push(""); sp.texts.length = tl; sp.pos = sp.pos || []; while (sp.pos.length < l.s.length) sp.pos.push(null); sp.pos.length = l.s.length; return sp; }
+  function usedCount() { var b = S.book; return (b.cover.photo && !noPhotoCover() ? 1 : 0) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(Boolean).length; }, 0); }
+  function emptyCount() { var b = S.book; return (b.cover.photo || noPhotoCover() ? 0 : 1) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(function (x) { return !x; }).length; }, 0); }
+  function usedSet() { var u = {}, b = S.book; if (b.cover.photo && !noPhotoCover()) u[b.cover.photo] = 1; b.spreads.forEach(function (s) { s.slots.forEach(function (x) { if (x) u[x] = 1; }); }); return u; }
   function src(id, kind) { return IMG + kind + "/" + id; }
+
+  /* ---------- photo placement inside a frame: position (x,y in %) and zoom ---------- */
+  function fitImg(id, sar, pos, kind) {
+    var p = S.by[id], ar = p.w / p.h, z = (pos && pos.z) || 1, x = pos && pos.x != null ? pos.x : 50, y = pos && pos.y != null ? pos.y : 50;
+    var wp = Math.max(1, ar / sar) * z * 100, hp = wp * sar / ar;
+    var im = document.createElement("img"); im.alt = ""; im.draggable = false; im.src = src(id, kind);
+    im.style.cssText = "position:absolute;max-width:none;width:" + wp + "%;height:" + hp + "%;left:" + (-(wp - 100) * x / 100) + "%;top:" + (-(hp - 100) * y / 100) + "%";
+    return im;
+  }
+  function getPos(key) { return key === "cover" ? S.book.cover.pos : (S.book.spreads[S.sel].pos || [])[+key] || null; }
+  function setPos(key, v) {
+    if (key === "cover") { S.book.cover.pos = v; return; }
+    var sp = S.book.spreads[S.sel]; sp.pos = sp.pos || []; while (sp.pos.length < sp.slots.length) sp.pos.push(null); sp.pos[+key] = v;
+  }
 
   /* ---------- rendering of pages ---------- */
   // opts: { edit:bool, kind:"t"|"p"|"o"|"auto" }
+  function slotButtons(key, filled) {
+    return '<button class="rm" data-rm="' + key + '" aria-label="Remove photo">&times;</button><button class="adj" data-adj="' + key + '" aria-label="Move and zoom photo" title="Move / zoom photo">&#10021;</button>';
+  }
   function renderSpread(sp, opts) {
     opts = opts || {};
-    var R = rects(sp), el = document.createElement("div");
+    var R = rects(sp), el = document.createElement("div"), ar = specAR();
     el.className = "sp2 " + sp.bg + (opts.edit ? " edit" : "");
     R.s.forEach(function (r, k) {
       var id = sp.slots[k], d = document.createElement("div");
@@ -66,8 +93,12 @@
       d.dataset.k = k;
       if (id && S.by[id]) {
         var kind = opts.kind === "auto" ? (r[2] >= 30 ? "p" : "t") : (opts.kind || "p");
-        d.innerHTML = '<img alt="" draggable="false" src="' + src(id, kind) + '">';
-        if (opts.edit) { d.draggable = true; d.insertAdjacentHTML("beforeend", '<button class="rm" data-rm="' + k + '" aria-label="Remove photo">&times;</button>'); }
+        d.appendChild(fitImg(id, (r[2] * ar) / r[3], sp.pos && sp.pos[k], kind));
+        if (opts.edit) {
+          var adjOn = S.adj === String(k);
+          d.draggable = !adjOn; if (adjOn) d.classList.add("adjusting");
+          d.insertAdjacentHTML("beforeend", slotButtons(k));
+        }
       }
       el.appendChild(d);
     });
@@ -86,23 +117,30 @@
     return el;
   }
 
+  var COVER_BOX = { full: [0, 0, 100, 100], "full-center": [0, 0, 100, 100], line: [0, 0, 100, 100], framed: [9, 8, 82, 64], split: [0, 0, 100, 62], small: [26, 13, 48, 48], ink: [20, 17, 60, 46] };
   function renderCover(opts) {
     opts = opts || {};
-    var c = S.book.cover, el = document.createElement("div");
-    el.className = "cv " + c.style;
-    var box = { full: [0, 0, 100, 100], framed: [9, 8, 82, 64], ink: [20, 17, 60, 46] }[c.style] || [0, 0, 100, 100];
-    var kind = opts.kind === "auto" ? "p" : (opts.kind || "p");
-    var slot = document.createElement("div");
-    slot.className = "slot " + (c.photo ? "filled" : "empty");
-    slot.dataset.k = "cover";
-    slot.style.cssText = "left:" + box[0] + "%;top:" + box[1] + "%;width:" + box[2] + "%;height:" + box[3] + "%";
-    if (c.photo && S.by[c.photo]) {
-      slot.innerHTML = '<img alt="" draggable="false" src="' + src(c.photo, kind) + '">';
-      if (opts.edit) { slot.draggable = true; slot.insertAdjacentHTML("beforeend", '<button class="rm" data-rm="cover" aria-label="Remove photo">&times;</button>'); }
+    var c = S.book.cover, el = document.createElement("div"), st = c.style, pal = PALETTE[c.color] || PALETTE.ivory;
+    el.className = "cv " + st;
+    if (COLOR_STYLES[st]) { el.style.background = pal[0]; el.style.color = pal[1]; }
+    var box = COVER_BOX[st];
+    if (box) {
+      var kind = opts.kind === "auto" ? "p" : (opts.kind || "p");
+      var slot = document.createElement("div");
+      slot.className = "slot " + (c.photo ? "filled" : "empty");
+      slot.dataset.k = "cover";
+      slot.style.cssText = "left:" + box[0] + "%;top:" + box[1] + "%;width:" + box[2] + "%;height:" + box[3] + "%";
+      if (c.photo && S.by[c.photo]) {
+        slot.appendChild(fitImg(c.photo, (box[2] * pageAR()) / box[3], c.pos, kind));
+        if (opts.edit) { var adjOn = S.adj === "cover"; slot.draggable = !adjOn; if (adjOn) slot.classList.add("adjusting"); slot.insertAdjacentHTML("beforeend", slotButtons("cover")); }
+      }
+      el.appendChild(slot);
     }
-    el.appendChild(slot);
-    if (c.style === "full") el.insertAdjacentHTML("beforeend", '<div class="shade"></div>');
-    if (c.style === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
+    if (st === "full") el.insertAdjacentHTML("beforeend", '<div class="shade"></div>');
+    if (st === "full-center") el.insertAdjacentHTML("beforeend", '<div class="shade2"></div>');
+    if (st === "line") el.insertAdjacentHTML("beforeend", '<div class="shade"></div><div class="rule"></div>');
+    if (st === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
+    if (st === "type") el.insertAdjacentHTML("beforeend", '<div class="orn"></div>');
     el.insertAdjacentHTML("beforeend", '<div class="ttl"><b>' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? "<i>" + esc(c.subtitle) + "</i>" : "") + "</div>");
     if (opts.edit) el.classList.add("edit");
     return el;
@@ -124,16 +162,23 @@
       cv.appendChild(renderSpread(sp, { edit: !ADMIN, kind: "auto" }));
       $("#spLabel").textContent = "Pages " + (S.sel * 2 + 1) + "–" + (S.sel * 2 + 2);
     }
+    cv.classList.toggle("adjmode", S.adj !== null);
+    drawAdjBar();
     $("#prevSp").disabled = S.sel <= -1;
     $("#nextSp").disabled = S.sel >= b.spreads.length - 1;
     if (!ADMIN) {
       $("#coverTools").hidden = S.sel >= 0;
       $("#spreadTools").hidden = S.sel < 0;
-      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; }
+      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; drawSwatches(); }
       else drawLayoutPicker();
     }
   }
 
+  function drawSwatches() {
+    var on = COLOR_STYLES[S.book.cover.style], box = $("#covColors");
+    box.hidden = !on;
+    box.innerHTML = Object.keys(PALETTE).map(function (k) { return '<button type="button" class="sw' + (S.book.cover.color === k ? " on" : "") + '" data-c="' + k + '" title="' + PALETTE[k][2] + '" style="background:' + PALETTE[k][0] + '"></button>'; }).join("");
+  }
   function glyph(l, flip) {
     var sp = { layout: l.id, flip: flip };
     var R = rects(sp), h = "";
@@ -219,17 +264,21 @@
     var cur = target === "cover" ? b.cover.photo : b.spreads[S.sel].slots[+target];
     if (!u[id] || cur === id) { /* ok */ }
     if (!cur && usedCount() >= S.set.maxPhotos) { toast("Your book can hold up to " + S.set.maxPhotos + " photos."); return false; }
-    if (target === "cover") b.cover.photo = id; else b.spreads[S.sel].slots[+target] = id;
+    if (target === "cover" && noPhotoCover()) { toast("This cover style has no photo. Choose another style to add one."); return false; }
+    setSlot(target, id);
     return true;
   }
   function getSlot(target) { return target === "cover" ? S.book.cover.photo : S.book.spreads[S.sel].slots[+target]; }
-  function setSlot(target, id) { if (target === "cover") S.book.cover.photo = id; else S.book.spreads[S.sel].slots[+target] = id; }
+  function setSlot(target, id) { if (target === "cover") S.book.cover.photo = id; else S.book.spreads[S.sel].slots[+target] = id; setPos(target, null); if (S.adj === String(target)) S.adj = null; }
 
   function bindDesign() {
     var canvas = $("#canvas");
+    bindAdjust(canvas);
     canvas.addEventListener("click", function (e) {
       var rm = e.target.closest("[data-rm]");
       if (rm) { setSlot(rm.dataset.rm, null); changed(true); e.stopPropagation(); return; }
+      var aj = e.target.closest("[data-adj]");
+      if (aj) { S.adj = S.adj === aj.dataset.adj ? null : aj.dataset.adj; drawCanvas(); e.stopPropagation(); return; }
       var slot = e.target.closest(".slot"); if (!slot) return;
       var k = slot.dataset.k;
       if (S.pick) { if (place(k, S.pick)) { S.pick = null; changed(true); } return; }
@@ -249,7 +298,7 @@
       var s = e.target.closest(".slot"); if (!s) return; e.preventDefault(); s.classList.remove("over");
       var d = e.dataTransfer.getData("text/plain") || "", k = s.dataset.k;
       if (d.indexOf("ph:") === 0) { if (place(k, d.slice(3))) changed(true); }
-      else if (d.indexOf("sl:") === 0) { var from = d.slice(3); if (from !== k) { var a = getSlot(from), bb = getSlot(k); setSlot(k, a); setSlot(from, bb); changed(true); } }
+      else if (d.indexOf("sl:") === 0) { var from = d.slice(3); if (from !== k) { var a = getSlot(from), bb = getSlot(k), pa = getPos(from), pb = getPos(k); setSlot(k, a); setSlot(from, bb); setPos(k, pa); setPos(from, pb); changed(true); } }
     });
 
     $("#tgrid").addEventListener("click", function (e) {
@@ -262,19 +311,21 @@
 
     $("#layouts").addEventListener("click", function (e) {
       var l = e.target.closest(".lay"); if (!l) return;
-      var sp = S.book.spreads[S.sel], old = sp.slots.filter(Boolean), oldT = sp.texts.slice();
-      sp.layout = l.dataset.l; var ll = LBY[sp.layout];
+      var sp = S.book.spreads[S.sel], old = [], oldPos = [], oldT = sp.texts.slice();
+      sp.slots.forEach(function (id, i) { if (id) { old.push(id); oldPos.push(null); } });
+      sp.layout = l.dataset.l; var ll = LBY[sp.layout]; S.adj = null;
       // keep the photos you already placed, in order, as far as the new layout has room
       sp.slots = ll.s.map(function (_, i) { return old[i] || null; });
+      sp.pos = ll.s.map(function () { return null; });
       sp.texts = (ll.t || []).map(function (_, i) { return oldT[i] || ""; });
       // photos that no longer fit simply go back to the tray
       changed();
     });
-    $("#bFlip").onclick = function () { var sp = S.book.spreads[S.sel]; sp.flip = !sp.flip; changed(); };
+    $("#bFlip").onclick = function () { var sp = S.book.spreads[S.sel]; sp.flip = !sp.flip; S.adj = null; changed(); };
     $("#bgSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.book.spreads[S.sel].bg = b.dataset.bg; changed(); });
     $("#bDup").onclick = function () {
       if (S.book.spreads.length * 2 + 2 > S.set.maxPages) return toast("That's the maximum number of pages (" + S.set.maxPages + ").");
-      var c = JSON.parse(JSON.stringify(S.book.spreads[S.sel])); c.slots = c.slots.map(function () { return null; });
+      var c = JSON.parse(JSON.stringify(S.book.spreads[S.sel])); c.slots = c.slots.map(function () { return null; }); c.pos = c.slots.map(function () { return null; });
       S.book.spreads.splice(S.sel + 1, 0, c); S.sel++; changed();
     };
     $("#bDel").onclick = function () {
@@ -293,10 +344,10 @@
       if (has && !confirm("This will replace your current layout with a fresh suggestion. Continue?")) return;
       autofill(); S.sel = -1; changed(); toast("Here's a first draft. Change anything you like!");
     };
-    $("#prevSp").onclick = function () { if (S.sel > -1) { S.sel--; drawAll(); } };
-    $("#nextSp").onclick = function () { if (S.sel < S.book.spreads.length - 1) { S.sel++; drawAll(); } };
+    $("#prevSp").onclick = function () { if (S.sel > -1) { S.sel--; S.adj = null; drawAll(); } };
+    $("#nextSp").onclick = function () { if (S.sel < S.book.spreads.length - 1) { S.sel++; S.adj = null; drawAll(); } };
     var strip = $("#strip");
-    strip.addEventListener("click", function (e) { var si = e.target.closest(".si"); if (!si) return; S.sel = +si.dataset.i; drawCanvas(); $$(".si", strip).forEach(function (x) { x.classList.toggle("on", x === si); }); });
+    strip.addEventListener("click", function (e) { var si = e.target.closest(".si"); if (!si) return; S.sel = +si.dataset.i; S.adj = null; drawCanvas(); $$(".si", strip).forEach(function (x) { x.classList.toggle("on", x === si); }); });
     var dragI = null;
     strip.addEventListener("dragstart", function (e) { var si = e.target.closest(".si"); if (!si || si.classList.contains("cvr")) return; dragI = +si.dataset.i; e.dataTransfer.setData("text/plain", "sp:" + dragI); si.classList.add("dragging"); });
     strip.addEventListener("dragend", function () { $$(".si.dragging", strip).forEach(function (x) { x.classList.remove("dragging"); }); });
@@ -308,7 +359,11 @@
     });
 
     $("#covStyle").innerHTML = COVERS.map(function (c) { return '<option value="' + c.id + '">' + c.n + "</option>"; }).join("");
-    $("#covStyle").onchange = function () { S.book.cover.style = this.value; changed(true); };
+    $("#covStyle").onchange = function () { S.book.cover.style = this.value; S.adj = null; changed(true); drawSwatches(); };
+    $("#covColors").addEventListener("click", function (e) { var b = e.target.closest(".sw"); if (!b) return; S.book.cover.color = b.dataset.c; changed(true); drawSwatches(); });
+    $("#adjZoom").oninput = function () { zoomTo(S.adj, this.value / 100); };
+    $("#adjReset").onclick = function () { setPos(S.adj, null); drawCanvas(); refreshStripItem(); queueSave(); };
+    $("#adjDone").onclick = function () { S.adj = null; drawCanvas(); };
     $("#covTitle").oninput = function () { S.book.cover.title = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $("#covSub").oninput = function () { S.book.cover.subtitle = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $("#sizeSel").innerHTML = Object.keys(SIZES).map(function (k) { return '<option value="' + k + '">' + SIZES[k].n + "</option>"; }).join("");
@@ -320,8 +375,50 @@
     });
   }
 
+  /* ---------- move & zoom a photo inside its frame ---------- */
+  function bindAdjust(canvas) {
+    var drag = null;
+    function dims(slot, key) {
+      var id = getSlot(key), p = S.by[id], pos = getPos(key) || {}, z = pos.z || 1, r = slot.getBoundingClientRect();
+      var sar = r.width / r.height, ar = p.w / p.h, wp = Math.max(1, ar / sar) * z * 100, hp = wp * sar / ar;
+      return { r: r, ovX: (wp - 100) / 100 * r.width, ovY: (hp - 100) / 100 * r.height, pos: { x: pos.x != null ? pos.x : 50, y: pos.y != null ? pos.y : 50, z: z } };
+    }
+    function paint(slot, key, pos) { var old = slot.querySelector("img"); if (!old) return; var n = fitImg(getSlot(key), slot.getBoundingClientRect().width / slot.getBoundingClientRect().height, pos, old.src.split("/").slice(-2, -1)[0] === "t" ? "t" : "p"); n.src = old.src; old.replaceWith(n); }
+    canvas.addEventListener("pointerdown", function (e) {
+      var slot = e.target.closest(".slot.adjusting"); if (!slot || e.target.closest("button")) return;
+      var key = slot.dataset.k, d = dims(slot, key); drag = { slot: slot, key: key, x0: e.clientX, y0: e.clientY, d: d, pos: d.pos };
+      slot.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var d = drag.d, x = d.pos.x, y = d.pos.y;
+      if (d.ovX > 0.5) x = Math.max(0, Math.min(100, d.pos.x - (e.clientX - drag.x0) / d.ovX * 100));
+      if (d.ovY > 0.5) y = Math.max(0, Math.min(100, d.pos.y - (e.clientY - drag.y0) / d.ovY * 100));
+      drag.pos = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, z: d.pos.z };
+      paint(drag.slot, drag.key, drag.pos);
+    });
+    function end() { if (!drag) return; setPos(drag.key, drag.pos); var k = drag.key; drag = null; refreshStripItem(); queueSave(); }
+    canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("wheel", function (e) {
+      var slot = e.target.closest(".slot.adjusting"); if (!slot) return; e.preventDefault();
+      zoomTo(slot.dataset.k, ((getPos(slot.dataset.k) || {}).z || 1) * (e.deltaY < 0 ? 1.06 : 0.94));
+    }, { passive: false });
+  }
+  function zoomTo(key, z) {
+    z = Math.max(1, Math.min(3, z)); var p = getPos(key) || {};
+    setPos(key, { x: p.x != null ? p.x : 50, y: p.y != null ? p.y : 50, z: Math.round(z * 100) / 100 });
+    var slot = $('#canvas .slot[data-k="' + key + '"]');
+    if (slot) { var old = slot.querySelector("img"); var n = fitImg(getSlot(key), slot.getBoundingClientRect().width / slot.getBoundingClientRect().height, getPos(key), "p"); n.src = old.src; old.replaceWith(n); }
+    var zr = $("#adjZoom"); if (zr && +zr.value !== Math.round(z * 100)) zr.value = Math.round(z * 100);
+    refreshStripItem(); queueSave();
+  }
+  function drawAdjBar() {
+    var bar = $("#adjBar"); bar.hidden = S.adj === null || ADMIN;
+    if (S.adj !== null) { var p = getPos(S.adj) || {}; $("#adjZoom").value = Math.round((p.z || 1) * 100); }
+  }
+
   /* ---------- auto-fill ---------- */
-  var AUTO = ["full", "big-two", "two-framed", "mosaic", "frame-text", "two-full", "stack3", "pano", "quad", "grid6", "full-pg"];
+  var AUTO = ["full", "big-two", "two-framed", "mosaic", "frame-text", "two-full", "stack3", "pano", "quad", "four-large", "collage6", "six-stack", "full-pg"];
   function autofill() {
     var st = S.set, ar = specAR();
     var pool = S.favs.size >= 8 ? S.photos.filter(function (p) { return S.favs.has(p.id); }) : S.photos.slice();
@@ -355,10 +452,12 @@
     var host, cur = -1, busy = false, built = false;
     function pageContent(kind, i, side) {
       var wrap = document.createElement("div"); wrap.className = "pc side" + side;
-      if (kind === "cover") { var c = renderCover({ kind: "p" }); c.style.width = "100%"; c.style.position = "absolute"; c.style.left = "0"; wrap.className = "pc"; wrap.appendChild(c); return wrap; }
+      var layers = '<div class="tex"></div><div class="sheen"></div>';
+      if (kind === "cover") { var c = renderCover({ kind: "p" }); c.style.width = "100%"; c.style.position = "absolute"; c.style.left = "0"; wrap.className = "pc"; wrap.appendChild(c); wrap.insertAdjacentHTML("beforeend", '<div class="tex' + (/^(full|full-center|line)$/.test(S.book.cover.style) ? "" : " cloth") + '"></div><div class="sheen"></div>'); return wrap; }
       var sp = S.book.spreads[i];
-      if (!sp) { wrap.style.background = "#eeeade"; return wrap; }
+      if (!sp) { wrap.style.background = "#eeeade"; wrap.insertAdjacentHTML("beforeend", layers); return wrap; }
       wrap.appendChild(renderSpread(sp, { kind: "p" }));
+      wrap.insertAdjacentHTML("beforeend", layers);
       return wrap;
     }
     function fillFace(face, kind, i, side) { face.innerHTML = ""; face.appendChild(pageContent(kind, i, side)); face.insertAdjacentHTML("beforeend", '<div class="shadeflip"></div>'); }
@@ -371,7 +470,8 @@
     }
     function build() {
       host = $("#book3d"); size();
-      host.innerHTML = '<div class="pg3 L"><div class="edge l"></div><div class="edge t"></div></div><div class="pg3 R"><div class="edge r"></div><div class="edge t"></div></div><div class="leaf iscover"><div class="face f"></div><div class="face b"></div></div>';
+      host.innerHTML = '<div class="pg3 L"><div class="edge l"></div><div class="edge t"></div></div><div class="pg3 R"><div class="edge r"></div><div class="edge t"></div></div><div class="leaf iscover"><div class="face f"></div><div class="face b"></div></div><div class="cast castL"></div><div class="cast castR"></div>';
+      host.dataset.finish = S.book.finish || "satin";
       built = true; setState(cur);
     }
     function setState(c) {
@@ -405,6 +505,7 @@
     function label() { var n = S.book.spreads.length; $("#pvLbl").textContent = cur < 0 ? "Front cover" : "Pages " + (cur * 2 + 1) + "–" + (cur * 2 + 2) + " of " + n * 2; $("#pvPrev").disabled = cur < 0; $("#pvNext").disabled = cur >= n - 1; }
     function flip(dir) {
       if (busy) return; var n = S.book.spreads.length, to = cur + dir; if (to < -1 || to >= n) return; busy = true;
+      host.classList.remove("flipF", "flipB"); void host.offsetWidth; host.classList.add(dir > 0 ? "flipF" : "flipB");
       var L = $(".pg3.L", host), R = $(".pg3.R", host), leaf = $(".leaf", host), f = $(".face.f", leaf), bk = $(".face.b", leaf);
       leaf.style.visibility = "visible";
       var set = function (pg, i, side) { $$(".pc", pg).forEach(function (x) { x.remove(); }); pg.insertBefore(pageContent("sp", i, side), pg.firstChild); };
@@ -430,13 +531,15 @@
         requestAnimationFrame(function () { leaf.classList.remove("flipped"); leaf.classList.add("mid"); });
         setTimeout(function () { leaf.classList.remove("mid"); }, 520);
       }
-      setTimeout(function () { L.style.opacity = ""; setState(to); busy = false; }, 1180);
+      setTimeout(function () { L.style.opacity = ""; host.classList.remove("flipF", "flipB"); setState(to); busy = false; }, 1180);
     }
     return {
       show: function () { if (!built) build(); else { size(); } },
       refresh: function () { if (!host) return; if (cur >= S.book.spreads.length) cur = S.book.spreads.length - 1; size(); setState(cur); },
       next: function () { flip(1); }, prev: function () { flip(-1); },
-      resize: function () { if (built) size(); }
+      resize: function () { if (built) size(); },
+      finish: function () { if (host) host.dataset.finish = S.book.finish || "satin"; },
+      light: function (lx, ry) { if (!host) return; host.style.setProperty("--lx", lx + "%"); host.style.setProperty("--ry", ry + "deg"); }
     };
   })();
 
@@ -489,7 +592,7 @@
     if (!o) { p.innerHTML = "<h2>No order yet</h2><p>The client hasn&rsquo;t sent this design. You&rsquo;re seeing their latest draft.</p>"; return; }
     var rows = [], b = o.book, n = 1;
     var nm = function (id) { return S.by[id] ? esc(S.by[id].name) : "<em>(photo removed)</em>"; };
-    rows.push("<tr><td>Cover</td><td>" + (b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + esc(b.cover.title) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) : "") + "</td></tr>");
+    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) : "") + "</td></tr>");
     b.spreads.forEach(function (s) {
       var R = rects(s), names = s.slots.map(function (id) { return id ? nm(id) : "<em>empty</em>"; }).join("<br>");
       rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc((LBY[s.layout] || {}).n || s.layout) + (s.flip ? " (flipped)" : "") + " · " + s.bg + (s.texts.filter(Boolean).length ? "<br>&ldquo;" + s.texts.filter(Boolean).map(esc).join("&rdquo; &ldquo;") + "&rdquo;" : "") + "</td></tr>"); n += 2;
@@ -498,7 +601,7 @@
       '<div class="kv2"><span>Status</span><span><b>' + (STATUS[o.status] || o.status) + '</b> · <span id="stBtns">' + ["invoiced", "paid", "ordered"].map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-st="' + k + '">' + STATUS[k] + "</button> "; }).join("") + "</span></span>" +
       "<span>From</span><span>" + esc(o.name) + " &lt;" + esc(o.email) + "&gt;</span>" +
       "<span>Sent</span><span>" + new Date(o.submittedAt).toLocaleString("en-GB") + "</span>" +
-      "<span>Size</span><span>" + SIZES[b.size].n + " · " + b.spreads.length * 2 + " pages · " + o.photosUsed + " photos" + (o.emptySlots ? " · " + o.emptySlots + " empty spots" : "") + "</span>" +
+      "<span>Size</span><span>" + SIZES[b.size].n + " · " + (b.finish === "matte" ? "Matte" : "Satin") + " paper · " + b.spreads.length * 2 + " pages · " + o.photosUsed + " photos" + (o.emptySlots ? " · " + o.emptySlots + " empty spots" : "") + "</span>" +
       (o.notes ? "<span>Their note</span><span>" + esc(o.notes) + "</span>" : "") +
       "<span>Payment link</span><span><input id=\"payLink\" placeholder=\"Paste your Stripe payment link (https://buy.stripe.com/...)\" value=\"" + esc(o.payLink || "") + "\"><input id=\"payNote\" placeholder=\"Optional note, e.g. price and delivery time\"><button class=\"btn sm pri\" id=\"payGo\">" + (o.invoicedAt ? "Email it again" : "Email payment link to client") + "</button><span class=\"err\" id=\"payErr\"></span></span></div>" +
       '<p class="fine" style="margin:0 0 6px">Use <b>Print view</b> above, then &ldquo;Save as PDF&rdquo; to get a printer-ready file. This table lists which original file goes on each page.</p>' +
@@ -521,7 +624,7 @@
     if (bk.settings) S.set = bk.settings;
     var d = ADMIN ? ((bk.order && bk.order.book) || bk.draft) : bk.draft;
     S.book = d && d.spreads ? d : defaultBook();
-    S.book.spreads.forEach(normSpread);
+    S.book.spreads.forEach(normSpread); if (!S.book.finish) S.book.finish = "satin"; if (!S.book.cover.color) S.book.cover.color = "ivory";
     S.status = ADMIN ? "" : (bk.status || "");
     S.order = bk.order || null;
     $("#bkTitle").textContent = info.title;
@@ -552,6 +655,11 @@
     var tx = null; $("#stage").addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
     $("#stage").addEventListener("touchend", function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) { e.preventDefault && 0; dx < 0 ? book3d.next() : book3d.prev(); } tx = null; });
     window.addEventListener("resize", function () { book3d.resize(); });
+    function finishUI() { $$("#finishSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.fin === (S.book.finish || "satin")); }); $("#finishNote").textContent = (S.book.finish || "satin") === "matte" ? "Soft, non-reflective paper. Photos look calm and rich." : "A subtle sheen with slightly more vivid colour."; }
+    $("#finishSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || ADMIN) return; S.book.finish = b.dataset.fin; finishUI(); book3d.finish(); queueSave(); });
+    if (ADMIN) $("#finishSeg").style.pointerEvents = "none";
+    finishUI();
+    $("#stage").addEventListener("mousemove", function (e) { var r = $("#stage").getBoundingClientRect(), fx = (e.clientX - r.left) / r.width; book3d.light(Math.round(15 + fx * 70), Math.round((fx - 0.5) * 8 * 10) / 10); });
     drawAll();
     if (ADMIN && /[?&]print=1/.test(location.search)) tab("print");
   }
