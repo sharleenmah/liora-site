@@ -52,3 +52,21 @@ Go to **gallery.lioracreativestudio.com/admin**, sign in, and create a test gall
 - Your Google review link and button text come from your website's CMS (Site settings). If the link is empty, the review prompts are hidden.
 - Reminder emails are only sent between 8am and 8pm UK time.
 - The gallery links to the **Privacy Policy** on your Terms & Conditions page. Merge the separate privacy policy pull request so that page exists.
+
+
+## Photobooks (optional, per gallery)
+
+Clients can design a photobook from their own gallery photos and send it to you. You review it, email them a Stripe payment link, then print.
+
+**Switch it on for a client**
+1. Open the gallery in your admin and find the **Photobook** box.
+2. Tick **Offer a photobook to this client**, set the minimum and maximum pages, the maximum number of photos, and (optionally) a note such as the price. Save.
+3. The client now sees a **Create a photobook** button in their gallery. It starts with a draft made from their favourites and they can change anything: layouts, photos, cover, captions, book size. A **3D preview** lets them flip through the book.
+
+**When a client sends their design**
+- You get an email (if you added the `OWNER_EMAIL` text variable in Cloudflare, otherwise it falls back to `REPLY_TO`), and the client gets a confirmation. Nothing is charged.
+- In the gallery list and on the gallery page you will see a photobook status. Click **Open the order**.
+- There you can see the full design, the list of which original file goes on which page, and a **Print view**. Use it and choose *Save as PDF* to get a printer-ready file (each spread is the right size, using the full-size originals).
+- Paste your Stripe payment link, add an optional note (price, delivery time) and press **Email payment link to client**. Then tick off **Paid** and **Sent to print** as you go.
+
+**Important:** the gallery and its original photos are deleted on the expiry date. Use **+30 days** on the gallery page until the book is printed.

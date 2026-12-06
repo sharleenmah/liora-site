@@ -2,7 +2,7 @@
 
 import { DAY, sign, verify, encryptPw, decryptPw, safeEq, getCookie, setCookie, rid, json, slug, fmtDate, londonHour } from "./util.js";
 import { planZip, streamZip } from "./zip.js";
-import { sendMail, readyEmail, reminderEmail } from "./email.js";
+import { sendMail, readyEmail, reminderEmail, bookOwnerEmail, bookReceivedEmail, bookPayEmail } from "./email.js";
 
 const MAX_FAILS = 8;
 const FAIL_WINDOW = 15 * 60 * 1000;
@@ -51,6 +51,8 @@ async function staticPage(req, env, url, p) {
   let target = p;
   if (p === "/") target = "/index.html";
   else if (/^\/g\/[a-z0-9]+\/?$/.test(p)) target = "/gallery.html";
+  else if (/^\/g\/[a-z0-9]+\/book\/?$/.test(p)) target = "/book.html";
+  else if (/^\/admin\/book\/[a-z0-9]+\/?$/.test(p)) target = "/book.html";
   else if (p === "/admin" || p === "/admin/") target = "/admin.html";
   const r = await env.ASSETS.fetch(new Request(new URL(target, url), { method: "GET" }));
   if (r.status === 404) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
@@ -179,6 +181,44 @@ async function buildReminder(env, meta, kind, recipient, now) {
   });
 }
 
+
+/* ---------- photobook ---------- */
+
+const BOOK_DEFAULTS = { enabled: false, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" };
+const BOOK_SIZES = ["square", "portrait", "landscape"];
+const BOOK_STATUS = ["submitted", "invoiced", "paid", "ordered"];
+const bookSettings = (meta) => ({ ...BOOK_DEFAULTS, ...(meta.book || {}) });
+
+// Accepts a book design from the browser and returns a cleaned copy (or an error string).
+function cleanBook(b, meta) {
+  if (!b || typeof b !== "object") return { error: "No design received" };
+  const ids = new Set(meta.photos.map((x) => x.id));
+  const pid = (v) => (typeof v === "string" && ids.has(v) ? v : null);
+  const st = bookSettings(meta);
+  const spreads = Array.isArray(b.spreads) ? b.spreads.slice(0, Math.floor(st.maxPages / 2)) : [];
+  const out = {
+    size: BOOK_SIZES.includes(b.size) ? b.size : "square",
+    cover: {
+      style: clean(b.cover && b.cover.style, 20) || "full",
+      title: clean(b.cover && b.cover.title, 80),
+      subtitle: clean(b.cover && b.cover.subtitle, 80),
+      photo: pid(b.cover && b.cover.photo)
+    },
+    spreads: spreads.map((sp) => ({
+      layout: clean(sp && sp.layout, 24) || "full",
+      flip: !!(sp && sp.flip),
+      bg: ["cream", "white", "ink"].includes(sp && sp.bg) ? sp.bg : "cream",
+      slots: (Array.isArray(sp && sp.slots) ? sp.slots.slice(0, 9) : []).map(pid),
+      texts: (Array.isArray(sp && sp.texts) ? sp.texts.slice(0, 3) : []).map((t) => clean(t, 240))
+    }))
+  };
+  return { book: out };
+}
+const bookPhotoCount = (bk) => (bk.cover.photo ? 1 : 0) + bk.spreads.reduce((n, s) => n + s.slots.filter(Boolean).length, 0);
+
+const loadBook = (env, gid) => getJSON(env, `g/${gid}/book.json`, { draft: null, order: null });
+const saveBook = (env, gid, v) => putJSON(env, `g/${gid}/book.json`, v);
+
 /* ---------- auth ---------- */
 
 async function isAdmin(req, env) {
@@ -295,7 +335,8 @@ async function api(req, env, ctx, url, p, m) {
         photos: meta.photos.map((x) => ({ id: x.id, name: x.name, w: x.w, h: x.h, size: x.size })),
         favs,
         email: email || "",
-        review
+        review,
+        book: { enabled: bookSettings(meta).enabled, status: meta.bookStatus || "" }
       });
     }
 
@@ -329,6 +370,54 @@ async function api(req, env, ctx, url, p, m) {
       const maxAge = Math.min(30 * DAY, meta.expiresAt - Date.now()) / 1000;
       const tok = await sign(secret(env), `e|${gid}|${encodeURIComponent(email)}`);
       return json({ ok: true }, 200, { "set-cookie": setCookie(req, "le_" + gid, tok, maxAge) });
+    }
+
+    if (sub === "/book" && m === "GET") {
+      const bk = await loadBook(env, gid);
+      return json({ settings: bookSettings(meta), draft: bk.draft, status: bk.order ? bk.order.status : "", submittedAt: bk.order ? bk.order.submittedAt : 0 });
+    }
+
+    if (sub === "/book" && m === "PUT") {
+      if (!bookSettings(meta).enabled) return json({ error: "Photobooks aren't switched on for this gallery" }, 403);
+      const c = cleanBook(await body(req), meta);
+      if (c.error) return json({ error: c.error }, 400);
+      const bk = await loadBook(env, gid);
+      bk.draft = c.book; bk.updatedAt = Date.now();
+      await saveBook(env, gid, bk);
+      return json({ ok: true });
+    }
+
+    if (sub === "/book/submit" && m === "POST") {
+      const st = bookSettings(meta);
+      if (!st.enabled) return json({ error: "Photobooks aren't switched on for this gallery" }, 403);
+      const b = await body(req);
+      const email = clean(b.email, 254).toLowerCase();
+      if (!EMAIL_RE.test(email)) return json({ error: "That email doesn't look right" }, 400);
+      const c = cleanBook(b.book, meta);
+      if (c.error) return json({ error: c.error }, 400);
+      const bk0 = c.book, pages = bk0.spreads.length * 2;
+      if (pages < st.minPages) return json({ error: `Your book needs at least ${st.minPages} pages (it has ${pages}).` }, 400);
+      if (pages > st.maxPages) return json({ error: `Your book can have at most ${st.maxPages} pages.` }, 400);
+      const used = bookPhotoCount(bk0);
+      if (used > st.maxPhotos) return json({ error: `Please use no more than ${st.maxPhotos} photos (you have ${used}).` }, 400);
+      if (used === 0) return json({ error: "Add some photos first." }, 400);
+      const empty = Math.max(0, Number(b.emptySlots) || 0);
+      const bk = await loadBook(env, gid);
+      const order = {
+        book: bk0, name: clean(b.name, 120), email, notes: clean(b.notes, 800),
+        photosUsed: used, emptySlots: Math.min(empty, 999), status: "submitted", submittedAt: Date.now()
+      };
+      bk.draft = bk0; bk.order = order; bk.updatedAt = Date.now();
+      await saveBook(env, gid, bk);
+      meta.bookStatus = "submitted";
+      await saveMeta(env, meta);
+      const first = (order.name || meta.client || "").split(/\s+/)[0];
+      const owner = env.OWNER_EMAIL || env.REPLY_TO;
+      const link = `${env.GALLERY_URL || new URL(req.url).origin}/admin#/g/${gid}`;
+      const sends = [sendMail(env, { to: email, ...bookReceivedEmail(env, meta, order, first) })];
+      if (owner) sends.push(sendMail(env, { to: owner, ...bookOwnerEmail(env, meta, order, link) }));
+      ctx.waitUntil(Promise.all(sends));
+      return json({ ok: true });
     }
 
     // downloads: need the password AND an email
@@ -442,7 +531,7 @@ function summary(meta) {
   return {
     id: meta.id, title: meta.title, client: meta.client, clientEmail: meta.clientEmail,
     createdAt: meta.createdAt, expiresAt: meta.expiresAt,
-    count: meta.photos.length, bytes: meta.photos.reduce((n, x) => n + x.size, 0), sent: meta.sent
+    bookStatus: meta.bookStatus || "", count: meta.photos.length, bytes: meta.photos.reduce((n, x) => n + x.size, 0), sent: meta.sent
   };
 }
 
@@ -529,12 +618,63 @@ async function adminApi(req, env, ctx, url, p, m) {
       return json({ ok: true, expiresAt: meta.expiresAt });
     }
 
+    if (sub === "/book" && m === "GET") {
+      const bk = await loadBook(env, gid);
+      return json({
+        settings: bookSettings(meta), draft: bk.draft, order: bk.order,
+        title: meta.title, client: meta.client || "", clientEmail: meta.clientEmail || "", expiresAt: meta.expiresAt,
+        photos: meta.photos.map((x) => ({ id: x.id, name: x.name, w: x.w, h: x.h }))
+      });
+    }
+
+    if (sub === "/book/settings" && m === "POST") {
+      const b = await body(req);
+      const cur = bookSettings(meta);
+      const n = (v, lo, hi, d) => { const x = parseInt(v, 10); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const minP = n(b.minPages, 2, 200, cur.minPages) & ~1, maxP = n(b.maxPages, 2, 200, cur.maxPages) & ~1;
+      if (minP > maxP) return json({ error: "The minimum number of pages can't be more than the maximum" }, 400);
+      meta.book = {
+        enabled: b.enabled != null ? !!b.enabled : cur.enabled,
+        minPages: minP, maxPages: maxP,
+        maxPhotos: n(b.maxPhotos, 1, 500, cur.maxPhotos),
+        note: b.note != null ? clean(b.note, 300) : cur.note
+      };
+      await saveMeta(env, meta);
+      return json({ ok: true, settings: meta.book });
+    }
+
+    if (sub === "/book/status" && m === "POST") {
+      const b = await body(req);
+      const bk = await loadBook(env, gid);
+      if (!bk.order) return json({ error: "No order yet" }, 400);
+      if (!BOOK_STATUS.includes(b.status)) return json({ error: "Unknown status" }, 400);
+      bk.order.status = b.status; await saveBook(env, gid, bk);
+      meta.bookStatus = b.status; await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+
+    if (sub === "/book/pay" && m === "POST") {
+      const b = await body(req);
+      const link = clean(b.link, 600);
+      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full payment link (it should start with https://)" }, 400);
+      const bk = await loadBook(env, gid);
+      if (!bk.order) return json({ error: "No order yet" }, 400);
+      const o = bk.order;
+      const mail = bookPayEmail(env, meta, o, link, clean(b.note, 400), (o.name || meta.client || "").split(/\s+/)[0]);
+      const r = await sendMail(env, { to: o.email, ...mail });
+      if (!r.ok) return json({ error: r.error }, 502);
+      o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = link;
+      await saveBook(env, gid, bk);
+      meta.bookStatus = "invoiced"; await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+
     if (sub === "" && m === "DELETE") {
       await deleteGallery(env, gid);
       return json({ ok: true });
     }
 
-    let om = sub.match(/^\/img\/([tp])\/([a-z0-9]{6,16})$/);
+    let om = sub.match(/^\/img\/([top])\/([a-z0-9]{6,16})$/);
     if (om && m === "GET") {
       const o = await env.GALLERY.get(`g/${gid}/${om[1]}/${om[2]}`);
       if (!o) return new Response("Not found", { status: 404 });

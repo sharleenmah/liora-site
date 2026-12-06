@@ -88,7 +88,7 @@
       if (!d.galleries.length) h += '<div class="card panel" style="text-align:center;color:var(--mute)">No galleries yet. Create your first one.</div>';
       h += '<div class="glist">' + d.galleries.map(function (g) {
         var dl = daysLeft(g.expiresAt);
-        return '<a class="card gi" href="#/g/' + g.id + '" style="text-decoration:none"><div><b>' + esc(g.title) + '</b><small>' + esc(g.client || "No client name") + " · " + g.count + " photos · " + fmtSize(g.bytes) + '</small></div><span class="tag' + (dl <= 7 ? " warn" : "") + '">' + dl + " days left</span></a>";
+        return '<a class="card gi" href="#/g/' + g.id + '" style="text-decoration:none"><div><b>' + esc(g.title) + '</b><small>' + esc(g.client || "No client name") + " · " + g.count + " photos · " + fmtSize(g.bytes) + (g.bookStatus ? " · photobook: " + BOOK_STATUS[g.bookStatus].toLowerCase() : "") + '</small></div><span class="tag' + (dl <= 7 ? " warn" : "") + '">' + dl + " days left</span></a>";
       }).join("") + "</div>";
       root.innerHTML = h;
     }).catch(fail);
@@ -133,6 +133,22 @@
       (v ? '<div class="cvprev" style="background-image:url(\'/api/g/' + g.id + "/" + kind + "?v=" + v + '\')"></div>' : '<div class="cvprev" style="display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:.9rem">' + (kind === "header" && g.cover ? "Using the cover image" : "None yet") + "</div>") + "</div></div>";
   }
 
+  var BOOK_STATUS = { submitted: "Design received", invoiced: "Invoice sent", paid: "Paid", ordered: "Sent to print" };
+  function bookPanel(g) {
+    var b = Object.assign({ enabled: false, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" }, g.book || {});
+    var inp = 'style="width:100%;padding:.6rem .8rem;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--paper)"';
+    return '<div class="card panel"><div class="row sp"><b>Photobook</b>' + (g.bookStatus ? '<span class="tag warn">' + BOOK_STATUS[g.bookStatus] + "</span>" : "") + "</div>" +
+      '<p class="sub" style="margin:6px 0 12px">Let this client design a photobook from their gallery photos. They see a page designer and a 3D preview, then send it to you. You review it and email them a payment link.</p>' +
+      '<label style="display:block;margin:0 0 12px;font-size:.95rem"><input type="checkbox" id="bkOn"' + (b.enabled ? " checked" : "") + "> Offer a photobook to this client</label>" +
+      '<div class="form" style="padding:0;box-shadow:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">' +
+      '<label class="field"><span>Min pages</span><input id="bkMin" type="number" min="2" step="2" value="' + b.minPages + '"></label>' +
+      '<label class="field"><span>Max pages</span><input id="bkMax" type="number" min="2" step="2" value="' + b.maxPages + '"></label>' +
+      '<label class="field"><span>Max photos</span><input id="bkPh" type="number" min="1" value="' + b.maxPhotos + '"></label></div>' +
+      '<label class="field"><span>Note shown to the client (price, delivery, etc.)</span><input id="bkNote" maxlength="300" value="' + esc(b.note) + '" placeholder="e.g. Hardcover photobooks from \u00a345. I\u2019ll send you an invoice."></label>' +
+      '<div class="row"><button class="btn sm pri" data-act="bookSave">Save photobook settings</button>' +
+      (g.bookStatus ? '<a class="btn sm" href="/admin/book/' + g.id + '">Open the order</a>' : '<a class="btn sm" href="/admin/book/' + g.id + '">See their draft</a>') + "</div></div>";
+  }
+
   function renderGallery() {
     var g = G, dl = daysLeft(g.expiresAt), favSet = new Set(g.favs);
     var favNames = g.photos.filter(function (p) { return favSet.has(p.id); }).map(function (p) { return p.name; });
@@ -156,6 +172,8 @@
       '<label class="field"><span>Password</span><div class="pwrow"><input id="ep" value="' + esc(g.password) + '"><button type="button" class="btn sm" id="eg">New</button></div></label>' +
       '<label class="full" style="display:block;margin:0 0 14px;font-size:.95rem"><input type="checkbox" id="eph"' + (g.emailPhotos === false ? "" : " checked") + '> Show a few of the photos in the reminder emails</label>' +
       '<div class="full"><button class="btn dark" data-act="save">Save changes</button></div></div></div>' +
+
+      bookPanel(g) +
 
       imgPanel("cover", "Cover image (password page)", "Full-screen behind the password box. Landscape works best.", g) +
       imgPanel("header", "Header image (top of the gallery)", "The banner above the photos. If you don't choose one, the cover image is used here too.", g) +
@@ -213,6 +231,10 @@
         api("/galleries/" + G.id + "/test-reminder", { json: { to: to, kind: b.dataset.kind } })
           .then(function () { b.disabled = false; toast("Preview sent to " + to + ". Check your inbox (and spam)."); })
           .catch(function (e) { b.disabled = false; fail(e); });
+      }
+      else if (act === "bookSave") {
+        api("/galleries/" + G.id + "/book/settings", { json: { enabled: $("#bkOn").checked, minPages: $("#bkMin").value, maxPages: $("#bkMax").value, maxPhotos: $("#bkPh").value, note: $("#bkNote").value } })
+          .then(function () { toast("Photobook settings saved"); showGallery(G.id); }).catch(fail);
       }
       else if (act === "copyFavs") copy(favNames.join("\n"), "Favourite filenames copied");
       else if (act === "ext") {

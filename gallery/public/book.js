@@ -1,0 +1,577 @@
+(function () {
+  "use strict";
+  var path = location.pathname;
+  var ADMIN = /^\/admin\/book\//.test(path);
+  var gid = path.split("/")[ADMIN ? 3 : 2];
+  var API = ADMIN ? "/api/admin/galleries/" + gid : "/api/g/" + gid;
+  var IMG = ADMIN ? API + "/img/" : API + "/i/";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  /* ---------- layouts: [x, y, w, h] in % of the two-page spread ---------- */
+  var LAYOUTS = [
+    { id: "full", n: "Full spread", s: [[0, 0, 100, 100]] },
+    { id: "full-pg", n: "Full page", s: [[0, 0, 50, 100]] },
+    { id: "two-full", n: "Two pages", s: [[0, 0, 50, 100], [50, 0, 50, 100]] },
+    { id: "two-framed", n: "Two framed", s: [[7, 13, 36, 74], [57, 13, 36, 74]] },
+    { id: "big-two", n: "Large + two", s: [[0, 0, 50, 100], [57, 10, 36, 38], [57, 52, 36, 38]] },
+    { id: "mosaic", n: "Mosaic", s: [[0, 0, 50, 100], [55, 12, 22, 40], [80, 18, 14, 22], [55, 56, 15, 28], [73, 46, 21, 42]] },
+    { id: "stack3", n: "Large + three", s: [[0, 0, 50, 100], [55, 10, 38, 24], [55, 38, 38, 24], [55, 66, 38, 24]] },
+    { id: "frame-text", n: "Photo + words", s: [[0, 0, 50, 100], [58, 38, 34, 52]], t: [[58, 17, 34, 14, "sm", "l"]] },
+    { id: "quote", n: "Words + photo", s: [[57, 10, 36, 80]], t: [[8, 36, 36, 28, "xl", "c"]] },
+    { id: "pano", n: "Panorama", s: [[6, 14, 88, 62]], t: [[6, 80, 88, 8, "md", "c"]] },
+    { id: "quad", n: "Four", s: [[6, 14, 41, 34], [53, 14, 41, 34], [6, 52, 41, 34], [53, 52, 41, 34]] },
+    { id: "grid6", n: "Six", s: [[6, 16, 28, 32], [36, 16, 28, 32], [66, 16, 28, 32], [6, 52, 28, 32], [36, 52, 28, 32], [66, 52, 28, 32]] },
+    { id: "chapter", n: "Words only", s: [], t: [[14, 38, 72, 24, "xl", "c"]] }
+  ];
+  var LBY = {}; LAYOUTS.forEach(function (l) { LBY[l.id] = l; });
+  var COVERS = [{ id: "full", n: "Full photo" }, { id: "framed", n: "Framed on cream" }, { id: "ink", n: "Charcoal & gold" }];
+  var SIZES = { square: { n: "Square 8 × 8 in", w: 8, h: 8 }, portrait: { n: "Portrait 8 × 10 in", w: 8, h: 10 }, landscape: { n: "Landscape 10 × 8 in", w: 10, h: 8 } };
+
+  var S = { photos: [], by: {}, favs: new Set(), set: { enabled: true, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" }, book: null, sel: -1, pick: null, tab: "design", filter: "all", status: "", order: null, email: "", client: "", title: "" };
+  var toastT, saveT, saveSeq = 0;
+
+  function toast(msg, ms) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, ms || 2800); }
+  function msg(t, p) { $("#msgT").textContent = t; $("#msgP").innerHTML = p || ""; $("#msg").hidden = false; $("#app").hidden = true; }
+  function jget(url) { return fetch(url, { credentials: "same-origin" }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "Error"); e.status = r.status; throw e; } return j; }); }); }
+  function jsend(url, method, data) { return fetch(url, { method: method, credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "Error"); e.status = r.status; throw e; } return j; }); }); }
+
+  /* ---------- book helpers ---------- */
+  function specAR() { var z = SIZES[S.book.size] || SIZES.square; return (2 * z.w) / z.h; }
+  function pageAR() { var z = SIZES[S.book.size] || SIZES.square; return z.w / z.h; }
+  function newSpread(layout) { var l = LBY[layout || "two-framed"]; return { layout: l.id, flip: false, bg: "cream", slots: l.s.map(function () { return null; }), texts: (l.t || []).map(function () { return ""; }) }; }
+  function defaultBook() { return { size: "square", cover: { style: "full", title: S.title, subtitle: "", photo: null }, spreads: [] }; }
+  function rects(sp) {
+    var l = LBY[sp.layout] || LBY.full;
+    var fx = function (r) { return sp.flip ? [100 - r[0] - r[2], r[1], r[2], r[3]].concat(r.slice(4)) : r; };
+    return { s: l.s.map(fx), t: (l.t || []).map(fx) };
+  }
+  function normSpread(sp) { var l = LBY[sp.layout] || LBY.full; while (sp.slots.length < l.s.length) sp.slots.push(null); sp.slots.length = l.s.length; var tl = (l.t || []).length; while (sp.texts.length < tl) sp.texts.push(""); sp.texts.length = tl; return sp; }
+  function usedCount() { var b = S.book; return (b.cover.photo ? 1 : 0) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(Boolean).length; }, 0); }
+  function emptyCount() { var b = S.book; return (b.cover.photo ? 0 : 1) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(function (x) { return !x; }).length; }, 0); }
+  function usedSet() { var u = {}, b = S.book; if (b.cover.photo) u[b.cover.photo] = 1; b.spreads.forEach(function (s) { s.slots.forEach(function (x) { if (x) u[x] = 1; }); }); return u; }
+  function src(id, kind) { return IMG + kind + "/" + id; }
+
+  /* ---------- rendering of pages ---------- */
+  // opts: { edit:bool, kind:"t"|"p"|"o"|"auto" }
+  function renderSpread(sp, opts) {
+    opts = opts || {};
+    var R = rects(sp), el = document.createElement("div");
+    el.className = "sp2 " + sp.bg + (opts.edit ? " edit" : "");
+    R.s.forEach(function (r, k) {
+      var id = sp.slots[k], d = document.createElement("div");
+      d.className = "slot " + (id ? "filled" : "empty");
+      d.style.cssText = "left:" + r[0] + "%;top:" + r[1] + "%;width:" + r[2] + "%;height:" + r[3] + "%";
+      d.dataset.k = k;
+      if (id && S.by[id]) {
+        var kind = opts.kind === "auto" ? (r[2] >= 30 ? "p" : "t") : (opts.kind || "p");
+        d.innerHTML = '<img alt="" draggable="false" src="' + src(id, kind) + '">';
+        if (opts.edit) { d.draggable = true; d.insertAdjacentHTML("beforeend", '<button class="rm" data-rm="' + k + '" aria-label="Remove photo">&times;</button>'); }
+      }
+      el.appendChild(d);
+    });
+    R.t.forEach(function (r, j) {
+      var d = document.createElement("div");
+      d.className = "txt " + r[4] + (r[5] === "c" ? " c" : "");
+      d.style.cssText = "left:" + r[0] + "%;top:" + r[1] + "%;width:" + r[2] + "%;height:" + r[3] + "%";
+      var v = sp.texts[j] || "";
+      if (opts.edit) {
+        var ta = document.createElement("textarea");
+        ta.value = v; ta.dataset.j = j; ta.placeholder = r[4] === "xl" ? "Add a title or quote" : "Add a caption";
+        ta.rows = 1; d.appendChild(ta);
+      } else if (v) { d.innerHTML = '<div class="t">' + esc(v) + "</div>"; }
+      el.appendChild(d);
+    });
+    return el;
+  }
+
+  function renderCover(opts) {
+    opts = opts || {};
+    var c = S.book.cover, el = document.createElement("div");
+    el.className = "cv " + c.style;
+    var box = { full: [0, 0, 100, 100], framed: [9, 8, 82, 64], ink: [20, 17, 60, 46] }[c.style] || [0, 0, 100, 100];
+    var kind = opts.kind === "auto" ? "p" : (opts.kind || "p");
+    var slot = document.createElement("div");
+    slot.className = "slot " + (c.photo ? "filled" : "empty");
+    slot.dataset.k = "cover";
+    slot.style.cssText = "left:" + box[0] + "%;top:" + box[1] + "%;width:" + box[2] + "%;height:" + box[3] + "%";
+    if (c.photo && S.by[c.photo]) {
+      slot.innerHTML = '<img alt="" draggable="false" src="' + src(c.photo, kind) + '">';
+      if (opts.edit) { slot.draggable = true; slot.insertAdjacentHTML("beforeend", '<button class="rm" data-rm="cover" aria-label="Remove photo">&times;</button>'); }
+    }
+    el.appendChild(slot);
+    if (c.style === "full") el.insertAdjacentHTML("beforeend", '<div class="shade"></div>');
+    if (c.style === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
+    el.insertAdjacentHTML("beforeend", '<div class="ttl"><b>' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? "<i>" + esc(c.subtitle) + "</i>" : "") + "</div>");
+    if (opts.edit) el.classList.add("edit");
+    return el;
+  }
+
+  /* ---------- design tab ---------- */
+  function setAR(el, ar) { el.style.aspectRatio = String(ar); }
+
+  function drawCanvas() {
+    var cv = $("#canvas"), b = S.book;
+    cv.innerHTML = "";
+    if (S.sel < 0) {
+      cv.classList.add("cover"); setAR(cv, pageAR());
+      cv.appendChild(renderCover({ edit: !ADMIN, kind: "auto" }));
+      $("#spLabel").textContent = "Front cover";
+    } else {
+      cv.classList.remove("cover"); setAR(cv, specAR());
+      var sp = b.spreads[S.sel];
+      cv.appendChild(renderSpread(sp, { edit: !ADMIN, kind: "auto" }));
+      $("#spLabel").textContent = "Pages " + (S.sel * 2 + 1) + "–" + (S.sel * 2 + 2);
+    }
+    $("#prevSp").disabled = S.sel <= -1;
+    $("#nextSp").disabled = S.sel >= b.spreads.length - 1;
+    if (!ADMIN) {
+      $("#coverTools").hidden = S.sel >= 0;
+      $("#spreadTools").hidden = S.sel < 0;
+      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; }
+      else drawLayoutPicker();
+    }
+  }
+
+  function glyph(l, flip) {
+    var sp = { layout: l.id, flip: flip };
+    var R = rects(sp), h = "";
+    R.s.forEach(function (r) { h += '<i style="left:' + r[0] + "%;top:" + r[1] + "%;width:" + r[2] + "%;height:" + r[3] + '%"></i>'; });
+    R.t.forEach(function (r) { var y = r[1] + r[3] / 2; h += '<u style="left:' + r[0] + "%;top:" + y + "%;width:" + r[2] + '%"></u>'; });
+    return h;
+  }
+  function drawLayoutPicker() {
+    var sp = S.book.spreads[S.sel];
+    $("#layouts").innerHTML = LAYOUTS.map(function (l) {
+      return '<div class="lay' + (sp && sp.layout === l.id ? " on" : "") + '" data-l="' + l.id + '"><div class="g">' + glyph(l, sp && sp.flip) + "</div><span>" + l.n + "</span></div>";
+    }).join("");
+    $$("#bgSeg button").forEach(function (b) { b.classList.toggle("on", sp && sp.bg === b.dataset.bg); });
+  }
+
+  function drawStrip() {
+    var b = S.book, h = "";
+    h += '<div class="si cvr' + (S.sel < 0 ? " on" : "") + '" data-i="-1"><div class="m" style="--ar:' + pageAR() + '" data-m="c"></div><small>Cover</small></div>';
+    b.spreads.forEach(function (s, i) { h += '<div class="si' + (S.sel === i ? " on" : "") + '" data-i="' + i + '"' + (ADMIN ? "" : ' draggable="true"') + '><div class="m" style="--ar:' + specAR() + '" data-m="' + i + '"></div><small>' + (i * 2 + 1) + "–" + (i * 2 + 2) + "</small></div>"; });
+    var st = $("#strip"); st.innerHTML = h;
+    $$(".m", st).forEach(function (m) {
+      var k = m.dataset.m;
+      m.appendChild(k === "c" ? renderCover({ kind: "t" }) : renderSpread(b.spreads[+k], { kind: "t" }));
+    });
+    var on = $(".si.on", st); if (on && st.scrollTo) { var x = on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2; st.scrollTo({ left: x, behavior: "smooth" }); }
+  }
+
+  function drawTray() {
+    var u = usedSet(), list = S.photos.filter(function (p) {
+      if (S.filter === "fav") return S.favs.has(p.id);
+      if (S.filter === "unused") return !u[p.id];
+      return true;
+    });
+    $("#tgrid").innerHTML = list.length ? list.map(function (p) {
+      return '<div class="tp' + (u[p.id] ? " used" : "") + (S.pick === p.id ? " pick" : "") + '" draggable="true" data-id="' + p.id + '"><img loading="lazy" alt="" draggable="false" src="' + src(p.id, "t") + '"></div>';
+    }).join("") : '<p class="hint" style="grid-column:1/-1">Nothing here yet.</p>';
+    $("#fFav").hidden = !S.favs.size;
+    $("#trayHint").textContent = S.pick ? "Now tap a spot on the page to place it." : "Drag a photo onto a spot on the page, or tap a photo and then tap a spot.";
+  }
+
+  function stats() {
+    var b = S.book, pages = b.spreads.length * 2, used = usedCount(), st = S.set;
+    var pOk = pages >= st.minPages && pages <= st.maxPages;
+    $("#bkStat").innerHTML = '<span class="chip2 ' + (pOk ? "ok" : "bad") + '">' + pages + " pages (" + st.minPages + "–" + st.maxPages + ")</span>" +
+      '<span class="chip2 ' + (used > st.maxPhotos ? "bad" : "ok") + '">' + used + " / " + st.maxPhotos + " photos</span>";
+    if (ADMIN) return;
+    var m = $("#sbMsg"), btn = $("#bSubmit"), empty = emptyCount();
+    var text = "", bad = false;
+    if (pages < st.minPages) { text = "Add <b>" + (st.minPages - pages) + " more pages</b> (minimum " + st.minPages + ")."; bad = true; }
+    else if (used === 0) { text = "Add some photos to your book."; bad = true; }
+    else if (empty) text = "<b>" + empty + " empty photo spot" + (empty === 1 ? "" : "s") + "</b> left. You can still send it, or fill them first.";
+    else text = "<b>Looking good!</b> When you're happy, send it to me.";
+    if (S.status && !bad) text = "<b>Sent.</b> If you change anything, send it again so I have the latest version.";
+    m.innerHTML = text; m.classList.toggle("bad", bad);
+    btn.disabled = bad;
+    btn.textContent = S.status ? "Send updated design" : "Send to Sharleen";
+  }
+
+  function drawAll() { drawCanvas(); drawStrip(); if (!ADMIN) drawTray(); stats(); if (S.tab === "preview") book3d.refresh(); }
+  function changed(keepStrip) {
+    stats(); drawCanvas(); if (!keepStrip) drawStrip(); else refreshStripItem(); drawTray();
+    queueSave();
+  }
+  function refreshStripItem() {
+    var m = $('#strip .m[data-m="' + (S.sel < 0 ? "c" : S.sel) + '"]'); if (!m) return;
+    m.innerHTML = ""; m.appendChild(S.sel < 0 ? renderCover({ kind: "t" }) : renderSpread(S.book.spreads[S.sel], { kind: "t" }));
+  }
+
+  /* ---------- saving ---------- */
+  function queueSave() {
+    if (ADMIN) return;
+    $("#saved").textContent = "Saving…";
+    clearTimeout(saveT);
+    saveT = setTimeout(function () {
+      var n = ++saveSeq;
+      jsend(API + "/book", "PUT", S.book).then(function () { if (n === saveSeq) $("#saved").textContent = "Saved"; }).catch(function (e) { $("#saved").textContent = "Couldn't save: " + e.message; });
+    }, 700);
+  }
+
+  /* ---------- placing photos ---------- */
+  function place(target, id) {
+    var b = S.book, u = usedSet();
+    var cur = target === "cover" ? b.cover.photo : b.spreads[S.sel].slots[+target];
+    if (!u[id] || cur === id) { /* ok */ }
+    if (!cur && usedCount() >= S.set.maxPhotos) { toast("Your book can hold up to " + S.set.maxPhotos + " photos."); return false; }
+    if (target === "cover") b.cover.photo = id; else b.spreads[S.sel].slots[+target] = id;
+    return true;
+  }
+  function getSlot(target) { return target === "cover" ? S.book.cover.photo : S.book.spreads[S.sel].slots[+target]; }
+  function setSlot(target, id) { if (target === "cover") S.book.cover.photo = id; else S.book.spreads[S.sel].slots[+target] = id; }
+
+  function bindDesign() {
+    var canvas = $("#canvas");
+    canvas.addEventListener("click", function (e) {
+      var rm = e.target.closest("[data-rm]");
+      if (rm) { setSlot(rm.dataset.rm, null); changed(true); e.stopPropagation(); return; }
+      var slot = e.target.closest(".slot"); if (!slot) return;
+      var k = slot.dataset.k;
+      if (S.pick) { if (place(k, S.pick)) { S.pick = null; changed(true); } return; }
+      if (!getSlot(k)) { $("#tray").classList.remove("flash"); void $("#tray").offsetWidth; $("#tray").classList.add("flash"); toast("Choose a photo from your photos, then tap this spot."); $("#tray").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    });
+    canvas.addEventListener("input", function (e) {
+      var ta = e.target.closest("textarea"); if (!ta) return;
+      S.book.spreads[S.sel].texts[+ta.dataset.j] = ta.value; refreshStripItem(); queueSave();
+    });
+    canvas.addEventListener("dragstart", function (e) {
+      var slot = e.target.closest(".slot.filled"); if (!slot) return;
+      e.dataTransfer.setData("text/plain", "sl:" + slot.dataset.k); e.dataTransfer.effectAllowed = "move";
+    });
+    canvas.addEventListener("dragover", function (e) { var s = e.target.closest(".slot"); if (s) { e.preventDefault(); $$(".slot.over", canvas).forEach(function (x) { if (x !== s) x.classList.remove("over"); }); s.classList.add("over"); } });
+    canvas.addEventListener("dragleave", function (e) { var s = e.target.closest(".slot"); if (s) s.classList.remove("over"); });
+    canvas.addEventListener("drop", function (e) {
+      var s = e.target.closest(".slot"); if (!s) return; e.preventDefault(); s.classList.remove("over");
+      var d = e.dataTransfer.getData("text/plain") || "", k = s.dataset.k;
+      if (d.indexOf("ph:") === 0) { if (place(k, d.slice(3))) changed(true); }
+      else if (d.indexOf("sl:") === 0) { var from = d.slice(3); if (from !== k) { var a = getSlot(from), bb = getSlot(k); setSlot(k, a); setSlot(from, bb); changed(true); } }
+    });
+
+    $("#tgrid").addEventListener("click", function (e) {
+      var tp = e.target.closest(".tp"); if (!tp) return;
+      S.pick = S.pick === tp.dataset.id ? null : tp.dataset.id; drawTray();
+      if (S.pick) toast("Now tap a spot on the page.", 1800);
+    });
+    $("#tgrid").addEventListener("dragstart", function (e) { var tp = e.target.closest(".tp"); if (!tp) return; e.dataTransfer.setData("text/plain", "ph:" + tp.dataset.id); e.dataTransfer.effectAllowed = "copy"; });
+    $("#filt").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.filter = b.dataset.f; $$("#filt button").forEach(function (x) { x.classList.toggle("on", x === b); }); drawTray(); });
+
+    $("#layouts").addEventListener("click", function (e) {
+      var l = e.target.closest(".lay"); if (!l) return;
+      var sp = S.book.spreads[S.sel], old = sp.slots.filter(Boolean), oldT = sp.texts.slice();
+      sp.layout = l.dataset.l; var ll = LBY[sp.layout];
+      // keep the photos you already placed, in order, as far as the new layout has room
+      sp.slots = ll.s.map(function (_, i) { return old[i] || null; });
+      sp.texts = (ll.t || []).map(function (_, i) { return oldT[i] || ""; });
+      // photos that no longer fit simply go back to the tray
+      changed();
+    });
+    $("#bFlip").onclick = function () { var sp = S.book.spreads[S.sel]; sp.flip = !sp.flip; changed(); };
+    $("#bgSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.book.spreads[S.sel].bg = b.dataset.bg; changed(); });
+    $("#bDup").onclick = function () {
+      if (S.book.spreads.length * 2 + 2 > S.set.maxPages) return toast("That's the maximum number of pages (" + S.set.maxPages + ").");
+      var c = JSON.parse(JSON.stringify(S.book.spreads[S.sel])); c.slots = c.slots.map(function () { return null; });
+      S.book.spreads.splice(S.sel + 1, 0, c); S.sel++; changed();
+    };
+    $("#bDel").onclick = function () {
+      if (S.book.spreads.length <= 1) return toast("A book needs at least one spread.");
+      S.book.spreads.splice(S.sel, 1); S.sel = Math.min(S.sel, S.book.spreads.length - 1); changed();
+    };
+    $("#bLeft").onclick = function () { move(-1); };
+    $("#bRight").onclick = function () { move(1); };
+    function move(d) { var a = S.book.spreads, i = S.sel, j = i + d; if (j < 0 || j >= a.length) return; var t = a[i]; a[i] = a[j]; a[j] = t; S.sel = j; changed(); }
+    $("#bAdd").onclick = function () {
+      if (S.book.spreads.length * 2 + 2 > S.set.maxPages) return toast("That's the maximum number of pages (" + S.set.maxPages + ").");
+      S.book.spreads.push(newSpread("two-framed")); S.sel = S.book.spreads.length - 1; changed();
+    };
+    $("#bAuto").onclick = function () {
+      var has = usedCount() > 0;
+      if (has && !confirm("This will replace your current layout with a fresh suggestion. Continue?")) return;
+      autofill(); S.sel = -1; changed(); toast("Here's a first draft. Change anything you like!");
+    };
+    $("#prevSp").onclick = function () { if (S.sel > -1) { S.sel--; drawAll(); } };
+    $("#nextSp").onclick = function () { if (S.sel < S.book.spreads.length - 1) { S.sel++; drawAll(); } };
+    var strip = $("#strip");
+    strip.addEventListener("click", function (e) { var si = e.target.closest(".si"); if (!si) return; S.sel = +si.dataset.i; drawCanvas(); $$(".si", strip).forEach(function (x) { x.classList.toggle("on", x === si); }); });
+    var dragI = null;
+    strip.addEventListener("dragstart", function (e) { var si = e.target.closest(".si"); if (!si || si.classList.contains("cvr")) return; dragI = +si.dataset.i; e.dataTransfer.setData("text/plain", "sp:" + dragI); si.classList.add("dragging"); });
+    strip.addEventListener("dragend", function () { $$(".si.dragging", strip).forEach(function (x) { x.classList.remove("dragging"); }); });
+    strip.addEventListener("dragover", function (e) { if (dragI !== null) e.preventDefault(); });
+    strip.addEventListener("drop", function (e) {
+      var si = e.target.closest(".si"); if (!si || dragI === null) return; e.preventDefault();
+      var to = +si.dataset.i; if (to < 0 || to === dragI) { dragI = null; return; }
+      var a = S.book.spreads, it = a.splice(dragI, 1)[0]; a.splice(to, 0, it); S.sel = to; dragI = null; changed();
+    });
+
+    $("#covStyle").innerHTML = COVERS.map(function (c) { return '<option value="' + c.id + '">' + c.n + "</option>"; }).join("");
+    $("#covStyle").onchange = function () { S.book.cover.style = this.value; changed(true); };
+    $("#covTitle").oninput = function () { S.book.cover.title = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
+    $("#covSub").oninput = function () { S.book.cover.subtitle = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
+    $("#sizeSel").innerHTML = Object.keys(SIZES).map(function (k) { return '<option value="' + k + '">' + SIZES[k].n + "</option>"; }).join("");
+    $("#sizeSel").onchange = function () { S.book.size = this.value; changed(); if (S.tab === "preview") book3d.refresh(); };
+    document.addEventListener("keydown", function (e) {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (S.tab === "preview") { if (e.key === "ArrowRight") book3d.next(); if (e.key === "ArrowLeft") book3d.prev(); }
+      else { if (e.key === "ArrowRight") $("#nextSp").click(); if (e.key === "ArrowLeft") $("#prevSp").click(); }
+    });
+  }
+
+  /* ---------- auto-fill ---------- */
+  var AUTO = ["full", "big-two", "two-framed", "mosaic", "frame-text", "two-full", "stack3", "pano", "quad", "grid6", "full-pg"];
+  function autofill() {
+    var st = S.set, ar = specAR();
+    var pool = S.favs.size >= 8 ? S.photos.filter(function (p) { return S.favs.has(p.id); }) : S.photos.slice();
+    pool = pool.slice(0, st.maxPhotos);
+    var b = S.book; b.spreads = [];
+    // cover: the photo that is closest to the page shape
+    var pa = pageAR(), best = 0, bs = 1e9;
+    pool.forEach(function (p, i) { var d = Math.abs(Math.log((p.w / p.h) / pa)); if (d < bs) { bs = d; best = i; } });
+    b.cover.photo = pool.length ? pool[best].id : null; if (!b.cover.title) b.cover.title = S.title;
+    var rest = pool.filter(function (_, i) { return i !== best; }), i = 0, recent = [], maxSp = Math.floor(st.maxPages / 2);
+    while (i < rest.length && b.spreads.length < maxSp) {
+      var pick = null, ps = -1e9;
+      AUTO.forEach(function (id, ci) {
+        var l = LBY[id], n = l.s.length; if (n > rest.length - i) return;
+        if (recent.indexOf(id) >= 0) return;
+        var sc = 0; l.s.forEach(function (r, k) { var sar = (r[2] * ar) / r[3], p = rest[i + k]; sc -= Math.abs(Math.log(sar / (p.w / p.h))); });
+        sc = sc / n - ci * 0.02 + (n > 1 ? 0.1 : 0);
+        if (sc > ps) { ps = sc; pick = l; }
+      });
+      if (!pick) pick = LBY.full;
+      var sp = newSpread(pick.id); sp.flip = b.spreads.length % 2 === 1 && pick.id !== "full" && pick.id !== "two-full";
+      sp.slots = pick.s.map(function (_, k) { return rest[i + k].id; }); i += pick.s.length;
+      b.spreads.push(sp); recent.push(pick.id); if (recent.length > 2) recent.shift();
+    }
+    while (b.spreads.length * 2 < st.minPages) b.spreads.push(newSpread("two-framed"));
+    S.sel = -1;
+  }
+
+  /* ---------- 3D preview ---------- */
+  var book3d = (function () {
+    var host, cur = -1, busy = false, built = false;
+    function pageContent(kind, i, side) {
+      var wrap = document.createElement("div"); wrap.className = "pc side" + side;
+      if (kind === "cover") { var c = renderCover({ kind: "p" }); c.style.width = "100%"; c.style.position = "absolute"; c.style.left = "0"; wrap.className = "pc"; wrap.appendChild(c); return wrap; }
+      var sp = S.book.spreads[i];
+      if (!sp) { wrap.style.background = "#eeeade"; return wrap; }
+      wrap.appendChild(renderSpread(sp, { kind: "p" }));
+      return wrap;
+    }
+    function fillFace(face, kind, i, side) { face.innerHTML = ""; face.appendChild(pageContent(kind, i, side)); face.insertAdjacentHTML("beforeend", '<div class="shadeflip"></div>'); }
+    function size() {
+      var st = $("#stage"), w = st.clientWidth, h = st.clientHeight, ar = pageAR();
+      var pw = Math.min((w - 60) / 2.15, (h * 0.74) * ar); pw = Math.max(120, pw);
+      host.style.setProperty("--pw", pw + "px"); host.style.setProperty("--ph", (pw / ar) + "px");
+      var n = S.book.spreads.length * 2; host.style.setProperty("--T", Math.max(9, Math.min(30, n * 0.8 * pw / 420)) + "px");
+      $("#stage").style.setProperty("--pw", pw + "px");
+    }
+    function build() {
+      host = $("#book3d"); size();
+      host.innerHTML = '<div class="pg3 L"><div class="edge l"></div><div class="edge t"></div></div><div class="pg3 R"><div class="edge r"></div><div class="edge t"></div></div><div class="leaf iscover"><div class="face f"></div><div class="face b"></div></div>';
+      built = true; setState(cur);
+    }
+    function setState(c) {
+      cur = c;
+      var L = $(".pg3.L", host), R = $(".pg3.R", host), leaf = $(".leaf", host), f = $(".face.f", leaf), bk = $(".face.b", leaf);
+      host.classList.toggle("closed", c < 0); host.classList.toggle("open", c >= 0);
+      $("#stage").classList.toggle("isclosed", c < 0);
+      leaf.classList.add("noanim"); leaf.classList.remove("mid");
+      var set = function (pg, kind, i, side) { $$(".pc", pg).forEach(function (x) { x.remove(); }); var pc = pageContent(kind, i, side); pg.insertBefore(pc, pg.firstChild); };
+      if (c < 0) {
+        L.style.visibility = "hidden";
+        set(R, "sp", 0, "R");
+        leaf.classList.add("iscover"); leaf.classList.remove("flipped");
+        fillFace(f, "cover", 0, "R"); fillFace(bk, "sp", 0, "L");
+      } else {
+        L.style.visibility = "visible";
+        set(L, "sp", c, "L");
+        var last = c >= S.book.spreads.length - 1;
+        set(R, "sp", c, "R");
+        // idle leaf rests flipped (cover on the left) when book is open at spread 0, otherwise hidden behind
+        leaf.classList.remove("iscover");
+        if (c === 0) { leaf.classList.add("iscover", "flipped"); fillFace(f, "cover", 0, "R"); fillFace(bk, "sp", 0, "L"); }
+        else { leaf.classList.add("flipped"); fillFace(f, "sp", c - 1, "R"); fillFace(bk, "sp", c, "L"); leaf.style.visibility = "hidden"; }
+        if (c === 0) leaf.style.visibility = "visible"; else leaf.style.visibility = "hidden";
+        $(".edge.r", R).style.display = last ? "none" : "";
+      }
+      if (c < 0) { leaf.style.visibility = "visible"; $(".edge.r", R).style.display = ""; }
+      void leaf.offsetWidth; leaf.classList.remove("noanim");
+      label();
+    }
+    function label() { var n = S.book.spreads.length; $("#pvLbl").textContent = cur < 0 ? "Front cover" : "Pages " + (cur * 2 + 1) + "–" + (cur * 2 + 2) + " of " + n * 2; $("#pvPrev").disabled = cur < 0; $("#pvNext").disabled = cur >= n - 1; }
+    function flip(dir) {
+      if (busy) return; var n = S.book.spreads.length, to = cur + dir; if (to < -1 || to >= n) return; busy = true;
+      var L = $(".pg3.L", host), R = $(".pg3.R", host), leaf = $(".leaf", host), f = $(".face.f", leaf), bk = $(".face.b", leaf);
+      leaf.style.visibility = "visible";
+      var set = function (pg, i, side) { $$(".pc", pg).forEach(function (x) { x.remove(); }); pg.insertBefore(pageContent("sp", i, side), pg.firstChild); };
+      leaf.classList.add("noanim");
+      if (dir > 0) {
+        // leaf carries the right page of `cur` (or the cover) over to become the left page of `to`
+        if (cur < 0) { leaf.classList.add("iscover"); fillFace(f, "cover", 0, "R"); } else { leaf.classList.remove("iscover"); fillFace(f, "sp", cur, "R"); }
+        fillFace(bk, "sp", to, "L"); set(R, to, "R"); leaf.classList.remove("flipped");
+        if (cur >= 0) set(L, cur, "L"); else L.style.visibility = "hidden";
+        void leaf.offsetWidth; leaf.classList.remove("noanim");
+        if (cur < 0) { host.classList.remove("closed"); host.classList.add("open"); $("#stage").classList.remove("isclosed"); L.style.visibility = "visible"; set(L, to, "L"); L.style.visibility = "visible"; L.style.opacity = "0"; }
+        requestAnimationFrame(function () { leaf.classList.add("flipped", "mid"); });
+        setTimeout(function () { leaf.classList.remove("mid"); }, 520);
+      } else {
+        // going back: the leaf carries the left page of `cur` back across, revealing the left page of `to`
+        if (to < 0) { leaf.classList.add("iscover"); fillFace(f, "cover", 0, "R"); } else { leaf.classList.remove("iscover"); fillFace(f, "sp", to, "R"); }
+        fillFace(bk, "sp", cur, "L");
+        leaf.classList.add("flipped");
+        if (to >= 0) set(L, to, "L"); else { L.style.visibility = "hidden"; }
+        set(R, cur, "R");
+        void leaf.offsetWidth; leaf.classList.remove("noanim");
+        if (to < 0) { host.classList.remove("open"); host.classList.add("closed"); $("#stage").classList.add("isclosed"); }
+        requestAnimationFrame(function () { leaf.classList.remove("flipped"); leaf.classList.add("mid"); });
+        setTimeout(function () { leaf.classList.remove("mid"); }, 520);
+      }
+      setTimeout(function () { L.style.opacity = ""; setState(to); busy = false; }, 1180);
+    }
+    return {
+      show: function () { if (!built) build(); else { size(); } },
+      refresh: function () { if (!host) return; if (cur >= S.book.spreads.length) cur = S.book.spreads.length - 1; size(); setState(cur); },
+      next: function () { flip(1); }, prev: function () { flip(-1); },
+      resize: function () { if (built) size(); }
+    };
+  })();
+
+  /* ---------- tabs ---------- */
+  function tab(t) {
+    S.tab = t;
+    $$("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
+    $("#design").hidden = t !== "design"; $("#preview").hidden = t !== "preview"; $("#printv").hidden = t !== "print";
+    if (!ADMIN) $("#submitBar").hidden = false;
+    if (t === "preview") { book3d.show(); book3d.refresh(); }
+    if (t === "print") printView();
+  }
+
+  function printView() {
+    var z = SIZES[S.book.size] || SIZES.square, pv = $("#printv");
+    var css = "@page{size:" + z.w * 2 + "in " + z.h + "in;margin:0}@page cover{size:" + z.w + "in " + z.h + "in;margin:0}";
+    var st = $("#pstyle") || document.head.appendChild(Object.assign(document.createElement("style"), { id: "pstyle" })); st.textContent = css;
+    pv.innerHTML = '<div class="ptools"><button class="btn pri" id="doPrint">Print / save as PDF</button><span class="fine" style="margin:0">Choose &ldquo;Save as PDF&rdquo;, paper size is set automatically (' + z.w * 2 + "&times;" + z.h + ' in per spread), margins none. Uses the full-size originals.</span></div>';
+    var cov = document.createElement("div"); cov.className = "pcov"; cov.style.cssText = "width:" + z.w + "in;height:" + z.h + "in;max-width:100%"; cov.appendChild(renderCover({ kind: "o" })); pv.appendChild(cov);
+    S.book.spreads.forEach(function (sp) { var d = document.createElement("div"); d.className = "psp"; d.style.cssText = "width:" + z.w * 2 + "in;height:" + z.h + "in;max-width:100%"; d.appendChild(renderSpread(sp, { kind: "o" })); pv.appendChild(d); });
+    $("#doPrint").onclick = function () { window.print(); };
+  }
+
+  /* ---------- submit ---------- */
+  function bindSubmit() {
+    var modal = $("#submitModal");
+    $("#bSubmit").onclick = function () {
+      var empty = emptyCount(), b = S.book;
+      $("#smSummary").textContent = b.spreads.length * 2 + " pages with " + usedCount() + " photos (" + SIZES[b.size].n + ").";
+      $("#smNote").textContent = (empty ? empty + " photo spot" + (empty === 1 ? " is" : "s are") + " still empty. " : "") + (S.set.note ? S.set.note + " " : "") + "Nothing is charged yet: I'll check your design and send you an invoice.";
+      $("#smName").value = $("#smName").value || S.client; $("#smEmail").value = $("#smEmail").value || S.email; $("#smErr").textContent = "";
+      modal.hidden = false;
+    };
+    $("[data-close]", modal).onclick = function () { modal.hidden = true; };
+    modal.addEventListener("click", function (e) { if (e.target === modal) modal.hidden = true; });
+    $("#smGo").onclick = function () {
+      var btn = this; btn.disabled = true; $("#smErr").textContent = "";
+      clearTimeout(saveT);
+      jsend(API + "/book/submit", "POST", { book: S.book, name: $("#smName").value, email: $("#smEmail").value, notes: $("#smNotes").value, emptySlots: emptyCount() })
+        .then(function () { modal.hidden = true; S.status = "submitted"; stats(); toast("Sent! I'll email you your invoice soon.", 5000); })
+        .catch(function (e) { $("#smErr").textContent = e.message; })
+        .then(function () { btn.disabled = false; });
+    };
+  }
+
+  /* ---------- admin panel ---------- */
+  var STATUS = { submitted: "Submitted", invoiced: "Invoice sent", paid: "Paid", ordered: "Sent to print" };
+  function adminPanel(o, d) {
+    var p = $("#adminPanel"); p.hidden = false;
+    if (!o) { p.innerHTML = "<h2>No order yet</h2><p>The client hasn&rsquo;t sent this design. You&rsquo;re seeing their latest draft.</p>"; return; }
+    var rows = [], b = o.book, n = 1;
+    var nm = function (id) { return S.by[id] ? esc(S.by[id].name) : "<em>(photo removed)</em>"; };
+    rows.push("<tr><td>Cover</td><td>" + (b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + esc(b.cover.title) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) : "") + "</td></tr>");
+    b.spreads.forEach(function (s) {
+      var R = rects(s), names = s.slots.map(function (id) { return id ? nm(id) : "<em>empty</em>"; }).join("<br>");
+      rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc((LBY[s.layout] || {}).n || s.layout) + (s.flip ? " (flipped)" : "") + " · " + s.bg + (s.texts.filter(Boolean).length ? "<br>&ldquo;" + s.texts.filter(Boolean).map(esc).join("&rdquo; &ldquo;") + "&rdquo;" : "") + "</td></tr>"); n += 2;
+    });
+    p.innerHTML = "<h2>Photobook order</h2>" +
+      '<div class="kv2"><span>Status</span><span><b>' + (STATUS[o.status] || o.status) + '</b> · <span id="stBtns">' + ["invoiced", "paid", "ordered"].map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-st="' + k + '">' + STATUS[k] + "</button> "; }).join("") + "</span></span>" +
+      "<span>From</span><span>" + esc(o.name) + " &lt;" + esc(o.email) + "&gt;</span>" +
+      "<span>Sent</span><span>" + new Date(o.submittedAt).toLocaleString("en-GB") + "</span>" +
+      "<span>Size</span><span>" + SIZES[b.size].n + " · " + b.spreads.length * 2 + " pages · " + o.photosUsed + " photos" + (o.emptySlots ? " · " + o.emptySlots + " empty spots" : "") + "</span>" +
+      (o.notes ? "<span>Their note</span><span>" + esc(o.notes) + "</span>" : "") +
+      "<span>Payment link</span><span><input id=\"payLink\" placeholder=\"Paste your Stripe payment link (https://buy.stripe.com/...)\" value=\"" + esc(o.payLink || "") + "\"><input id=\"payNote\" placeholder=\"Optional note, e.g. price and delivery time\"><button class=\"btn sm pri\" id=\"payGo\">" + (o.invoicedAt ? "Email it again" : "Email payment link to client") + "</button><span class=\"err\" id=\"payErr\"></span></span></div>" +
+      '<p class="fine" style="margin:0 0 6px">Use <b>Print view</b> above, then &ldquo;Save as PDF&rdquo; to get a printer-ready file. This table lists which original file goes on each page.</p>' +
+      "<table><tr><th>Where</th><th>Photo file(s)</th><th>Layout</th></tr>" + rows.join("") + "</table>" +
+      '<p class="fine">The gallery (and these originals) is deleted on its expiry date, so extend it from the gallery page until the book has been printed.</p>';
+    $$("[data-st]", p).forEach(function (bt) { bt.onclick = function () { jsend(API + "/book/status", "POST", { status: bt.dataset.st }).then(function () { o.status = bt.dataset.st; adminPanel(o, d); toast("Status updated"); }).catch(function (e) { toast(e.message); }); }; });
+    $("#payGo").onclick = function () {
+      var btn = this; btn.disabled = true; $("#payErr").textContent = "";
+      jsend(API + "/book/pay", "POST", { link: $("#payLink").value, note: $("#payNote").value })
+        .then(function () { o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = $("#payLink").value; adminPanel(o, d); toast("Payment link emailed to " + o.email); })
+        .catch(function (e) { $("#payErr").textContent = e.message; btn.disabled = false; });
+    };
+  }
+
+  /* ---------- start ---------- */
+  function start(info, bk) {
+    S.photos = info.photos; S.photos.forEach(function (p) { S.by[p.id] = p; });
+    S.title = info.title; S.client = (info.client || "").split(/\s+/)[0] ? info.client : ""; S.email = info.email || info.clientEmail || "";
+    S.favs = new Set(info.favs || []);
+    if (bk.settings) S.set = bk.settings;
+    var d = ADMIN ? ((bk.order && bk.order.book) || bk.draft) : bk.draft;
+    S.book = d && d.spreads ? d : defaultBook();
+    S.book.spreads.forEach(normSpread);
+    S.status = ADMIN ? "" : (bk.status || "");
+    S.order = bk.order || null;
+    $("#bkTitle").textContent = info.title;
+    $("#bkEyebrow").textContent = ADMIN ? "Photobook order" : "Create your photobook";
+    $("#backLink").href = ADMIN ? "/admin#/g/" + gid : "/g/" + gid;
+    $("#backLink").textContent = ADMIN ? "Back to gallery admin" : "Back to gallery";
+    $("#app").hidden = false; $("#msg").hidden = true;
+    if (ADMIN) {
+      ["#tools", ".tray", "#submitBar", "#bAdd", "#bAuto"].forEach(function (s) { var e = $(s); if (e) e.hidden = true; });
+      $(".dgrid").style.gridTemplateColumns = "1fr"; $("#sizeSel").closest(".field").hidden = true; $("#tabPrint").hidden = false;
+      $("#bkTitle").textContent = info.title + " · " + (info.client || "");
+      adminPanel(bk.order, bk);
+    } else {
+      bindDesign(); bindSubmit();
+      $("#sizeSel").value = S.book.size;
+      if (!S.book.spreads.length) {
+        if (S.photos.length) { autofill(); queueSave(); setTimeout(function () { toast("I've made a first draft from your photos. Change anything you like!", 5000); }, 500); }
+        else S.book.spreads = [newSpread("full")];
+      }
+      S.sel = -1;
+    }
+    $$("#tabs button").forEach(function (b) { b.onclick = function () { tab(b.dataset.tab); }; });
+    $("#pvNext").onclick = function () { book3d.next(); }; $("#pvPrev").onclick = function () { book3d.prev(); };
+    $("#stage").addEventListener("click", function (e) {
+      var r = $("#book3d").getBoundingClientRect(); var x = e.clientX - (r.left + r.width / 2);
+      if (S.tab === "preview") { if (x > 0 || $("#book3d").classList.contains("closed")) book3d.next(); else book3d.prev(); }
+    });
+    var tx = null; $("#stage").addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
+    $("#stage").addEventListener("touchend", function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) { e.preventDefault && 0; dx < 0 ? book3d.next() : book3d.prev(); } tx = null; });
+    window.addEventListener("resize", function () { book3d.resize(); });
+    drawAll();
+    if (ADMIN && /[?&]print=1/.test(location.search)) tab("print");
+  }
+
+  function boot() {
+    if (ADMIN) {
+      Promise.all([jget(API + "/book"), jget(API)]).then(function (r) {
+        var bk = r[0], g = r[1];
+        start({ title: bk.title, client: bk.client, clientEmail: bk.clientEmail, photos: bk.photos, favs: g.favs }, bk);
+      }).catch(function (e) { if (e.status === 401) location.href = "/admin"; else msg("Couldn't load", esc(e.message)); });
+      return;
+    }
+    jget(API).then(function (info) {
+      if (!info.book || !info.book.enabled) return msg("Photobooks aren’t available for this gallery", 'Get in touch with Sharleen if you&rsquo;d like one. <a href="/g/' + gid + '" style="color:var(--yel)">Back to your gallery</a>');
+      return jget(API + "/book").then(function (bk) { start(info, bk); });
+    }).catch(function (e) {
+      if (e.status === 401) location.href = "/g/" + gid;
+      else if (e.status === 410) msg("This gallery has expired", "");
+      else msg("Couldn’t load your photobook", esc(e.message));
+    });
+  }
+  boot();
+})();
