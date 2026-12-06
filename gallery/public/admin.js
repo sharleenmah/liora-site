@@ -272,6 +272,40 @@
     }, 3);
   }
 
+  // Reads the "date taken" stamp the camera saved inside the JPEG (EXIF). Returns milliseconds or null.
+  function exifTaken(file) {
+    return file.slice(0, 262144).arrayBuffer().then(function (buf) {
+      var v = new DataView(buf);
+      if (v.getUint16(0) !== 0xFFD8) return null;
+      var off = 2;
+      while (off < v.byteLength - 10) {
+        var marker = v.getUint16(off), len = v.getUint16(off + 2);
+        if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) return tiff(v, off + 10);
+        if ((marker & 0xFF00) !== 0xFF00) break;
+        off += 2 + len;
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
+  function tiff(v, base) {
+    var le = v.getUint16(base) === 0x4949;
+    function u16(o) { return v.getUint16(o, le); }
+    function u32(o) { return v.getUint32(o, le); }
+    function find(ifd, tag) { var n = u16(ifd); for (var i = 0; i < n; i++) { var e = ifd + 2 + i * 12; if (u16(e) === tag) return e; } return 0; }
+    function str(e) { var c = u32(e + 4), o = c > 4 ? base + u32(e + 8) : e + 8, s = ""; for (var i = 0; i < c - 1; i++) s += String.fromCharCode(v.getUint8(o + i)); return s; }
+    var ifd0 = base + u32(base + 4);
+    var ex = find(ifd0, 0x8769), exIfd = ex ? base + u32(ex + 8) : 0;
+    var e = exIfd ? (find(exIfd, 0x9003) || find(exIfd, 0x9004)) : 0;
+    if (!e) e = find(ifd0, 0x0132);
+    if (!e) return null;
+    var m = str(e).match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+    if (!m || +m[1] < 1990) return null;
+    var ms = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+    var sub = exIfd ? find(exIfd, 0x9291) : 0;
+    if (sub) { var d = str(sub).replace(/\D/g, ""); if (d) ms += parseInt((d + "000").slice(0, 3), 10); }
+    return ms;
+  }
+
   var uploading = false;
   function startUpload(files) {
     if (uploading) return toast("An upload is already running");
@@ -316,8 +350,9 @@
       var pid = rnd(10), meta;
       return decode(f).then(function (img) {
         meta = { id: pid, name: f.name, size: f.size, w: img.width || img.naturalWidth, h: img.height || img.naturalHeight };
-        return Promise.all([scaled(img, 2400, 0.88), scaled(img, 600, 0.8), f.arrayBuffer()]).then(function (r) {
+        return Promise.all([scaled(img, 2400, 0.88), scaled(img, 600, 0.8), f.arrayBuffer(), exifTaken(f)]).then(function (r) {
           if (img.close) img.close();
+          if (r[3]) meta.taken = r[3];
           meta.crc = crc32(new Uint8Array(r[2]));
           return put(gid, "o", pid, f).then(function () { return put(gid, "p", pid, r[0]); }).then(function () { return put(gid, "t", pid, r[1]); });
         });

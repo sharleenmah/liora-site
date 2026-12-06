@@ -346,6 +346,12 @@ function disposition(name) {
 
 /* ---------- admin API ---------- */
 
+const collator = new Intl.Collator("en", { numeric: true });
+// Photos are kept in the order they were taken (camera timestamp); photos with no timestamp fall back to filename order
+function sortPhotos(list) {
+  list.sort((a, b) => (a.taken && b.taken && a.taken !== b.taken ? a.taken - b.taken : collator.compare(a.name, b.name)));
+}
+
 function summary(meta) {
   return {
     id: meta.id, title: meta.title, client: meta.client, clientEmail: meta.clientEmail,
@@ -466,10 +472,12 @@ async function adminApi(req, env, ctx, url, p, m) {
         if (!(size > 0) || !Number.isInteger(crc) || !(w > 0) || !(h > 0)) { rejected.push(id); continue; }
         const [o, pr, t] = await Promise.all(["o", "p", "t"].map((k) => env.GALLERY.head(`g/${gid}/${k}/${id}`)));
         if (!o || !pr || !t || o.size !== size) { rejected.push(id); continue; }
-        meta.photos.push({ id, name: clean(x.name, 200).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_") || id + ".jpg", size, crc: crc >>> 0, w: Math.round(w), h: Math.round(h) });
+        const taken = Number(x.taken) > 0 ? Math.round(Number(x.taken)) : null;
+        meta.photos.push({ id, name: clean(x.name, 200).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_") || id + ".jpg", size, crc: crc >>> 0, w: Math.round(w), h: Math.round(h), taken });
         have.add(id);
         added.push(id);
       }
+      sortPhotos(meta.photos);
       await saveMeta(env, meta);
       return json({ ok: true, added, rejected, total: meta.photos.length });
     }
