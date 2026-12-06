@@ -147,29 +147,32 @@ async function emailImgSig(env, gid, pid) {
   return (await sign(secret(env), `em|${gid}|${pid}`)).split(".").pop();
 }
 
-// Chooses up to 4 photos for a reminder: the client's favourites if they have picked some, otherwise an even spread
+// Chooses up to 5 photos for a reminder: the client's favourites if they have picked some, otherwise an even spread
 async function emailPhotos(env, meta, favs) {
   if (meta.emailPhotos === false || !meta.photos.length) return [];
   const all = meta.photos;
   const favList = all.filter((x) => favs.includes(x.id));
   let pool = favList.length >= 2 ? favList : all;
-  const n = pool.length >= 4 ? 4 : pool.length >= 2 ? 2 : 1;
+  const n = pool.length >= 5 ? 5 : pool.length >= 3 ? 3 : pool.length >= 2 ? 2 : 1;
   const pick = [];
   for (let i = 0; i < n; i++) pick.push(pool[Math.floor(((i + 0.5) * pool.length) / n)]);
   const base = env.GALLERY_URL || "";
-  return Promise.all(pick.map(async (x) => ({
+  const out = await Promise.all(pick.map(async (x) => ({
     src: `${base}/api/e/${meta.id}/${x.id}/${await emailImgSig(env, meta.id, x.id)}`,
     href: `${base}/g/${meta.id}`, w: x.w, h: x.h
   })));
+  out.fromFavs = pool === favList;
+  return out;
 }
 
 async function buildReminder(env, meta, kind, recipient, now) {
   const [site, favs] = await Promise.all([getSite(env), getJSON(env, `g/${meta.id}/favs.json`, [])]);
   const isClient = recipient && recipient === meta.clientEmail;
+  const ep = await emailPhotos(env, meta, favs);
   return reminderEmail(env, meta, `${env.GALLERY_URL}/g/${meta.id}`, kind, {
     review: site.review,
     offer: site.offer.text ? { ...site.offer, link: `${env.SITE_URL}/contact` } : null,
-    photos: await emailPhotos(env, meta, favs),
+    photos: ep, fromFavs: !!ep.fromFavs, photoCount: ep.length,
     stats: { photos: meta.photos.length, favs: favs.length },
     name: isClient ? (meta.client || "").split(/\s+/)[0] : "",
     now

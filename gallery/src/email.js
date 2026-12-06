@@ -31,16 +31,17 @@ export async function sendMail(env, { to, subject, html, text }) {
 }
 
 const YEL = "#F4C430", CHAR = "#2B2B2D", PAPER = "#F3F1EA", MUTE = "#a6a49c", DARK = "#1d1d1f";
-const SERIF = "Georgia,'Times New Roman',serif";
-const SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+const SERIF = "'Bodoni Moda',Didot,'Bodoni 72',Georgia,'Times New Roman',serif";
+const SANS = "'Jost','Helvetica Neue',Helvetica,Arial,sans-serif";
+const FONTS = "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap";
 const CAPS = `font-family:${SANS};font-size:11px;letter-spacing:3px;text-transform:uppercase;`;
 
 function layout(env, preheader, inner) {
-  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><link href="${FONTS}" rel="stylesheet"><style>@import url(${FONTS});</style></head>
 <body style="margin:0;padding:0;background:${DARK};font-family:${SANS};color:${PAPER}">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${h(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${DARK}" style="background:${DARK}"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CHAR}" style="max-width:600px;background:${CHAR};border:1px solid ${YEL}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CHAR}" background="${h(env.GALLERY_URL)}/email-grain.jpg" style="max-width:600px;background:${CHAR} url(${h(env.GALLERY_URL)}/email-grain.jpg);border:1px solid ${YEL}">
 <tr><td align="center" style="padding:40px 20px 6px"><a href="${h(env.SITE_URL)}"><img src="${h(env.GALLERY_URL)}/email-logo.png" width="112" alt="LIORA Creative Studio" style="display:block;border:0;width:112px;height:auto"></a></td></tr>
 ${inner}
 <tr><td align="center" style="padding:10px 28px 38px;${CAPS}color:${MUTE};line-height:2">
@@ -56,22 +57,38 @@ function button(href, label, style = "solid") {
   return `<a href="${h(href)}" style="display:inline-block;background:${bg};color:${fg};border:1px solid ${YEL};padding:15px 32px;text-decoration:none;${CAPS}font-weight:bold;letter-spacing:2.5px">${h(label)}</a>`;
 }
 
-// A justified row of photos (like the gallery). Every image gets a percentage width so it also shrinks on phones.
+const frame = (p, extra = "") => `<a href="${h(p.href)}"><img src="${h(p.src)}" alt="" width="100%" style="display:block;width:100%;height:auto;border:0${extra}"></a>`;
+const FR = "padding:1px;background:#8a7222";
+
+function justified(r, W, GAP) {
+  const sum = r.reduce((n, p) => n + p.w / p.h, 0);
+  const cells = r.map((p, i) => {
+    const pct = (((p.w / p.h) / sum) * (W - GAP * (r.length - 1))) / W * 100;
+    const spacer = i < r.length - 1 ? `<td width="${GAP}" style="width:${GAP}px;font-size:0;line-height:0">&nbsp;</td>` : "";
+    return `<td width="${pct.toFixed(2)}%" valign="top" style="${FR}">${frame(p)}</td>${spacer}`;
+  }).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 ${GAP}px"><tr>${cells}</tr></table>`;
+}
+
+// Editorial layout: one big photo beside two stacked ones (heights matched), then a justified row of any extras.
 function photoRows(photos) {
   const W = 488, GAP = 8;
-  const rows = [];
-  if (photos.length >= 4) rows.push(photos.slice(0, 2), photos.slice(2, 4));
-  else if (photos.length >= 2) rows.push(photos.slice(0, 2));
-  else if (photos.length === 1) rows.push(photos);
-  return rows.map((r) => {
-    const sum = r.reduce((n, p) => n + p.w / p.h, 0);
-    const cells = r.map((p, i) => {
-      const pct = (((p.w / p.h) / sum) * (W - GAP * (r.length - 1))) / W * 100;
-      const spacer = i < r.length - 1 ? `<td width="${GAP}" style="width:${GAP}px;font-size:0;line-height:0">&nbsp;</td>` : "";
-      return `<td width="${pct.toFixed(2)}%" valign="top" style="padding:1px;background:#8a7222"><a href="${h(p.href)}"><img src="${h(p.src)}" alt="" width="100%" style="display:block;width:100%;height:auto;border:0"></a></td>${spacer}`;
-    }).join("");
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px"><tr>${cells}</tr></table>`;
-  }).join("");
+  if (photos.length < 3) return photos.length ? justified(photos, W, GAP) : "";
+  const ar = (p) => p.w / p.h;
+  let best = null;
+  for (let i = 0; i < 3; i++) {
+    const L = photos[i], [a, b] = photos.slice(0, 3).filter((_, j) => j !== i);
+    const wR = ((W - GAP) / ar(L) - GAP) / (1 / ar(L) + 1 / ar(a) + 1 / ar(b));
+    const share = wR / (W - GAP);
+    const score = Math.abs(share - 0.4);
+    if (share > 0.28 && share < 0.55 && (!best || score < best.score)) best = { L, a, b, wR, score };
+  }
+  const rest = photos.slice(3);
+  const extra = rest.length >= 2 ? justified(rest.slice(0, 2), W, GAP) : "";
+  if (!best) return justified(photos.slice(0, 3), W, GAP) + extra;
+  const rp = best.wR / W * 100, lp = 100 - rp - GAP / W * 100;
+  const right = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="${FR}">${frame(best.a)}</td></tr><tr><td height="${GAP}" style="height:${GAP}px;font-size:0;line-height:0">&nbsp;</td></tr><tr><td style="${FR}">${frame(best.b)}</td></tr></table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 ${GAP}px"><tr><td width="${lp.toFixed(2)}%" valign="top" style="${FR}">${frame(best.L)}</td><td width="${GAP}" style="width:${GAP}px;font-size:0;line-height:0">&nbsp;</td><td width="${rp.toFixed(2)}%" valign="top">${right}</td></tr></table>` + extra;
 }
 
 function statsBlock(items) {
@@ -139,13 +156,16 @@ export function reminderEmail(env, meta, link, kind, o = {}) {
   const intro = kind === "d2"
     ? "This is your last reminder. Once the gallery is gone I can&rsquo;t get the photos back, so please download your favourites (or the whole ZIP) now."
     : "Just a heads up so nothing gets lost. Once the gallery is gone I can&rsquo;t get the photos back, so please download your favourites (or the whole ZIP) while you can.";
+  const slug = left.replace(" ", "-");
+  const hero = `<div align="center" style="padding:0 0 18px"><img src="${h(env.GALLERY_URL)}/email/time-${slug}.png" width="520" alt="Your photos will be deleted in ${h(left)}" style="display:block;width:100%;max-width:520px;height:auto;border:0;font-family:${SERIF};font-size:30px;line-height:1.2;color:${YEL}"></div>`;
+  const photoHead = photos ? `<div style="${CAPS}color:${YEL};text-align:center;padding:0 0 16px">${o.fromFavs ? "Some of your favourites" : "A peek at your gallery"}</div>` : "";
+  const more = photos && o.stats && o.stats.photos > (o.photoCount || 0) ? `<div style="font-family:${SERIF};font-style:italic;font-size:16px;color:${MUTE};text-align:center;padding:6px 0 4px">+ ${o.stats.photos - (o.photoCount || 0)} more waiting in your gallery</div>` : "";
   const html = layout(env, `Your gallery "${meta.title}" will be deleted in ${left}`,
     row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 12px">Gallery reminder</div>
-<div style="font-family:${SERIF};font-size:27px;line-height:1.2;color:${PAPER};text-align:center">Your photos are deleted in</div>
-<div style="font-family:${SERIF};font-size:60px;line-height:1.1;color:${YEL};font-style:italic;text-align:center;padding:2px 0 22px">${h(left)}</div>`) +
-    row(`<div style="font-size:16px;line-height:1.7;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(o.name)}, your gallery <b style="font-weight:500;color:${YEL}">${h(meta.title)}</b> will be permanently deleted on <b style="font-weight:500">${h(fmtDate(meta.expiresAt))}</b>.<br><br>${intro}</div>`) +
+${hero}`) +
+    row(`<div style="font-size:16px;line-height:1.7;font-weight:300;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(o.name)}, your gallery <b style="font-weight:500;color:${YEL}">${h(meta.title)}</b> will be permanently deleted on <b style="font-weight:500">${h(fmtDate(meta.expiresAt))}</b>.<br><br>${intro}</div>`) +
     row(statsBlock(stats)) +
-    (photos ? row(photos, "0 36px 14px") : "") +
+    (photos ? row(photoHead + photos + more, "6px 36px 22px") : "") +
     row(`<div style="text-align:center;padding:10px 0 8px">${button(link, "Download my photos")}</div><div style="font-size:13.5px;line-height:1.6;color:${MUTE};text-align:center;padding:16px 0 30px">You&rsquo;ll need the gallery password I sent you. If you&rsquo;ve lost it, just reply to this email.</div>`) +
     offerBlock(o.offer) +
     reviewBlock(o.review));
