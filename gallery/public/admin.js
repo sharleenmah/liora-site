@@ -126,6 +126,13 @@
     });
   }
 
+  function imgPanel(kind, title, desc, g) {
+    var v = g[kind];
+    return '<div class="card panel"><div class="row sp" style="align-items:flex-start;gap:20px"><div style="flex:1;min-width:230px"><b>' + title + '</b><p class="sub" style="margin:6px 0 14px">' + desc + ' Hover any photo below and press <b>' + (kind === "cover" ? "Cover" : "Header") + '</b> to use it, or upload a different image.</p>' +
+      '<div class="row"><button class="btn sm" data-act="imgPick" data-kind="' + kind + '">Upload image</button><input type="file" class="imgFile" data-kind="' + kind + '" accept="image/jpeg,image/png,image/webp" hidden>' + (v ? '<button class="btn sm danger" data-act="imgDel" data-kind="' + kind + '">Remove</button>' : "") + '</div></div>' +
+      (v ? '<div class="cvprev" style="background-image:url(\'/api/g/' + g.id + "/" + kind + "?v=" + v + '\')"></div>' : '<div class="cvprev" style="display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:.9rem">' + (kind === "header" && g.cover ? "Using the cover image" : "None yet") + "</div>") + "</div></div>";
+  }
+
   function renderGallery() {
     var g = G, dl = daysLeft(g.expiresAt), favSet = new Set(g.favs);
     var favNames = g.photos.filter(function (p) { return favSet.has(p.id); }).map(function (p) { return p.name; });
@@ -148,15 +155,15 @@
       '<label class="field"><span>Password</span><div class="pwrow"><input id="ep" value="' + esc(g.password) + '"><button type="button" class="btn sm" id="eg">New</button></div></label>' +
       '<div class="full"><button class="btn dark" data-act="save">Save changes</button></div></div></div>' +
 
-      '<div class="card panel"><div class="row sp" style="align-items:flex-start;gap:20px"><div style="flex:1;min-width:230px"><b>Cover image</b><p class="sub" style="margin:6px 0 14px">Shown behind the password screen and at the top of the gallery. Hover any photo below and press <b>Cover</b> to use it, or upload a different image (landscape works best).</p>' +
-      '<div class="row"><button class="btn sm" id="cvPick">Upload cover image</button><input type="file" id="cvFile" accept="image/jpeg,image/png,image/webp" hidden>' + (g.cover ? '<button class="btn sm danger" data-act="cvDel">Remove cover</button>' : "") + '</div></div>' +
-      (g.cover ? '<div class="cvprev" style="background-image:url(\'/api/g/' + g.id + "/cover?v=" + g.cover + '\')"></div>' : '<div class="cvprev" style="display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:.9rem">No cover yet</div>') + "</div></div>" +
+      imgPanel("cover", "Cover image (password page)", "Full-screen behind the password box. Landscape works best.", g) +
+      imgPanel("header", "Header image (top of the gallery)", "The banner above the photos. If you don't choose one, the cover image is used here too.", g) +
 
       "<h2>Photos</h2>" +
+      '<div class="row" style="margin:-4px 0 12px"><button class="btn sm" data-act="resort">Re-sort by date taken</button><span class="sub" style="margin:0">Oldest first, using the time your camera saved in each photo. This happens automatically on upload; use this for galleries uploaded earlier.</span></div>' +
       '<div class="drop" id="drop"><p>Drag your JPEGs here, or choose them. Full-size originals are kept for download; previews are made automatically.</p><button class="btn pri" id="pick">Choose photos</button><input type="file" id="files" accept="image/jpeg" multiple hidden>' +
       '<div class="prog" id="prog" hidden><div class="bar2"><i id="barI"></i></div><div class="plog" id="plog"></div><div class="bad" id="bad"></div></div></div>' +
       '<div class="pg" id="pg" style="margin-top:16px">' + g.photos.map(function (p) {
-        return '<div class="pt' + (g.coverId === p.id ? " iscover" : "") + '" title="' + esc(p.name) + '"><img loading="lazy" src="/api/admin/galleries/' + g.id + "/img/t/" + p.id + '" alt="">' + (favSet.has(p.id) ? '<span class="fv">♥︎</span>' : "") + '<button class="cv" data-act="cvPhoto" data-id="' + p.id + '">Cover</button><button class="del" data-act="delp" data-id="' + p.id + '" aria-label="Delete photo">&times;</button></div>';
+        return '<div class="pt' + (g.coverId === p.id || g.headerId === p.id ? " iscover" : "") + '" title="' + esc(p.name) + '"><img loading="lazy" src="/api/admin/galleries/' + g.id + "/img/t/" + p.id + '" alt="">' + (favSet.has(p.id) ? '<span class="fv">♥︎</span>' : "") + '<button class="cv' + (g.coverId === p.id ? " act" : "") + '" data-act="imgPhoto" data-kind="cover" data-id="' + p.id + '" title="Use as the password page cover">Cover</button><button class="cv hd' + (g.headerId === p.id ? " act" : "") + '" data-act="imgPhoto" data-kind="header" data-id="' + p.id + '" title="Use as the gallery header">Header</button><button class="del" data-act="delp" data-id="' + p.id + '" aria-label="Delete photo">&times;</button></div>';
       }).join("") + "</div>" +
 
       "<h2>Client activity</h2>" +
@@ -180,10 +187,22 @@
       var act = b.dataset.act;
       if (act === "copyLink") copy(G.url, "Link copied");
       else if (act === "copyPw") copy(G.password, "Password copied");
-      else if (act === "cvPhoto") {
-        api("/galleries/" + G.id + "/cover", { json: { photoId: b.dataset.id } }).then(function () { toast("Cover updated"); showGallery(G.id); }).catch(fail);
-      } else if (act === "cvDel") {
-        api("/galleries/" + G.id + "/cover", { method: "DELETE" }).then(function () { toast("Cover removed"); showGallery(G.id); }).catch(fail);
+      else if (act === "imgPhoto") {
+        api("/galleries/" + G.id + "/" + b.dataset.kind, { json: { photoId: b.dataset.id } }).then(function () { toast("Image updated"); showGallery(G.id); }).catch(fail);
+      } else if (act === "imgDel") {
+        api("/galleries/" + G.id + "/" + b.dataset.kind, { method: "DELETE" }).then(function () { toast("Image removed"); showGallery(G.id); }).catch(fail);
+      } else if (act === "imgPick") {
+        root.querySelector('.imgFile[data-kind="' + b.dataset.kind + '"]').click();
+      }
+      else if (act === "resort") {
+        b.disabled = true; toast("Sorting\u2026", 8000);
+        (function loop() {
+          api("/galleries/" + G.id + "/resort", { method: "POST" }).then(function (r) {
+            if (r.remaining > 0) return loop();
+            toast(r.withDate + " of " + r.total + " photos had a date taken" + (r.withDate < r.total ? ". The rest are ordered by filename." : "."), 5000);
+            showGallery(G.id);
+          }).catch(function (e) { b.disabled = false; fail(e); });
+        })();
       }
       else if (act === "copyFavs") copy(favNames.join("\n"), "Favourite filenames copied");
       else if (act === "ext") {
@@ -204,15 +223,16 @@
         api("/galleries/" + G.id, { method: "DELETE" }).then(function () { toast("Gallery deleted"); location.hash = "#"; }).catch(fail);
       }
     };
-    $("#cvPick").onclick = function () { $("#cvFile").click(); };
-    $("#cvFile").onchange = function () {
-      var f = this.files[0]; this.value = "";
-      if (!f) return;
-      toast("Uploading cover…");
-      decode(f).then(function (img) { return scaled(img, 2400, 0.86); }).then(function (blob) {
-        return fetch("/api/admin/galleries/" + G.id + "/cover", { method: "PUT", body: blob, credentials: "same-origin" });
-      }).then(function (r) { if (!r.ok) throw new Error("Upload failed"); toast("Cover updated"); showGallery(G.id); }).catch(fail);
-    };
+    [].forEach.call(root.querySelectorAll(".imgFile"), function (inp) {
+      inp.onchange = function () {
+        var f = this.files[0], kind = this.dataset.kind; this.value = "";
+        if (!f) return;
+        toast("Uploading\u2026");
+        decode(f).then(function (img) { return scaled(img, 2400, 0.86); }).then(function (blob) {
+          return fetch("/api/admin/galleries/" + G.id + "/" + kind, { method: "PUT", body: blob, credentials: "same-origin" });
+        }).then(function (r) { if (!r.ok) throw new Error("Upload failed"); toast("Image updated"); showGallery(G.id); }).catch(fail);
+      };
+    });
     var drop = $("#drop"), input = $("#files");
     $("#pick").onclick = function () { input.click(); };
     input.onchange = function () { startUpload([].slice.call(input.files)); input.value = ""; };
@@ -272,6 +292,40 @@
     }, 3);
   }
 
+  // Reads the "date taken" stamp the camera saved inside the JPEG (EXIF). Returns milliseconds or null.
+  function exifTaken(file) {
+    return file.slice(0, 262144).arrayBuffer().then(function (buf) {
+      var v = new DataView(buf);
+      if (v.getUint16(0) !== 0xFFD8) return null;
+      var off = 2;
+      while (off < v.byteLength - 10) {
+        var marker = v.getUint16(off), len = v.getUint16(off + 2);
+        if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) return tiff(v, off + 10);
+        if ((marker & 0xFF00) !== 0xFF00) break;
+        off += 2 + len;
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
+  function tiff(v, base) {
+    var le = v.getUint16(base) === 0x4949;
+    function u16(o) { return v.getUint16(o, le); }
+    function u32(o) { return v.getUint32(o, le); }
+    function find(ifd, tag) { var n = u16(ifd); for (var i = 0; i < n; i++) { var e = ifd + 2 + i * 12; if (u16(e) === tag) return e; } return 0; }
+    function str(e) { var c = u32(e + 4), o = c > 4 ? base + u32(e + 8) : e + 8, s = ""; for (var i = 0; i < c - 1; i++) s += String.fromCharCode(v.getUint8(o + i)); return s; }
+    var ifd0 = base + u32(base + 4);
+    var ex = find(ifd0, 0x8769), exIfd = ex ? base + u32(ex + 8) : 0;
+    var e = exIfd ? (find(exIfd, 0x9003) || find(exIfd, 0x9004)) : 0;
+    if (!e) e = find(ifd0, 0x0132);
+    if (!e) return null;
+    var m = str(e).match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+    if (!m || +m[1] < 1990) return null;
+    var ms = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+    var sub = exIfd ? find(exIfd, 0x9291) : 0;
+    if (sub) { var d = str(sub).replace(/\D/g, ""); if (d) ms += parseInt((d + "000").slice(0, 3), 10); }
+    return ms;
+  }
+
   var uploading = false;
   function startUpload(files) {
     if (uploading) return toast("An upload is already running");
@@ -316,8 +370,9 @@
       var pid = rnd(10), meta;
       return decode(f).then(function (img) {
         meta = { id: pid, name: f.name, size: f.size, w: img.width || img.naturalWidth, h: img.height || img.naturalHeight };
-        return Promise.all([scaled(img, 2400, 0.88), scaled(img, 600, 0.8), f.arrayBuffer()]).then(function (r) {
+        return Promise.all([scaled(img, 2400, 0.88), scaled(img, 600, 0.8), f.arrayBuffer(), exifTaken(f)]).then(function (r) {
           if (img.close) img.close();
+          if (r[3]) meta.taken = r[3];
           meta.crc = crc32(new Uint8Array(r[2]));
           return put(gid, "o", pid, f).then(function () { return put(gid, "p", pid, r[0]); }).then(function () { return put(gid, "t", pid, r[1]); });
         });

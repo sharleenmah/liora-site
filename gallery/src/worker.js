@@ -205,8 +205,8 @@ async function api(req, env, ctx, url, p, m) {
 
     if (sub === "/info" && m === "GET") return json({ title: meta.title, client: meta.client || "", cover: meta.cover || 0 });
 
-    if (sub === "/cover" && m === "GET") {
-      const o = await env.GALLERY.get(`g/${gid}/c/cover`);
+    if ((mt = sub.match(/^\/(cover|header)$/)) && m === "GET") {
+      const o = await env.GALLERY.get(`g/${gid}/c/${mt[1]}`);
       if (!o) return new Response("Not found", { status: 404 });
       return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" } });
     }
@@ -238,6 +238,7 @@ async function api(req, env, ctx, url, p, m) {
         title: meta.title,
         client: meta.client || "",
         cover: meta.cover || 0,
+        header: meta.header || 0,
         expiresAt: meta.expiresAt,
         photos: meta.photos.map((x) => ({ id: x.id, name: x.name, w: x.w, h: x.h, size: x.size })),
         favs,
@@ -345,6 +346,45 @@ function disposition(name) {
 }
 
 /* ---------- admin API ---------- */
+
+// Reads the camera's "date taken" stamp from the start of a JPEG (EXIF). Returns milliseconds, or null if there isn't one.
+function exifTaken(buf) {
+  try {
+    const v = new DataView(buf);
+    if (v.getUint16(0) !== 0xffd8) return null;
+    let off = 2;
+    while (off < v.byteLength - 10) {
+      const marker = v.getUint16(off), len = v.getUint16(off + 2);
+      if (marker === 0xffe1 && v.getUint32(off + 4) === 0x45786966) return exifTiff(v, off + 10);
+      if ((marker & 0xff00) !== 0xff00) break;
+      off += 2 + len;
+    }
+  } catch (e) { /* no usable EXIF */ }
+  return null;
+}
+function exifTiff(v, base) {
+  const le = v.getUint16(base) === 0x4949;
+  const u16 = (o) => v.getUint16(o, le), u32 = (o) => v.getUint32(o, le);
+  const find = (ifd, tag) => { const n = u16(ifd); for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (u16(e) === tag) return e; } return 0; };
+  const str = (e) => { const c = u32(e + 4), o = c > 4 ? base + u32(e + 8) : e + 8; let r = ""; for (let i = 0; i < c - 1; i++) r += String.fromCharCode(v.getUint8(o + i)); return r; };
+  const ifd0 = base + u32(base + 4);
+  const ex = find(ifd0, 0x8769), exIfd = ex ? base + u32(ex + 8) : 0;
+  let e = exIfd ? (find(exIfd, 0x9003) || find(exIfd, 0x9004)) : 0;
+  if (!e) e = find(ifd0, 0x0132);
+  if (!e) return null;
+  const m = str(e).match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+  if (!m || +m[1] < 1990) return null;
+  let ms = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  const sub = exIfd ? find(exIfd, 0x9291) : 0;
+  if (sub) { const d = str(sub).replace(/\D/g, ""); if (d) ms += parseInt((d + "000").slice(0, 3), 10); }
+  return ms;
+}
+
+const collator = new Intl.Collator("en", { numeric: true });
+// Photos are kept in the order they were taken (camera timestamp); photos with no timestamp fall back to filename order
+function sortPhotos(list) {
+  list.sort((a, b) => (a.taken && b.taken && a.taken !== b.taken ? a.taken - b.taken : collator.compare(a.name, b.name)));
+}
 
 function summary(meta) {
   return {
@@ -466,37 +506,56 @@ async function adminApi(req, env, ctx, url, p, m) {
         if (!(size > 0) || !Number.isInteger(crc) || !(w > 0) || !(h > 0)) { rejected.push(id); continue; }
         const [o, pr, t] = await Promise.all(["o", "p", "t"].map((k) => env.GALLERY.head(`g/${gid}/${k}/${id}`)));
         if (!o || !pr || !t || o.size !== size) { rejected.push(id); continue; }
-        meta.photos.push({ id, name: clean(x.name, 200).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_") || id + ".jpg", size, crc: crc >>> 0, w: Math.round(w), h: Math.round(h) });
+        const taken = Number(x.taken) > 0 ? Math.round(Number(x.taken)) : null;
+        meta.photos.push({ id, name: clean(x.name, 200).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_") || id + ".jpg", size, crc: crc >>> 0, w: Math.round(w), h: Math.round(h), taken });
         have.add(id);
         added.push(id);
       }
+      sortPhotos(meta.photos);
       await saveMeta(env, meta);
       return json({ ok: true, added, rejected, total: meta.photos.length });
     }
 
-    if (sub === "/cover" && m === "POST") {
+    if (sub === "/resort" && m === "POST") {
+      // Fixes galleries uploaded before date-ordering existed: reads the date taken from the stored originals, a few at a time
+      const todo = meta.photos.filter((x) => !x.taken && !x.dateChecked).slice(0, 25);
+      for (const ph of todo) {
+        const o = await env.GALLERY.get(`g/${gid}/o/${ph.id}`, { range: { offset: 0, length: 131072 } });
+        ph.taken = o ? exifTaken(await o.arrayBuffer()) : null;
+        ph.dateChecked = true;
+      }
+      sortPhotos(meta.photos);
+      await saveMeta(env, meta);
+      return json({ ok: true, remaining: meta.photos.filter((x) => !x.taken && !x.dateChecked).length, withDate: meta.photos.filter((x) => x.taken).length, total: meta.photos.length });
+    }
+
+    const im = sub.match(/^\/(cover|header)$/);
+    if (im && m === "POST") {
+      const kind = im[1];
       const b = await body(req);
       const ph = meta.photos.find((x) => x.id === clean(b.photoId, 16));
       if (!ph) return json({ error: "Photo not found" }, 404);
       const src = await env.GALLERY.get(`g/${gid}/p/${ph.id}`);
       if (!src) return json({ error: "Preview missing" }, 404);
-      await env.GALLERY.put(`g/${gid}/c/cover`, src.body, { httpMetadata: { contentType: "image/jpeg" } });
-      meta.cover = Date.now();
-      meta.coverId = ph.id;
+      await env.GALLERY.put(`g/${gid}/c/${kind}`, src.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta[kind] = Date.now();
+      meta[kind + "Id"] = ph.id;
       await saveMeta(env, meta);
       return json({ ok: true });
     }
-    if (sub === "/cover" && m === "PUT") {
-      await env.GALLERY.put(`g/${gid}/c/cover`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
-      meta.cover = Date.now();
-      meta.coverId = null;
+    if (im && m === "PUT") {
+      const kind = im[1];
+      await env.GALLERY.put(`g/${gid}/c/${kind}`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta[kind] = Date.now();
+      meta[kind + "Id"] = null;
       await saveMeta(env, meta);
       return json({ ok: true });
     }
-    if (sub === "/cover" && m === "DELETE") {
-      await env.GALLERY.delete(`g/${gid}/c/cover`);
-      meta.cover = 0;
-      meta.coverId = null;
+    if (im && m === "DELETE") {
+      const kind = im[1];
+      await env.GALLERY.delete(`g/${gid}/c/${kind}`);
+      meta[kind] = 0;
+      meta[kind + "Id"] = null;
       await saveMeta(env, meta);
       return json({ ok: true });
     }

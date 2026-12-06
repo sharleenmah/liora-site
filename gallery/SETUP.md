@@ -42,7 +42,7 @@ Go to **gallery.lioracreativestudio.com/admin**, sign in, and create a test gall
 
 ## Using it day to day
 1. **New gallery** → fill in the title, client name and email. A password is made for you. 90 days is the default.
-2. Choose a **cover image** (optional): it appears behind the password screen and at the top of the gallery. Hover any uploaded photo and press **Cover**, or upload a separate image. Note that the cover is visible to anyone who has the link, before they enter the password.
+2. Choose images (optional): a **cover image** behind the password screen, and a separate **header image** for the banner at the top of the gallery (if you skip the header, the cover is used there too). Hover any uploaded photo and press **Cover** or **Header**, or upload a different image. Note that the cover is visible to anyone who has the link, before they enter the password.
 3. Drag the JPEGs in. Full-size originals are kept for download, and previews are made automatically. Keep the page open until it finishes.
 4. Click **Email link to client** (tick the box to include the password, or send it separately).
 5. Clients are emailed automatically **1 week** and **48 hours** before deletion, and the gallery deletes itself on the date shown. Use **+7 / +30 / +90 days** to extend a gallery, which resets the reminders.

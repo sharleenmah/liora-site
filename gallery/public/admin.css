@@ -40,12 +40,15 @@
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .pt{position:relative;aspect-ratio:1;background:#38383b;border:1px solid var(--line);overflow:hidden}.pt.iscover{border-color:var(--yel)}
 .pt img{width:100%;height:100%;object-fit:cover;display:block}
-.pt .cv{position:absolute;bottom:4px;right:4px;border:0;background:rgba(43,43,45,.85);color:var(--yel);font:400 .62rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;opacity:0;transition:.15s}.pt:hover .cv,.pt.iscover .cv{opacity:1}@media (hover:none){.pt .cv{opacity:1}}.pt.iscover .cv{background:var(--yel);color:var(--char)}.cvprev{width:100%;max-width:340px;aspect-ratio:16/9;background:#38383b center/cover no-repeat;border:1px solid var(--yline)}
+.pt .cv{position:absolute;bottom:4px;right:4px;border:0;background:rgba(43,43,45,.85);color:var(--yel);font:400 .62rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;opacity:0;transition:.15s}
+.pt .cv.hd{right:auto;left:4px}
+.pt:hover .cv,.pt .cv.act{opacity:1}
+.pt .cv.act{background:var(--yel);color:var(--char)}
+.cvprev{width:100%;max-width:340px;aspect-ratio:16/9;background:#38383b center/cover no-repeat;border:1px solid var(--yline)}
 .pt .del{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;opacity:0;transition:.15s}
 .pt:hover .del{opacity:1}
-@media (hover:none){.pt .cv{position:absolute;bottom:4px;right:4px;border:0;background:rgba(43,43,45,.85);color:var(--yel);font:400 .62rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;opacity:0;transition:.15s}.pt:hover .cv,.pt.iscover .cv{opacity:1}@media (hover:none){.pt .cv{opacity:1}}.pt.iscover .cv{background:var(--yel);color:var(--char)}.cvprev{width:100%;max-width:340px;aspect-ratio:16/9;background:#38383b center/cover no-repeat;border:1px solid var(--yline)}
-.pt .del{opacity:1}}
-.pt .fv{position:absolute;bottom:4px;left:6px;color:#e0405e;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+@media (hover:none){.pt .cv,.pt .del{opacity:1}}
+.pt .fv{position:absolute;top:4px;left:6px;color:#e0405e;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);padding:3px 12px;font-size:.9rem}
 textarea.copybox{width:100%;min-height:80px;padding:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:14px;font-family:ui-monospace,Menlo,monospace}

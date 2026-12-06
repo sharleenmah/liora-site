@@ -23,9 +23,9 @@
     document.body.classList.toggle("gating", id === "#login");
     window.scrollTo(0, 0);
   }
-  function setCover(el, v) {
+  function setCover(el, v, kind) {
     if (!v) return;
-    el.style.backgroundImage = 'url("/api/g/' + gid + "/cover?v=" + v + '")';
+    el.style.backgroundImage = 'url("/api/g/' + gid + "/" + (kind || "cover") + "?v=" + v + '")';
     el.classList.add("has");
   }
   function message(t, p) {
@@ -84,7 +84,7 @@
     document.title = j.title + " | LIORA Creative Studio";
     $("#heroTitle").textContent = j.title;
     $("#heroClient").textContent = "Full image gallery";
-    setCover($("#heroCover"), j.cover);
+    if (j.header) setCover($("#heroCover"), j.header, "header"); else setCover($("#heroCover"), j.cover, "cover");
     var days = Math.ceil((j.expiresAt - Date.now()) / 86400000);
     var ex = $("#expiry");
     ex.textContent = days <= 7
