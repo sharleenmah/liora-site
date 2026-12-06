@@ -159,6 +159,7 @@
       imgPanel("header", "Header image (top of the gallery)", "The banner above the photos. If you don't choose one, the cover image is used here too.", g) +
 
       "<h2>Photos</h2>" +
+      '<div class="row" style="margin:-4px 0 12px"><button class="btn sm" data-act="resort">Re-sort by date taken</button><span class="sub" style="margin:0">Oldest first, using the time your camera saved in each photo. This happens automatically on upload; use this for galleries uploaded earlier.</span></div>' +
       '<div class="drop" id="drop"><p>Drag your JPEGs here, or choose them. Full-size originals are kept for download; previews are made automatically.</p><button class="btn pri" id="pick">Choose photos</button><input type="file" id="files" accept="image/jpeg" multiple hidden>' +
       '<div class="prog" id="prog" hidden><div class="bar2"><i id="barI"></i></div><div class="plog" id="plog"></div><div class="bad" id="bad"></div></div></div>' +
       '<div class="pg" id="pg" style="margin-top:16px">' + g.photos.map(function (p) {
@@ -192,6 +193,16 @@
         api("/galleries/" + G.id + "/" + b.dataset.kind, { method: "DELETE" }).then(function () { toast("Image removed"); showGallery(G.id); }).catch(fail);
       } else if (act === "imgPick") {
         root.querySelector('.imgFile[data-kind="' + b.dataset.kind + '"]').click();
+      }
+      else if (act === "resort") {
+        b.disabled = true; toast("Sorting\u2026", 8000);
+        (function loop() {
+          api("/galleries/" + G.id + "/resort", { method: "POST" }).then(function (r) {
+            if (r.remaining > 0) return loop();
+            toast(r.withDate + " of " + r.total + " photos had a date taken" + (r.withDate < r.total ? ". The rest are ordered by filename." : "."), 5000);
+            showGallery(G.id);
+          }).catch(function (e) { b.disabled = false; fail(e); });
+        })();
       }
       else if (act === "copyFavs") copy(favNames.join("\n"), "Favourite filenames copied");
       else if (act === "ext") {

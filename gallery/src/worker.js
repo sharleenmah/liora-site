@@ -347,6 +347,39 @@ function disposition(name) {
 
 /* ---------- admin API ---------- */
 
+// Reads the camera's "date taken" stamp from the start of a JPEG (EXIF). Returns milliseconds, or null if there isn't one.
+function exifTaken(buf) {
+  try {
+    const v = new DataView(buf);
+    if (v.getUint16(0) !== 0xffd8) return null;
+    let off = 2;
+    while (off < v.byteLength - 10) {
+      const marker = v.getUint16(off), len = v.getUint16(off + 2);
+      if (marker === 0xffe1 && v.getUint32(off + 4) === 0x45786966) return exifTiff(v, off + 10);
+      if ((marker & 0xff00) !== 0xff00) break;
+      off += 2 + len;
+    }
+  } catch (e) { /* no usable EXIF */ }
+  return null;
+}
+function exifTiff(v, base) {
+  const le = v.getUint16(base) === 0x4949;
+  const u16 = (o) => v.getUint16(o, le), u32 = (o) => v.getUint32(o, le);
+  const find = (ifd, tag) => { const n = u16(ifd); for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (u16(e) === tag) return e; } return 0; };
+  const str = (e) => { const c = u32(e + 4), o = c > 4 ? base + u32(e + 8) : e + 8; let r = ""; for (let i = 0; i < c - 1; i++) r += String.fromCharCode(v.getUint8(o + i)); return r; };
+  const ifd0 = base + u32(base + 4);
+  const ex = find(ifd0, 0x8769), exIfd = ex ? base + u32(ex + 8) : 0;
+  let e = exIfd ? (find(exIfd, 0x9003) || find(exIfd, 0x9004)) : 0;
+  if (!e) e = find(ifd0, 0x0132);
+  if (!e) return null;
+  const m = str(e).match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+  if (!m || +m[1] < 1990) return null;
+  let ms = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  const sub = exIfd ? find(exIfd, 0x9291) : 0;
+  if (sub) { const d = str(sub).replace(/\D/g, ""); if (d) ms += parseInt((d + "000").slice(0, 3), 10); }
+  return ms;
+}
+
 const collator = new Intl.Collator("en", { numeric: true });
 // Photos are kept in the order they were taken (camera timestamp); photos with no timestamp fall back to filename order
 function sortPhotos(list) {
@@ -481,6 +514,19 @@ async function adminApi(req, env, ctx, url, p, m) {
       sortPhotos(meta.photos);
       await saveMeta(env, meta);
       return json({ ok: true, added, rejected, total: meta.photos.length });
+    }
+
+    if (sub === "/resort" && m === "POST") {
+      // Fixes galleries uploaded before date-ordering existed: reads the date taken from the stored originals, a few at a time
+      const todo = meta.photos.filter((x) => !x.taken && !x.dateChecked).slice(0, 25);
+      for (const ph of todo) {
+        const o = await env.GALLERY.get(`g/${gid}/o/${ph.id}`, { range: { offset: 0, length: 131072 } });
+        ph.taken = o ? exifTaken(await o.arrayBuffer()) : null;
+        ph.dateChecked = true;
+      }
+      sortPhotos(meta.photos);
+      await saveMeta(env, meta);
+      return json({ ok: true, remaining: meta.photos.filter((x) => !x.taken && !x.dateChecked).length, withDate: meta.photos.filter((x) => x.taken).length, total: meta.photos.length });
     }
 
     const im = sub.match(/^\/(cover|header)$/);
