@@ -143,6 +143,7 @@
       "<span>Gallery link</span><span class=\"row\"><span class=\"mono\">" + esc(g.url) + '</span><button class="btn sm" data-act="copyLink">Copy</button> <a class="btn sm" href="' + esc(g.url) + '" target="_blank" rel="noopener">Open</a></span>' +
       "<span>Password</span><span class=\"row\"><span class=\"mono\">" + esc(g.password) + '</span><button class="btn sm" data-act="copyPw">Copy</button></span>' +
       "<span>Deleted on</span><span class=\"row\"><span>" + fmtDate(g.expiresAt) + ' <span class="tag' + (dl <= 7 ? " warn" : "") + '">' + dl + ' days left</span></span><button class="btn sm" data-act="ext" data-d="7">+7 days</button><button class="btn sm" data-act="ext" data-d="30">+30 days</button><button class="btn sm" data-act="ext" data-d="90">+90 days</button></span>' +
+      "<span>Preview emails</span><span><div class=\"row\"><input id=\"tpTo\" type=\"email\" placeholder=\"your email address\" style=\"flex:1;min-width:190px;padding:.55rem .8rem;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--paper)\"><button class=\"btn sm\" data-act=\"tp\" data-kind=\"d7\">Send 1-week reminder</button><button class=\"btn sm\" data-act=\"tp\" data-kind=\"d2\">Send 48-hour reminder</button></div><div class=\"sub\" style=\"margin:6px 0 0;font-size:.85rem\">Sends you a copy of the reminder email, as the client would see it. The real reminders aren\u2019t affected.</div></span>" +
       "<span>Email to client</span><span><div class=\"row\"><span>" + (g.clientEmail ? esc(g.clientEmail) : '<em style="color:var(--mute)">No email saved. Add one below.</em>') + '</span>' +
       '<button class="btn sm pri" data-act="send"' + (g.clientEmail ? "" : " disabled") + ">" + (g.sent && g.sent.ready ? "Send again" : "Email link to client") + '</button></div>' +
       '<label style="font-size:14px;display:block;margin-top:8px"><input type="checkbox" id="incPw"> Include the password in the email</label></span>' +
@@ -153,6 +154,7 @@
       '<label class="field"><span>Client name</span><input id="ec" value="' + esc(g.client) + '"></label>' +
       '<label class="field"><span>Client email</span><input id="ee" type="email" value="' + esc(g.clientEmail) + '"></label>' +
       '<label class="field"><span>Password</span><div class="pwrow"><input id="ep" value="' + esc(g.password) + '"><button type="button" class="btn sm" id="eg">New</button></div></label>' +
+      '<label class="full" style="display:block;margin:0 0 14px;font-size:.95rem"><input type="checkbox" id="eph"' + (g.emailPhotos === false ? "" : " checked") + '> Show a few of the photos in the reminder emails</label>' +
       '<div class="full"><button class="btn dark" data-act="save">Save changes</button></div></div></div>' +
 
       imgPanel("cover", "Cover image (password page)", "Full-screen behind the password box. Landscape works best.", g) +
@@ -204,11 +206,19 @@
           }).catch(function (e) { b.disabled = false; fail(e); });
         })();
       }
+      else if (act === "tp") {
+        var to = $("#tpTo").value.trim();
+        if (!to) { toast("Type your email address first"); $("#tpTo").focus(); return; }
+        b.disabled = true;
+        api("/galleries/" + G.id + "/test-reminder", { json: { to: to, kind: b.dataset.kind } })
+          .then(function () { b.disabled = false; toast("Preview sent to " + to + ". Check your inbox (and spam)."); })
+          .catch(function (e) { b.disabled = false; fail(e); });
+      }
       else if (act === "copyFavs") copy(favNames.join("\n"), "Favourite filenames copied");
       else if (act === "ext") {
         api("/galleries/" + G.id, { method: "PATCH", json: { extendDays: +b.dataset.d } }).then(function () { toast("Extended"); showGallery(G.id); }).catch(fail);
       } else if (act === "save") {
-        api("/galleries/" + G.id, { method: "PATCH", json: { title: $("#et").value, client: $("#ec").value, clientEmail: $("#ee").value, password: $("#ep").value } })
+        api("/galleries/" + G.id, { method: "PATCH", json: { title: $("#et").value, client: $("#ec").value, clientEmail: $("#ee").value, password: $("#ep").value, emailPhotos: $("#eph").checked } })
           .then(function () { toast("Saved"); showGallery(G.id); }).catch(fail);
       } else if (act === "send") {
         b.disabled = true;

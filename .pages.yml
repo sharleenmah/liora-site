@@ -113,6 +113,15 @@ content:
       - name: review_button
         type: string
         label: "Review button text (under client reviews)"
+      - name: offer_text
+        type: string
+        label: "Client gallery reminder emails – thank-you offer headline, e.g. 10% off your next shoot (leave empty for no offer)"
+      - name: offer_details
+        type: string
+        label: "Client gallery reminder emails – offer details, e.g. Book within 3 months of your shoot and mention this email"
+      - name: offer_button
+        type: string
+        label: "Client gallery reminder emails – offer button text (default: Book your next shoot)"
       - name: footer_text
         type: string
         label: "Footer text"

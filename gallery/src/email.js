@@ -1,6 +1,6 @@
-// Email sending (Resend) and the LIORA-branded email templates
+// Email sending (Resend) and the LIORA-branded email templates (dark, to match the gallery)
 
-import { escapeHtml as h, fmtDate, rid } from "./util.js";
+import { escapeHtml as h, fmtDate, rid, DAY } from "./util.js";
 
 export async function sendMail(env, { to, subject, html, text }) {
   const msg = { from: env.FROM_EMAIL, to: [to], subject, html, text };
@@ -30,59 +30,148 @@ export async function sendMail(env, { to, subject, html, text }) {
   }
 }
 
+const YEL = "#F4C430", CHAR = "#2B2B2D", PAPER = "#F3F1EA", MUTE = "#a6a49c", DARK = "#1d1d1f";
+const SERIF = "'Bodoni Moda',Didot,'Bodoni 72',Georgia,'Times New Roman',serif";
+const SANS = "'Jost','Helvetica Neue',Helvetica,Arial,sans-serif";
+const FONTS = "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap";
+const CAPS = `font-family:${SANS};font-size:11px;letter-spacing:3px;text-transform:uppercase;`;
+
 function layout(env, preheader, inner) {
-  return `<!doctype html><html><body style="margin:0;background:#F3F1EA;font-family:Helvetica,Arial,sans-serif;color:#2B2B2D">
-<span style="display:none;max-height:0;overflow:hidden;opacity:0">${h(preheader)}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F1EA"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:6px">
-<tr><td style="background:#2B2B2D;padding:22px 32px;border-radius:6px 6px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:6px;color:#F4C430">LIORA</td></tr>
-<tr><td style="padding:32px;font-size:16px;line-height:1.6">${inner}</td></tr>
-<tr><td style="padding:0 32px 28px;font-size:12px;color:#777;line-height:1.5">LIORA Creative Studio &middot; <a href="${h(env.SITE_URL)}" style="color:#777">lioracreativestudio.com</a></td></tr>
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><link href="${FONTS}" rel="stylesheet"><style>@import url(${FONTS});</style></head>
+<body style="margin:0;padding:0;background:${DARK};font-family:${SANS};color:${PAPER}">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${h(preheader)}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${DARK}" style="background:${DARK}"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CHAR}" background="${h(env.GALLERY_URL)}/email-grain.jpg" style="max-width:600px;background:${CHAR} url(${h(env.GALLERY_URL)}/email-grain.jpg);border:1px solid ${YEL}">
+<tr><td align="center" style="padding:40px 20px 6px"><a href="${h(env.SITE_URL)}"><img src="${h(env.GALLERY_URL)}/email-logo.png" width="112" alt="LIORA Creative Studio" style="display:block;border:0;width:112px;height:auto"></a></td></tr>
+${inner}
+<tr><td align="center" style="padding:10px 28px 38px;${CAPS}color:${MUTE};line-height:2">
+LIORA Creative Studio<br><a href="${h(env.SITE_URL)}" style="color:${MUTE};text-decoration:underline">lioracreativestudio.com</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
-function button(href, label, dark) {
-  const bg = dark ? "#2B2B2D" : "#F4C430";
-  const fg = dark ? "#F4C430" : "#2B2B2D";
-  return `<p style="margin:24px 0"><a href="${h(href)}" style="background:${bg};color:${fg};text-decoration:none;font-weight:600;padding:14px 26px;border-radius:4px;display:inline-block">${h(label)}</a></p>`;
+const row = (html, pad = "0 36px") => `<tr><td style="padding:${pad}">${html}</td></tr>`;
+
+function button(href, label, style = "solid") {
+  const solid = style === "solid";
+  const bg = solid ? YEL : "transparent", fg = solid ? CHAR : YEL;
+  return `<a href="${h(href)}" style="display:inline-block;background:${bg};color:${fg};border:1px solid ${YEL};padding:15px 32px;text-decoration:none;${CAPS}font-weight:bold;letter-spacing:2.5px">${h(label)}</a>`;
+}
+
+const frame = (p, extra = "") => `<a href="${h(p.href)}"><img src="${h(p.src)}" alt="" width="100%" style="display:block;width:100%;height:auto;border:0${extra}"></a>`;
+const FR = "padding:1px;background:#8a7222";
+
+function justified(r, W, GAP) {
+  const sum = r.reduce((n, p) => n + p.w / p.h, 0);
+  const cells = r.map((p, i) => {
+    const pct = (((p.w / p.h) / sum) * (W - GAP * (r.length - 1))) / W * 100;
+    const spacer = i < r.length - 1 ? `<td width="${GAP}" style="width:${GAP}px;font-size:0;line-height:0">&nbsp;</td>` : "";
+    return `<td width="${pct.toFixed(2)}%" valign="top" style="${FR}">${frame(p)}</td>${spacer}`;
+  }).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 ${GAP}px"><tr>${cells}</tr></table>`;
+}
+
+// Editorial layout: one big photo beside two stacked ones (heights matched), then a justified row of any extras.
+function photoRows(photos) {
+  const W = 488, GAP = 8;
+  if (photos.length < 3) return photos.length ? justified(photos, W, GAP) : "";
+  const ar = (p) => p.w / p.h;
+  let best = null;
+  for (let i = 0; i < 3; i++) {
+    const L = photos[i], [a, b] = photos.slice(0, 3).filter((_, j) => j !== i);
+    const wR = ((W - GAP) / ar(L) - GAP) / (1 / ar(L) + 1 / ar(a) + 1 / ar(b));
+    const share = wR / (W - GAP);
+    const score = Math.abs(share - 0.4);
+    if (share > 0.28 && share < 0.55 && (!best || score < best.score)) best = { L, a, b, wR, score };
+  }
+  const rest = photos.slice(3);
+  const extra = rest.length >= 2 ? justified(rest.slice(0, 2), W, GAP) : "";
+  if (!best) return justified(photos.slice(0, 3), W, GAP) + extra;
+  const rp = best.wR / W * 100, lp = 100 - rp - GAP / W * 100;
+  const right = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="${FR}">${frame(best.a)}</td></tr><tr><td height="${GAP}" style="height:${GAP}px;font-size:0;line-height:0">&nbsp;</td></tr><tr><td style="${FR}">${frame(best.b)}</td></tr></table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 ${GAP}px"><tr><td width="${lp.toFixed(2)}%" valign="top" style="${FR}">${frame(best.L)}</td><td width="${GAP}" style="width:${GAP}px;font-size:0;line-height:0">&nbsp;</td><td width="${rp.toFixed(2)}%" valign="top">${right}</td></tr></table>` + extra;
+}
+
+function statsBlock(items) {
+  const w = Math.floor(100 / items.length);
+  const cells = items.map((s, i) => `<td align="center" width="${w}%" style="padding:6px 6px;${i ? "border-left:1px solid #4a4a4d;" : ""}"><div style="font-family:${SERIF};font-size:26px;color:${PAPER};line-height:1.2">${h(s.big)}</div><div style="${CAPS}font-size:10px;color:${MUTE};padding-top:4px">${h(s.small)}</div></td>`).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #4a4a4d;border-bottom:1px solid #4a4a4d;margin:6px 0 26px"><tr>${cells}</tr></table>`;
 }
 
 function reviewBlock(review) {
   if (!review || !review.link) return "";
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0;border:2px solid #F4C430;border-radius:6px"><tr><td style="padding:20px 22px">
-<div style="font-family:Georgia,serif;font-size:19px;margin-bottom:6px">Loved your photos?</div>
-<div style="font-size:15px;line-height:1.55;color:#444">A short Google review is the single biggest thing you can do for a small studio like mine. It&rsquo;s how new clients find me and decide to book. It takes a minute and it genuinely makes a difference. Thank you!</div>
-<p style="margin:16px 0 0"><a href="${h(review.link)}" style="background:#2B2B2D;color:#F4C430;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:4px;display:inline-block;font-size:15px">${h(review.button || "Leave a Google review")} &#8599;&#xFE0E;</a></p>
-</td></tr></table>`;
+  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${YEL}"><tr><td style="padding:6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #6e5c1d" bgcolor="${DARK}"><tr><td align="center" style="padding:30px 22px 32px">
+<div style="color:${YEL};font-size:20px;letter-spacing:7px;padding-left:7px">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+<div style="font-family:${SERIF};font-size:30px;color:${PAPER};padding:10px 0 12px;line-height:1.15">Loved your <i style="color:${YEL}">photos?</i></div>
+<div style="font-size:15px;line-height:1.65;color:${PAPER};max-width:380px;padding-bottom:22px">A Google review is the <b style="color:${YEL};font-weight:500">biggest help</b> you can give a small studio like mine. It&rsquo;s how new clients find me and decide to book, and it only takes a minute.</div>
+${button(review.link, (review.button || "Leave a Google review") + " ↗︎", "outline")}
+</td></tr></table></td></tr></table>`, "6px 36px 22px");
 }
 
-export function readyEmail(env, meta, link, password) {
-  const name = meta.client ? ` ${h(meta.client)}` : "";
+function offerBlock(offer) {
+  if (!offer || !offer.text) return "";
+  const details = offer.details ? `<div style="font-size:14.5px;line-height:1.6;color:${CHAR};padding:0 0 20px;max-width:380px">${h(offer.details)}</div>` : `<div style="height:20px;line-height:20px">&nbsp;</div>`;
+  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${YEL}" style="background:${YEL}"><tr><td align="center" style="padding:34px 24px 36px">
+<div style="${CAPS}color:${CHAR};padding-bottom:10px;font-weight:bold">A thank-you from me</div>
+<div style="font-family:${SERIF};font-size:34px;line-height:1.12;color:${CHAR};padding-bottom:12px">${h(offer.text)}</div>
+${details}
+<a href="${h(offer.link)}" style="display:inline-block;background:${CHAR};color:${YEL};padding:15px 32px;text-decoration:none;${CAPS}font-weight:bold;letter-spacing:2.5px">${h(offer.button || "Book your next shoot")}</a>
+</td></tr></table>`, "6px 36px 26px");
+}
+
+function greeting(name) { return name ? h(name) : "there"; }
+
+export function timeLeft(expiresAt, now) {
+  const left = Math.max(0, expiresAt - now);
+  if (left <= 2 * DAY + 3600000) { const hrs = Math.max(1, Math.ceil(left / 3600000)); return hrs + (hrs === 1 ? " hour" : " hours"); }
+  const d = Math.ceil(left / DAY);
+  return d + (d === 1 ? " day" : " days");
+}
+
+export function readyEmail(env, meta, link, password, name) {
   const pw = password
-    ? `<p style="background:#F3F1EA;padding:12px 16px;border-radius:4px">Password: <strong style="font-family:monospace;font-size:17px">${h(password)}</strong></p>`
-    : `<p style="color:#555">You&rsquo;ll need the gallery password, which I&rsquo;ve sent separately.</p>`;
+    ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 6px"><tr><td align="center" style="border:1px dashed ${YEL};padding:14px 28px"><div style="${CAPS}font-size:10px;color:${MUTE};padding-bottom:4px">Gallery password</div><div style="font-family:Menlo,Consolas,monospace;font-size:21px;color:${YEL}">${h(password)}</div></td></tr></table>`
+    : `<div style="font-size:14.5px;color:${MUTE}">You&rsquo;ll need the gallery password, which I&rsquo;ve sent separately.</div>`;
   const html = layout(env, "Your photos are ready to view and download",
-    `<p>Hi${name},</p>
-<p>Your photos from <strong>${h(meta.title)}</strong> are ready! You can view them, mark your favourites, and download them in full resolution, either one by one or all together as a ZIP.</p>
-${button(link, "View my gallery")}
-${pw}
-<p style="color:#555">Your gallery stays online until <strong>${h(fmtDate(meta.expiresAt))}</strong>, after which it is permanently deleted, so please download your photos before then. I&rsquo;ll send you a reminder first.</p>`);
-  const text = `Hi${meta.client ? " " + meta.client : ""},\n\nYour photos from ${meta.title} are ready: ${link}\n${password ? "Password: " + password + "\n" : "The gallery password was sent separately.\n"}\nYour gallery stays online until ${fmtDate(meta.expiresAt)}, after which it is permanently deleted, so please download your photos before then.\n\nLIORA Creative Studio`;
+    row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 10px">Your photos are ready</div>
+<div style="font-family:${SERIF};font-size:38px;line-height:1.1;color:${PAPER};text-align:center;padding-bottom:22px">${h(meta.title)}</div>
+<div style="font-size:16px;line-height:1.7;color:${PAPER}">Hi ${greeting(name)},<br><br>Your photos are ready! You can view them, mark your favourites with a heart, and download them in full resolution, one by one or all together as a ZIP.</div>`) +
+    row(`<div style="text-align:center;padding:26px 0 22px">${button(link, "View my gallery")}</div><div style="text-align:center">${pw}</div>`) +
+    row(`<div style="font-size:14.5px;line-height:1.7;color:${MUTE};text-align:center;padding:18px 0 22px">Your gallery stays online until <b style="color:${PAPER};font-weight:500">${h(fmtDate(meta.expiresAt))}</b>, after which it is permanently deleted, so please download your photos before then. I&rsquo;ll send you a reminder first.</div>`));
+  const text = `Hi ${name || "there"},\n\nYour photos from ${meta.title} are ready: ${link}\n${password ? "Password: " + password + "\n" : "The gallery password was sent separately.\n"}\nYour gallery stays online until ${fmtDate(meta.expiresAt)}, after which it is permanently deleted, so please download your photos before then.\n\nLIORA Creative Studio`;
   return { subject: `Your photos are ready: ${meta.title}`, html, text };
 }
 
-export function reminderEmail(env, meta, link, kind, review) {
-  const when = kind === "d2" ? "in 48 hours" : "in 1 week";
+// o: { review, offer, photos:[{src,href,w,h}], stats:{photos,favs}, name, now }
+export function reminderEmail(env, meta, link, kind, o = {}) {
+  const now = o.now || Date.now();
+  const left = timeLeft(meta.expiresAt, now);
   const subject = kind === "d2"
-    ? `Last chance: your gallery is deleted in 48 hours`
-    : `Your photo gallery is deleted in 1 week`;
-  const html = layout(env, `Your gallery "${meta.title}" will be deleted ${when}`,
-    `<p>Hi${meta.client ? " " + h(meta.client) : ""},</p>
-<p>A quick reminder that your gallery <strong>${h(meta.title)}</strong> will be permanently deleted <strong>${when}</strong>, on <strong>${h(fmtDate(meta.expiresAt))}</strong>.</p>
-<p>Once it&rsquo;s gone I can&rsquo;t get the photos back, so please download your favourites (or the whole ZIP) now.</p>
-${button(link, "Download my photos")}
-<p style="color:#555">You&rsquo;ll need the gallery password I sent you. If you&rsquo;ve lost it, just reply to this email.</p>
-${reviewBlock(review)}`);
-  const text = `Hi${meta.client ? " " + meta.client : ""},\n\nYour gallery "${meta.title}" will be permanently deleted ${when} (${fmtDate(meta.expiresAt)}). Please download your photos now: ${link}\n\nIf you loved your photos, a Google review is the biggest help to a small studio${review && review.link ? ": " + review.link : ""}.\n\nLIORA Creative Studio`;
+    ? `Last chance: "${meta.title}" is deleted in ${left}`
+    : `Reminder: "${meta.title}" is deleted in ${left}`;
+  const stats = [];
+  if (o.stats && o.stats.photos) stats.push({ big: String(o.stats.photos), small: o.stats.photos === 1 ? "photo" : "photos" });
+  if (o.stats && o.stats.favs) stats.push({ big: String(o.stats.favs), small: o.stats.favs === 1 ? "favourite" : "favourites" });
+  stats.push({ big: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }).format(new Date(meta.expiresAt)), small: "deleted on" });
+  const photos = o.photos && o.photos.length ? photoRows(o.photos) : "";
+  const intro = kind === "d2"
+    ? "This is your last reminder. Once the gallery is gone I can&rsquo;t get the photos back, so please download your favourites (or the whole ZIP) now."
+    : "Just a heads up so nothing gets lost. Once the gallery is gone I can&rsquo;t get the photos back, so please download your favourites (or the whole ZIP) while you can.";
+  const slug = left.replace(" ", "-");
+  const hero = `<div align="center" style="padding:0 0 18px"><img src="${h(env.GALLERY_URL)}/email/time-${slug}.png" width="520" alt="Your photos will be deleted in ${h(left)}" style="display:block;width:100%;max-width:520px;height:auto;border:0;font-family:${SERIF};font-size:30px;line-height:1.2;color:${YEL}"></div>`;
+  const photoHead = photos ? `<div style="${CAPS}color:${YEL};text-align:center;padding:0 0 16px">${o.fromFavs ? "Some of your favourites" : "A peek at your gallery"}</div>` : "";
+  const more = photos && o.stats && o.stats.photos > (o.photoCount || 0) ? `<div style="font-family:${SERIF};font-style:italic;font-size:16px;color:${MUTE};text-align:center;padding:6px 0 4px">+ ${o.stats.photos - (o.photoCount || 0)} more waiting in your gallery</div>` : "";
+  const html = layout(env, `Your gallery "${meta.title}" will be deleted in ${left}`,
+    row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 12px">Gallery reminder</div>
+${hero}`) +
+    row(`<div style="font-size:16px;line-height:1.7;font-weight:300;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(o.name)}, your gallery <b style="font-weight:500;color:${YEL}">${h(meta.title)}</b> will be permanently deleted on <b style="font-weight:500">${h(fmtDate(meta.expiresAt))}</b>.<br><br>${intro}</div>`) +
+    row(statsBlock(stats)) +
+    (photos ? row(photoHead + photos + more, "6px 36px 22px") : "") +
+    row(`<div style="text-align:center;padding:10px 0 8px">${button(link, "Download my photos")}</div><div style="font-size:13.5px;line-height:1.6;color:${MUTE};text-align:center;padding:16px 0 30px">You&rsquo;ll need the gallery password I sent you. If you&rsquo;ve lost it, just reply to this email.</div>`) +
+    offerBlock(o.offer) +
+    reviewBlock(o.review));
+  const text = `Hi ${o.name || "there"},\n\nYour gallery "${meta.title}" will be permanently deleted in ${left} (${fmtDate(meta.expiresAt)}). Please download your photos now: ${link}\n\nYou'll need the gallery password I sent you; reply to this email if you've lost it.\n` +
+    (o.offer && o.offer.text ? `\nA thank-you from me: ${o.offer.text}${o.offer.details ? ". " + o.offer.details : ""} ${o.offer.link}\n` : "") +
+    (o.review && o.review.link ? `\nIf you loved your photos, a Google review is the biggest help to a small studio: ${o.review.link}\n` : "") +
+    `\nLIORA Creative Studio`;
   return { subject, html, text };
 }

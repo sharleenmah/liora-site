@@ -118,22 +118,65 @@ async function bump(env, gid, field, n = 1) {
   } catch (e) { /* stats are optional */ }
 }
 
-let reviewCache = { t: 0, v: null };
-async function getReview(env) {
-  const dflt = { link: "", button: "Leave a Google review" };
-  if (env.REVIEW_LINK) return { link: env.REVIEW_LINK, button: dflt.button };
-  if (reviewCache.v && Date.now() - reviewCache.t < 600000) return reviewCache.v;
-  let v = dflt;
+let siteCache = { t: 0, v: null };
+// Reads the review link and the thank-you offer from the website's CMS settings (content/site.json)
+async function getSite(env) {
+  const out = { review: { link: "", button: "Leave a Google review" }, offer: { text: "", details: "", button: "", link: `${env.SITE_URL}/contact` } };
+  if (env.REVIEW_LINK) out.review.link = env.REVIEW_LINK;
+  if (env.OFFER_TEXT) { out.offer.text = env.OFFER_TEXT; out.offer.details = env.OFFER_DETAILS || ""; }
+  if (env.REVIEW_LINK || env.OFFER_TEXT) return out;
+  if (siteCache.v && Date.now() - siteCache.t < 600000) return siteCache.v;
   try {
     const r = await fetch(env.SITE_URL + "/content/site.json", { signal: AbortSignal.timeout(4000) });
     if (r.ok) {
       const j = await r.json();
       const link = String(j.review_link || "").trim();
-      if (/^https:\/\//.test(link)) v = { link, button: String(j.review_button || dflt.button).trim() || dflt.button };
+      if (/^https:\/\//.test(link)) out.review = { link, button: String(j.review_button || "").trim() || out.review.button };
+      out.offer.text = String(j.offer_text || "").trim().slice(0, 120);
+      out.offer.details = String(j.offer_details || "").trim().slice(0, 300);
+      out.offer.button = String(j.offer_button || "").trim().slice(0, 40);
     }
-  } catch (e) { /* leave review hidden */ }
-  reviewCache = { t: Date.now(), v };
-  return v;
+  } catch (e) { /* leave review and offer hidden */ }
+  siteCache = { t: Date.now(), v: out };
+  return out;
+}
+const getReview = async (env) => (await getSite(env)).review;
+
+// Signed links so a few small preview photos can show inside emails without the gallery password
+async function emailImgSig(env, gid, pid) {
+  return (await sign(secret(env), `em|${gid}|${pid}`)).split(".").pop();
+}
+
+// Chooses up to 5 photos for a reminder: the client's favourites if they have picked some, otherwise an even spread
+async function emailPhotos(env, meta, favs) {
+  if (meta.emailPhotos === false || !meta.photos.length) return [];
+  const all = meta.photos;
+  const favList = all.filter((x) => favs.includes(x.id));
+  let pool = favList.length >= 2 ? favList : all;
+  const n = pool.length >= 5 ? 5 : pool.length >= 3 ? 3 : pool.length >= 2 ? 2 : 1;
+  const pick = [];
+  for (let i = 0; i < n; i++) pick.push(pool[Math.floor(((i + 0.5) * pool.length) / n)]);
+  const base = env.GALLERY_URL || "";
+  const out = await Promise.all(pick.map(async (x) => ({
+    src: `${base}/api/e/${meta.id}/${x.id}/${await emailImgSig(env, meta.id, x.id)}`,
+    href: `${base}/g/${meta.id}`, w: x.w, h: x.h
+  })));
+  out.fromFavs = pool === favList;
+  return out;
+}
+
+async function buildReminder(env, meta, kind, recipient, now) {
+  const [site, favs] = await Promise.all([getSite(env), getJSON(env, `g/${meta.id}/favs.json`, [])]);
+  const isClient = recipient && recipient === meta.clientEmail;
+  const ep = await emailPhotos(env, meta, favs);
+  return reminderEmail(env, meta, `${env.GALLERY_URL}/g/${meta.id}`, kind, {
+    review: site.review,
+    offer: site.offer.text ? { ...site.offer, link: `${env.SITE_URL}/contact` } : null,
+    photos: ep, fromFavs: !!ep.fromFavs, photoCount: ep.length,
+    stats: { photos: meta.photos.length, favs: favs.length },
+    name: isClient ? (meta.client || "").split(/\s+/)[0] : "",
+    now
+  });
 }
 
 /* ---------- auth ---------- */
@@ -196,6 +239,15 @@ async function api(req, env, ctx, url, p, m) {
 
   /* ===== client ===== */
   let mt;
+  if ((mt = p.match(/^\/api\/e\/([a-z0-9]+)\/([a-z0-9]+)\/([\w-]+)$/)) && m === "GET") {
+    const [, egid, epid, esig] = mt;
+    if (!(await safeEq(esig, await emailImgSig(env, egid, epid)))) return new Response("Not found", { status: 404 });
+    const meta = await loadMeta(env, egid);
+    if (!meta || Date.now() >= meta.expiresAt) return new Response("Not found", { status: 404 });
+    const o = await env.GALLERY.get(`g/${egid}/t/${epid}`);
+    if (!o) return new Response("Not found", { status: 404 });
+    return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400" } });
+  }
   if ((mt = p.match(/^\/api\/g\/([a-z0-9]+)(\/.*)?$/))) {
     const gid = mt[1];
     const sub = mt[2] || "";
@@ -466,6 +518,7 @@ async function adminApi(req, env, ctx, url, p, m) {
         if (pw.length < 4) return json({ error: "The password needs at least 4 characters" }, 400);
         meta.pw = await encryptPw(secret(env), pw);
       }
+      if (b.emailPhotos != null) meta.emailPhotos = !!b.emailPhotos;
       if (b.extendDays != null) {
         const d = parseInt(b.extendDays, 10);
         if (!d || d < -365 || d > 365) return json({ error: "Choose between 1 and 365 days" }, 400);
@@ -571,11 +624,24 @@ async function adminApi(req, env, ctx, url, p, m) {
       return json({ ok: true });
     }
 
+    if (sub === "/test-reminder" && m === "POST") {
+      // Sends a preview of a reminder to an address you choose. Doesn't affect the real reminders.
+      const b = await body(req);
+      const to = clean(b.to, 254).toLowerCase();
+      if (!EMAIL_RE.test(to)) return json({ error: "Type the email address to send the preview to" }, 400);
+      const kind = b.kind === "d2" ? "d2" : "d7";
+      const sample = { ...meta, expiresAt: Date.now() + (kind === "d2" ? 2 : 7) * DAY };
+      const mail = await buildReminder(env, sample, kind, meta.clientEmail, Date.now());
+      const r = await sendMail(env, { to, ...mail, subject: "[Preview] " + mail.subject });
+      if (!r.ok) return json({ error: r.error }, 502);
+      return json({ ok: true });
+    }
+
     if (sub === "/send" && m === "POST") {
       const b = await body(req);
       if (!meta.clientEmail) return json({ error: "Add the client's email address first" }, 400);
       const pw = b.includePassword ? await decryptPw(secret(env), meta.pw) : "";
-      const mail = readyEmail(env, meta, `${env.GALLERY_URL || url.origin}/g/${gid}`, pw);
+      const mail = readyEmail(env, meta, `${env.GALLERY_URL || url.origin}/g/${gid}`, pw, (meta.client || "").split(/\s+/)[0]);
       const r = await sendMail(env, { to: meta.clientEmail, ...mail });
       if (!r.ok) return json({ error: r.error }, 502);
       meta.sent.ready = true;
@@ -622,10 +688,9 @@ export async function runCron(env, now, ignoreHours) {
       if (kind) {
         const contacts = await getJSON(env, `g/${id}/contacts.json`, []);
         const to = [...new Set([meta.clientEmail, ...contacts.map((c) => c.email)].filter(Boolean))];
-        const review = await getReview(env);
-        const mail = reminderEmail(env, meta, `${env.GALLERY_URL}/g/${id}`, kind, review);
         let okCount = 0;
         for (const addr of to) {
+          const mail = await buildReminder(env, meta, kind, addr, now);
           const r = await sendMail(env, { to: addr, ...mail });
           if (r.ok) okCount++; else console.error("reminder failed", id, r.error);
         }
