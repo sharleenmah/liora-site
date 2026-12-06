@@ -117,6 +117,14 @@
     return el;
   }
 
+  function lum(hex) { var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+  // Back cover: solid colour with the small LIORA Creative Studio logo, black or white depending on the colour
+  function renderBack() {
+    var st = S.book.cover.style, bg = st === "ink" ? "#1d1d1f" : (PALETTE[S.book.cover.color] || PALETTE.ivory)[0];
+    var el = document.createElement("div"); el.className = "cv back"; el.style.background = bg; el.style.color = lum(bg) > 0.55 ? "#111" : "#fff";
+    el.innerHTML = '<div class="blogo"><i class="m"></i><i class="s"></i></div>';
+    return el;
+  }
   var COVER_BOX = { full: [0, 0, 100, 100], "full-center": [0, 0, 100, 100], line: [0, 0, 100, 100], framed: [9, 8, 82, 64], split: [0, 0, 100, 62], small: [26, 13, 48, 48], ink: [20, 17, 60, 46] };
   function renderCover(opts) {
     opts = opts || {};
@@ -175,8 +183,7 @@
   }
 
   function drawSwatches() {
-    var on = COLOR_STYLES[S.book.cover.style], box = $("#covColors");
-    box.hidden = !on;
+    var box = $("#covColors");
     box.innerHTML = Object.keys(PALETTE).map(function (k) { return '<button type="button" class="sw' + (S.book.cover.color === k ? " on" : "") + '" data-c="' + k + '" title="' + PALETTE[k][2] + '" style="background:' + PALETTE[k][0] + '"></button>'; }).join("");
   }
   function glyph(l, flip) {
@@ -201,7 +208,7 @@
     var st = $("#strip"); st.innerHTML = h;
     $$(".m", st).forEach(function (m) {
       var k = m.dataset.m;
-      m.appendChild(k === "c" ? renderCover({ kind: "t" }) : renderSpread(b.spreads[+k], { kind: "t" }));
+      m.appendChild(k === "c" ? renderCover({ kind: "t" }) : k === "b" ? renderBack() : renderSpread(b.spreads[+k], { kind: "t" }));
     });
     var on = $(".si.on", st); if (on && st.scrollTo) { var x = on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2; st.scrollTo({ left: x, behavior: "smooth" }); }
   }
@@ -245,6 +252,7 @@
   function refreshStripItem() {
     var m = $('#strip .m[data-m="' + (S.sel < 0 ? "c" : S.sel) + '"]'); if (!m) return;
     m.innerHTML = ""; m.appendChild(S.sel < 0 ? renderCover({ kind: "t" }) : renderSpread(S.book.spreads[S.sel], { kind: "t" }));
+    var bm = $('#strip .m[data-m="b"]'); if (bm) { bm.innerHTML = ""; bm.appendChild(renderBack()); }
   }
 
   /* ---------- saving ---------- */
@@ -449,7 +457,7 @@
 
   /* ---------- 3D preview ---------- */
   var book3d = (function () {
-    var host, cur = -1, busy = false, built = false;
+    var host, bc, cur = -1, busy = false, built = false;
     function pageContent(kind, i, side) {
       var wrap = document.createElement("div"); wrap.className = "pc side" + side;
       var layers = '<div class="tex"></div><div class="sheen"></div>';
@@ -467,9 +475,24 @@
       host.style.setProperty("--pw", pw + "px"); host.style.setProperty("--ph", (pw / ar) + "px");
       var n = S.book.spreads.length * 2; host.style.setProperty("--T", Math.max(9, Math.min(30, n * 0.8 * pw / 420)) + "px");
       $("#stage").style.setProperty("--pw", pw + "px");
+      ["--pw", "--ph", "--T"].forEach(function (v) { bc.style.setProperty(v, host.style.getPropertyValue(v)); });
+    }
+    function fillBack() {
+      bc.innerHTML = '<div class="edge l"></div><div class="edge t"></div><div class="bface"></div>';
+      var f = $(".bface", bc); f.appendChild(renderBack()); f.insertAdjacentHTML("beforeend", '<div class="tex cloth"></div><div class="sheen"></div>');
+    }
+    function toBack() {
+      busy = true; host.classList.add("away");
+      setTimeout(function () { fillBack(); bc.classList.add("pre", "show"); void bc.offsetWidth; bc.classList.remove("pre"); $("#stage").classList.add("isclosed"); }, 520);
+      setTimeout(function () { cur = S.book.spreads.length; host.style.visibility = "hidden"; label(); busy = false; }, 1250);
+    }
+    function fromBack() {
+      busy = true; bc.classList.add("pre"); bc.classList.remove("show");
+      setTimeout(function () { host.style.visibility = "visible"; setState(S.book.spreads.length - 1); void host.offsetWidth; host.classList.remove("away"); $("#stage").classList.remove("isclosed"); }, 520);
+      setTimeout(function () { busy = false; }, 1700);
     }
     function build() {
-      host = $("#book3d"); size();
+      host = $("#book3d"); bc = $("#bcover"); size();
       host.innerHTML = '<div class="pg3 L"><div class="edge l"></div><div class="edge t"></div></div><div class="pg3 R"><div class="edge r"></div><div class="edge t"></div></div><div class="leaf iscover"><div class="face f"></div><div class="face b"></div></div><div class="cast castL"></div><div class="cast castR"></div>';
       host.dataset.finish = S.book.finish || "satin";
       built = true; setState(cur);
@@ -502,9 +525,12 @@
       void leaf.offsetWidth; leaf.classList.remove("noanim");
       label();
     }
-    function label() { var n = S.book.spreads.length; $("#pvLbl").textContent = cur < 0 ? "Front cover" : "Pages " + (cur * 2 + 1) + "–" + (cur * 2 + 2) + " of " + n * 2; $("#pvPrev").disabled = cur < 0; $("#pvNext").disabled = cur >= n - 1; }
+    function label() { var n = S.book.spreads.length; $("#pvLbl").textContent = cur >= n ? "Back cover" : cur < 0 ? "Front cover" : "Pages " + (cur * 2 + 1) + "–" + (cur * 2 + 2) + " of " + n * 2; $("#pvPrev").disabled = cur < 0; $("#pvNext").disabled = cur >= n; }
     function flip(dir) {
-      if (busy) return; var n = S.book.spreads.length, to = cur + dir; if (to < -1 || to >= n) return; busy = true;
+      if (busy) return; var n = S.book.spreads.length, to = cur + dir; if (to < -1 || to > n) return;
+      if (cur >= n) { if (dir < 0) fromBack(); return; }
+      if (to === n) { toBack(); return; }
+      busy = true;
       host.classList.remove("flipF", "flipB"); void host.offsetWidth; host.classList.add(dir > 0 ? "flipF" : "flipB");
       var L = $(".pg3.L", host), R = $(".pg3.R", host), leaf = $(".leaf", host), f = $(".face.f", leaf), bk = $(".face.b", leaf);
       leaf.style.visibility = "visible";
@@ -535,7 +561,7 @@
     }
     return {
       show: function () { if (!built) build(); else { size(); } },
-      refresh: function () { if (!host) return; if (cur >= S.book.spreads.length) cur = S.book.spreads.length - 1; size(); setState(cur); },
+      refresh: function () { if (!host) return; var n = S.book.spreads.length; if (cur > n) cur = n; size(); if (cur >= n) { fillBack(); label(); return; } setState(cur); },
       next: function () { flip(1); }, prev: function () { flip(-1); },
       resize: function () { if (built) size(); },
       finish: function () { if (host) host.dataset.finish = S.book.finish || "satin"; },
@@ -560,6 +586,7 @@
     pv.innerHTML = '<div class="ptools"><button class="btn pri" id="doPrint">Print / save as PDF</button><span class="fine" style="margin:0">Choose &ldquo;Save as PDF&rdquo;, paper size is set automatically (' + z.w * 2 + "&times;" + z.h + ' in per spread), margins none. Uses the full-size originals.</span></div>';
     var cov = document.createElement("div"); cov.className = "pcov"; cov.style.cssText = "width:" + z.w + "in;height:" + z.h + "in;max-width:100%"; cov.appendChild(renderCover({ kind: "o" })); pv.appendChild(cov);
     S.book.spreads.forEach(function (sp) { var d = document.createElement("div"); d.className = "psp"; d.style.cssText = "width:" + z.w * 2 + "in;height:" + z.h + "in;max-width:100%"; d.appendChild(renderSpread(sp, { kind: "o" })); pv.appendChild(d); });
+    var bk = document.createElement("div"); bk.className = "pcov"; bk.style.cssText = "width:" + z.w + "in;height:" + z.h + "in;max-width:100%"; bk.appendChild(renderBack()); pv.appendChild(bk);
     $("#doPrint").onclick = function () { window.print(); };
   }
 
@@ -650,7 +677,7 @@
     $("#pvNext").onclick = function () { book3d.next(); }; $("#pvPrev").onclick = function () { book3d.prev(); };
     $("#stage").addEventListener("click", function (e) {
       var r = $("#book3d").getBoundingClientRect(); var x = e.clientX - (r.left + r.width / 2);
-      if (S.tab === "preview") { if (x > 0 || $("#book3d").classList.contains("closed")) book3d.next(); else book3d.prev(); }
+      if (S.tab === "preview") { if ($("#bcover").classList.contains("show")) book3d.prev(); else if (x > 0 || $("#book3d").classList.contains("closed")) book3d.next(); else book3d.prev(); }
     });
     var tx = null; $("#stage").addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
     $("#stage").addEventListener("touchend", function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) { e.preventDefault && 0; dx < 0 ? book3d.next() : book3d.prev(); } tx = null; });
