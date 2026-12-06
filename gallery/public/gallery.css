@@ -52,16 +52,24 @@ body.gating .top{display:none}
 .ph.picked::before{content:"";position:absolute;inset:0;border:3px solid var(--yel);z-index:2;pointer-events:none}
 .empty{width:100%;text-align:center;padding:70px 20px;color:var(--mute)}
 
-/* review card: the one bright block on the page */
-.review{padding:30px clamp(14px,3vw,40px) 10px}
-.reviewIn{max-width:720px;margin:0 auto;text-align:center;background:var(--yel);color:var(--char);padding:clamp(34px,6vw,56px) clamp(22px,5vw,50px)}
-.reviewIn h2{font-size:clamp(2rem,5.4vw,3.2rem);margin-bottom:14px;color:var(--char)}
-.reviewIn p{margin:0 auto 26px;max-width:520px;font-size:1.08rem;font-weight:400;line-height:1.6}
-.reviewIn strong{font-weight:500;border-bottom:2px solid var(--char)}
-.reviewIn .btn{border-color:var(--char);color:var(--char)}
-.reviewIn .btn:hover{background:var(--char);color:var(--yel)}
-.stars{color:var(--char);font-size:1.6rem;letter-spacing:.4em;margin-bottom:10px;padding-left:.4em}
+/* review card */
+.review{padding:34px clamp(14px,3vw,40px) 10px}
+.reviewIn{max-width:780px;margin:0 auto;background:rgba(24,24,26,.78);border:1px solid var(--yel);padding:10px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rframe{border:1px solid rgba(244,196,48,.32);text-align:center;padding:clamp(34px,5vw,56px) clamp(20px,4vw,46px) clamp(32px,5vw,50px)}
+.rframe .stars{color:var(--yel);font-size:1.5rem;letter-spacing:.45em;padding-left:.45em;margin-bottom:14px}
+.rframe .eyebrow{margin:0 0 10px}
+.rframe h2{font-size:clamp(2.2rem,6vw,3.6rem);color:var(--paper);margin-bottom:16px}
+.rframe h2 em{color:var(--yel);font-style:italic}
+.rtxt{margin:0 auto 28px;max-width:520px;font-size:1.1rem;color:var(--paper)}
+.rtxt strong{color:var(--yel);font-weight:500}
+.rwhy{list-style:none;margin:0 0 32px;padding:22px 0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rwhy li{padding:0 18px;border-left:1px solid var(--line)}
+.rwhy li:first-child{border-left:0}
+.rwhy b{display:block;font:400 .74rem "Jost",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--yel);margin-bottom:6px}
+.rwhy span{display:block;font-size:.95rem;line-height:1.5;color:var(--mute)}
+.stars{color:var(--yel);font-size:1.3rem;letter-spacing:.4em;margin-bottom:10px;padding-left:.4em}
 .thanks{text-align:center}
+@media (max-width:640px){.rwhy{grid-template-columns:1fr;gap:16px;padding:20px 0}.rwhy li{border-left:0;padding:0}}
 .thanks .stars{color:var(--yel);font-size:1.3rem}
 
 .foot{text-align:center;color:var(--mute);font-size:.92rem;padding:44px 20px 60px}

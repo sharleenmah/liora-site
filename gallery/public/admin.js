@@ -316,7 +316,7 @@
       var pid = rnd(10), meta;
       return decode(f).then(function (img) {
         meta = { id: pid, name: f.name, size: f.size, w: img.width || img.naturalWidth, h: img.height || img.naturalHeight };
-        return Promise.all([scaled(img, 1800, 0.86), scaled(img, 600, 0.8), f.arrayBuffer()]).then(function (r) {
+        return Promise.all([scaled(img, 2400, 0.88), scaled(img, 600, 0.8), f.arrayBuffer()]).then(function (r) {
           if (img.close) img.close();
           meta.crc = crc32(new Uint8Array(r[2]));
           return put(gid, "o", pid, f).then(function () { return put(gid, "p", pid, r[0]); }).then(function () { return put(gid, "t", pid, r[1]); });
