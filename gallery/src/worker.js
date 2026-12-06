@@ -1,0 +1,584 @@
+// LIORA client galleries: password-protected photo galleries on Cloudflare (Worker + R2 storage)
+
+import { DAY, sign, verify, encryptPw, decryptPw, safeEq, getCookie, setCookie, rid, json, slug, fmtDate, londonHour } from "./util.js";
+import { planZip, streamZip } from "./zip.js";
+import { sendMail, readyEmail, reminderEmail } from "./email.js";
+
+const MAX_FAILS = 8;
+const FAIL_WINDOW = 15 * 60 * 1000;
+const ID_RE = /^[a-z0-9]{6,20}$/;
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
+
+export default {
+  async fetch(req, env, ctx) {
+    try {
+      return await handle(req, env, ctx);
+    } catch (e) {
+      console.error(e && e.stack || e);
+      const msg = e && /not set/.test(e.message) ? e.message : "Something went wrong";
+      return secure(json({ error: msg }, 500));
+    }
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runCron(env, Date.now()));
+  }
+};
+
+function secure(res) {
+  const r = new Response(res.body, res);
+  r.headers.set("X-Robots-Tag", "noindex, nofollow");
+  r.headers.set("X-Content-Type-Options", "nosniff");
+  r.headers.set("X-Frame-Options", "DENY");
+  r.headers.set("Referrer-Policy", "no-referrer");
+  return r;
+}
+
+function secret(env) {
+  if (!env.SESSION_SECRET) throw new Error("SESSION_SECRET is not set");
+  return env.SESSION_SECRET;
+}
+
+async function handle(req, env, ctx) {
+  const url = new URL(req.url);
+  const p = url.pathname;
+  const m = req.method;
+  if (p.startsWith("/api/")) return secure(await api(req, env, ctx, url, p, m));
+  if (m !== "GET" && m !== "HEAD") return secure(new Response("Not found", { status: 404 }));
+  return secure(await staticPage(req, env, url, p));
+}
+
+async function staticPage(req, env, url, p) {
+  let target = p;
+  if (p === "/") target = "/index.html";
+  else if (/^\/g\/[a-z0-9]+\/?$/.test(p)) target = "/gallery.html";
+  else if (p === "/admin" || p === "/admin/") target = "/admin.html";
+  const r = await env.ASSETS.fetch(new Request(new URL(target, url), { method: "GET" }));
+  if (r.status === 404) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
+  const out = new Response(r.body, r);
+  out.headers.set("cache-control", /\.(html)$/.test(target) ? "no-cache" : "public, max-age=3600");
+  return out;
+}
+
+/* ---------- storage helpers ---------- */
+
+async function getJSON(env, key, fallback) {
+  const o = await env.GALLERY.get(key);
+  if (!o) return fallback;
+  try { return await o.json(); } catch (e) { return fallback; }
+}
+const putJSON = (env, key, v) => env.GALLERY.put(key, JSON.stringify(v), { httpMetadata: { contentType: "application/json" } });
+
+async function loadMeta(env, gid) {
+  if (!ID_RE.test(gid)) return null;
+  return getJSON(env, `g/${gid}/meta.json`, null);
+}
+const saveMeta = (env, meta) => putJSON(env, `g/${meta.id}/meta.json`, meta);
+
+async function listGalleryIds(env) {
+  const ids = [];
+  let cursor;
+  do {
+    const r = await env.GALLERY.list({ prefix: "g/", delimiter: "/", cursor });
+    for (const pre of r.delimitedPrefixes) ids.push(pre.slice(2, -1));
+    cursor = r.truncated ? r.cursor : undefined;
+  } while (cursor);
+  return ids;
+}
+
+async function deleteGallery(env, gid) {
+  const keys = [];
+  let cursor;
+  do {
+    const r = await env.GALLERY.list({ prefix: `g/${gid}/`, cursor });
+    for (const o of r.objects) keys.push(o.key);
+    cursor = r.truncated ? r.cursor : undefined;
+  } while (cursor);
+  const meta = `g/${gid}/meta.json`;
+  const rest = keys.filter((k) => k !== meta);
+  for (let i = 0; i < rest.length; i += 500) await env.GALLERY.delete(rest.slice(i, i + 500));
+  await env.GALLERY.delete(meta); // last, so an interrupted delete is retried by the next hourly run
+}
+
+async function failsList(env, key) {
+  const now = Date.now();
+  const arr = await getJSON(env, key, []);
+  return arr.filter((t) => now - t < FAIL_WINDOW);
+}
+async function addFail(env, key, arr) {
+  arr.push(Date.now());
+  await putJSON(env, key, arr);
+}
+
+async function bump(env, gid, field, n = 1) {
+  try {
+    const s = await getJSON(env, `g/${gid}/stats.json`, {});
+    s[field] = (s[field] || 0) + n;
+    s.last = Date.now();
+    await putJSON(env, `g/${gid}/stats.json`, s);
+  } catch (e) { /* stats are optional */ }
+}
+
+let reviewCache = { t: 0, v: null };
+async function getReview(env) {
+  const dflt = { link: "", button: "Leave a Google review" };
+  if (env.REVIEW_LINK) return { link: env.REVIEW_LINK, button: dflt.button };
+  if (reviewCache.v && Date.now() - reviewCache.t < 600000) return reviewCache.v;
+  let v = dflt;
+  try {
+    const r = await fetch(env.SITE_URL + "/content/site.json", { signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      const j = await r.json();
+      const link = String(j.review_link || "").trim();
+      if (/^https:\/\//.test(link)) v = { link, button: String(j.review_button || dflt.button).trim() || dflt.button };
+    }
+  } catch (e) { /* leave review hidden */ }
+  reviewCache = { t: Date.now(), v };
+  return v;
+}
+
+/* ---------- auth ---------- */
+
+async function isAdmin(req, env) {
+  const t = await verify(secret(env), getCookie(req, "la"));
+  if (!t) return false;
+  const [k, exp] = t.split("|");
+  return k === "a" && Number(exp) > Date.now();
+}
+
+async function galleryAuthed(req, env, gid) {
+  const t = await verify(secret(env), getCookie(req, "lg_" + gid));
+  if (!t) return false;
+  const [k, id, exp] = t.split("|");
+  return k === "g" && id === gid && Number(exp) > Date.now();
+}
+
+async function emailCookie(req, env, gid) {
+  const t = await verify(secret(env), getCookie(req, "le_" + gid));
+  if (!t) return null;
+  const [k, id, e] = t.split("|");
+  if (k !== "e" || id !== gid) return null;
+  try { return decodeURIComponent(e); } catch (_) { return null; }
+}
+
+const body = async (req) => { try { return await req.json(); } catch (e) { return {}; } };
+const clean = (s, n) => String(s == null ? "" : s).trim().slice(0, n);
+
+/* ---------- router ---------- */
+
+async function api(req, env, ctx, url, p, m) {
+  let r;
+
+  /* ===== admin ===== */
+  if (p === "/api/admin/login" && m === "POST") {
+    if (!env.ADMIN_PASSWORD) return json({ error: "ADMIN_PASSWORD is not set" }, 500);
+    const key = "rl/admin.json";
+    const fails = await failsList(env, key);
+    if (fails.length >= MAX_FAILS) return json({ error: "Too many tries. Please wait 15 minutes." }, 429);
+    const b = await body(req);
+    if (!(await safeEq(clean(b.password, 200), env.ADMIN_PASSWORD))) {
+      await addFail(env, key, fails);
+      return json({ error: "Wrong password" }, 401);
+    }
+    const maxAge = 12 * 3600;
+    const tok = await sign(secret(env), `a|${Date.now() + maxAge * 1000}`);
+    return json({ ok: true }, 200, { "set-cookie": setCookie(req, "la", tok, maxAge) });
+  }
+  if (p === "/api/admin/logout" && m === "POST") {
+    return json({ ok: true }, 200, { "set-cookie": setCookie(req, "la", "", 0) });
+  }
+
+  if (p.startsWith("/api/admin/")) {
+    if (!(await isAdmin(req, env))) return json({ error: "Not signed in" }, 401);
+    r = await adminApi(req, env, ctx, url, p, m);
+    if (r) return r;
+    return json({ error: "Not found" }, 404);
+  }
+
+  /* ===== client ===== */
+  let mt;
+  if ((mt = p.match(/^\/api\/g\/([a-z0-9]+)(\/.*)?$/))) {
+    const gid = mt[1];
+    const sub = mt[2] || "";
+    const meta = await loadMeta(env, gid);
+    if (!meta) return json({ error: "Gallery not found" }, 404);
+    if (Date.now() >= meta.expiresAt) return json({ error: "expired" }, 410);
+
+    if (sub === "/info" && m === "GET") return json({ title: meta.title, client: meta.client || "", cover: meta.cover || 0 });
+
+    if (sub === "/cover" && m === "GET") {
+      const o = await env.GALLERY.get(`g/${gid}/c/cover`);
+      if (!o) return new Response("Not found", { status: 404 });
+      return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" } });
+    }
+
+    if (sub === "/login" && m === "POST") {
+      const key = `g/${gid}/rl.json`;
+      const fails = await failsList(env, key);
+      if (fails.length >= MAX_FAILS) return json({ error: "Too many tries. Please wait 15 minutes and try again." }, 429);
+      const b = await body(req);
+      const real = await decryptPw(secret(env), meta.pw);
+      if (!(await safeEq(clean(b.password, 200), real))) {
+        await addFail(env, key, fails);
+        return json({ error: "That password isn't right" }, 401);
+      }
+      const maxAge = Math.min(30 * DAY, meta.expiresAt - Date.now()) / 1000;
+      const tok = await sign(secret(env), `g|${gid}|${Date.now() + maxAge * 1000}`);
+      return json({ ok: true }, 200, { "set-cookie": setCookie(req, "lg_" + gid, tok, maxAge) });
+    }
+
+    if (!(await galleryAuthed(req, env, gid))) return json({ error: "password" }, 401);
+
+    if (sub === "" && m === "GET") {
+      const [favs, email, review] = await Promise.all([
+        getJSON(env, `g/${gid}/favs.json`, []),
+        emailCookie(req, env, gid),
+        getReview(env)
+      ]);
+      return json({
+        title: meta.title,
+        client: meta.client || "",
+        cover: meta.cover || 0,
+        expiresAt: meta.expiresAt,
+        photos: meta.photos.map((x) => ({ id: x.id, name: x.name, w: x.w, h: x.h, size: x.size })),
+        favs,
+        email: email || "",
+        review
+      });
+    }
+
+    if ((mt = sub.match(/^\/i\/([tp])\/([a-z0-9]+)$/)) && m === "GET") {
+      const o = await env.GALLERY.get(`g/${gid}/${mt[1]}/${mt[2]}`);
+      if (!o) return new Response("Not found", { status: 404 });
+      return new Response(o.body, {
+        headers: { "content-type": "image/jpeg", "content-length": String(o.size), "cache-control": "private, max-age=3600" }
+      });
+    }
+
+    if (sub === "/fav" && m === "POST") {
+      const b = await body(req);
+      const id = clean(b.id, 20);
+      if (!meta.photos.some((x) => x.id === id)) return json({ error: "Unknown photo" }, 400);
+      const favs = new Set(await getJSON(env, `g/${gid}/favs.json`, []));
+      if (b.on) favs.add(id); else favs.delete(id);
+      await putJSON(env, `g/${gid}/favs.json`, [...favs]);
+      return json({ ok: true, count: favs.size });
+    }
+
+    if (sub === "/email" && m === "POST") {
+      const b = await body(req);
+      const email = clean(b.email, 254).toLowerCase();
+      if (!EMAIL_RE.test(email)) return json({ error: "That email doesn't look right" }, 400);
+      const contacts = await getJSON(env, `g/${gid}/contacts.json`, []);
+      if (!contacts.some((c) => c.email === email)) {
+        contacts.push({ email, at: Date.now() });
+        await putJSON(env, `g/${gid}/contacts.json`, contacts);
+      }
+      const maxAge = Math.min(30 * DAY, meta.expiresAt - Date.now()) / 1000;
+      const tok = await sign(secret(env), `e|${gid}|${encodeURIComponent(email)}`);
+      return json({ ok: true }, 200, { "set-cookie": setCookie(req, "le_" + gid, tok, maxAge) });
+    }
+
+    // downloads: need the password AND an email
+    if ((mt = sub.match(/^\/d\/([a-z0-9]+)$/)) && m === "GET") {
+      if (!(await emailCookie(req, env, gid))) return json({ error: "email" }, 403);
+      const ph = meta.photos.find((x) => x.id === mt[1]);
+      if (!ph) return new Response("Not found", { status: 404 });
+      const o = await env.GALLERY.get(`g/${gid}/o/${ph.id}`);
+      if (!o) return new Response("Not found", { status: 404 });
+      ctx.waitUntil(bump(env, gid, "downloads"));
+      return new Response(o.body, {
+        headers: {
+          "content-type": "image/jpeg",
+          "content-length": String(o.size),
+          "content-disposition": disposition(ph.name),
+          "cache-control": "private, no-store"
+        }
+      });
+    }
+
+    if (sub === "/zip" && (m === "GET" || m === "POST")) {
+      if (!(await emailCookie(req, env, gid))) return json({ error: "email" }, 403);
+      let list;
+      let sel = url.searchParams.get("ids") || "";
+      let mode = url.searchParams.get("mode") || "";
+      if (m === "POST") {
+        try { const f = await req.formData(); sel = String(f.get("ids") || ""); mode = String(f.get("mode") || ""); } catch (e) { /* empty */ }
+      }
+      if (mode === "all") list = meta.photos;
+      else if (mode === "favs") {
+        const favs = new Set(await getJSON(env, `g/${gid}/favs.json`, []));
+        list = meta.photos.filter((x) => favs.has(x.id));
+      } else {
+        const want = new Set(sel.split(",").slice(0, 3000));
+        list = meta.photos.filter((x) => want.has(x.id));
+      }
+      if (!list.length) return json({ error: "No photos selected" }, 400);
+      const used = new Set();
+      const files = list.map((x) => {
+        let name = x.name, n = 2;
+        while (used.has(name.toLowerCase())) name = x.name.replace(/(\.[^.]*)?$/, `-${n++}$1`);
+        used.add(name.toLowerCase());
+        return { name, size: x.size, crc: x.crc, key: `g/${gid}/o/${x.id}` };
+      });
+      const plan = planZip(files, Date.now());
+      if (plan.total > 4e9) return json({ error: "That's too many photos for one ZIP. Please download in two or more batches." }, 413);
+      const { readable, done } = streamZip(plan, env.GALLERY);
+      ctx.waitUntil(done);
+      ctx.waitUntil(bump(env, gid, "zips"));
+      return new Response(readable, {
+        headers: {
+          "content-type": "application/zip",
+          "content-length": String(plan.total),
+          "content-disposition": disposition(slug(meta.title) + ".zip"),
+          "cache-control": "private, no-store"
+        }
+      });
+    }
+  }
+
+  return json({ error: "Not found" }, 404);
+}
+
+function disposition(name) {
+  const ascii = name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
+
+/* ---------- admin API ---------- */
+
+function summary(meta) {
+  return {
+    id: meta.id, title: meta.title, client: meta.client, clientEmail: meta.clientEmail,
+    createdAt: meta.createdAt, expiresAt: meta.expiresAt,
+    count: meta.photos.length, bytes: meta.photos.reduce((n, x) => n + x.size, 0), sent: meta.sent
+  };
+}
+
+function normalizeFlags(meta, now) {
+  const left = meta.expiresAt - now;
+  const s = meta.sent;
+  let changed = false;
+  if (left > 7 * DAY && (s.d7 || s.d2)) { s.d7 = false; s.d2 = false; changed = true; }
+  else if (left > 2 * DAY && s.d2) { s.d2 = false; changed = true; }
+  return changed;
+}
+
+async function adminApi(req, env, ctx, url, p, m) {
+  if (p === "/api/admin/galleries" && m === "GET") {
+    const ids = await listGalleryIds(env);
+    const metas = await Promise.all(ids.map((id) => loadMeta(env, id)));
+    const list = metas.filter(Boolean).map(summary).sort((a, b) => b.createdAt - a.createdAt);
+    return json({ galleries: list });
+  }
+
+  if (p === "/api/admin/galleries" && m === "POST") {
+    const b = await body(req);
+    const title = clean(b.title, 120);
+    const password = clean(b.password, 100);
+    const clientEmail = clean(b.clientEmail, 254).toLowerCase();
+    if (!title) return json({ error: "Please give the gallery a title" }, 400);
+    if (password.length < 4) return json({ error: "The password needs at least 4 characters" }, 400);
+    if (clientEmail && !EMAIL_RE.test(clientEmail)) return json({ error: "The client email doesn't look right" }, 400);
+    const days = Math.min(365, Math.max(1, parseInt(b.days, 10) || 90));
+    const now = Date.now();
+    const meta = {
+      id: rid(10), title, client: clean(b.client, 120), clientEmail,
+      createdAt: now, expiresAt: now + days * DAY,
+      pw: await encryptPw(secret(env), password),
+      photos: [], sent: { ready: false, d7: false, d2: false }
+    };
+    await saveMeta(env, meta);
+    return json({ ok: true, id: meta.id });
+  }
+
+  let mt = p.match(/^\/api\/admin\/galleries\/([a-z0-9]+)(\/.*)?$/);
+  if (mt) {
+    const gid = mt[1], sub = mt[2] || "";
+    const meta = await loadMeta(env, gid);
+    if (!meta) return json({ error: "Gallery not found" }, 404);
+
+    if (sub === "" && m === "GET") {
+      const [favs, contacts, stats] = await Promise.all([
+        getJSON(env, `g/${gid}/favs.json`, []),
+        getJSON(env, `g/${gid}/contacts.json`, []),
+        getJSON(env, `g/${gid}/stats.json`, {})
+      ]);
+      const { pw, ...rest } = meta;
+      return json({
+        ...rest, ...summary(meta),
+        password: await decryptPw(secret(env), pw),
+        url: `${env.GALLERY_URL || url.origin}/g/${gid}`,
+        favs, contacts, stats
+      });
+    }
+
+    if (sub === "" && m === "PATCH") {
+      const b = await body(req);
+      if (b.title != null) { const t = clean(b.title, 120); if (!t) return json({ error: "Title can't be empty" }, 400); meta.title = t; }
+      if (b.client != null) meta.client = clean(b.client, 120);
+      if (b.clientEmail != null) {
+        const e = clean(b.clientEmail, 254).toLowerCase();
+        if (e && !EMAIL_RE.test(e)) return json({ error: "That email doesn't look right" }, 400);
+        meta.clientEmail = e;
+      }
+      if (b.password != null) {
+        const pw = clean(b.password, 100);
+        if (pw.length < 4) return json({ error: "The password needs at least 4 characters" }, 400);
+        meta.pw = await encryptPw(secret(env), pw);
+      }
+      if (b.extendDays != null) {
+        const d = parseInt(b.extendDays, 10);
+        if (!d || d < -365 || d > 365) return json({ error: "Choose between 1 and 365 days" }, 400);
+        meta.expiresAt = Math.max(Date.now() + DAY, meta.expiresAt + d * DAY);
+      }
+      normalizeFlags(meta, Date.now());
+      await saveMeta(env, meta);
+      return json({ ok: true, expiresAt: meta.expiresAt });
+    }
+
+    if (sub === "" && m === "DELETE") {
+      await deleteGallery(env, gid);
+      return json({ ok: true });
+    }
+
+    let om = sub.match(/^\/img\/([tp])\/([a-z0-9]{6,16})$/);
+    if (om && m === "GET") {
+      const o = await env.GALLERY.get(`g/${gid}/${om[1]}/${om[2]}`);
+      if (!o) return new Response("Not found", { status: 404 });
+      return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=600" } });
+    }
+
+    om = sub.match(/^\/obj\/([opt])\/([a-z0-9]{6,16})$/);
+    if (om && m === "PUT") {
+      await env.GALLERY.put(`g/${gid}/${om[1]}/${om[2]}`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
+      return json({ ok: true });
+    }
+
+    if (sub === "/photos" && m === "POST") {
+      const b = await body(req);
+      const incoming = Array.isArray(b.photos) ? b.photos.slice(0, 50) : [];
+      const have = new Set(meta.photos.map((x) => x.id));
+      const added = [], rejected = [];
+      for (const x of incoming) {
+        const id = clean(x && x.id, 16);
+        if (!/^[a-z0-9]{6,16}$/.test(id) || have.has(id)) { rejected.push(id); continue; }
+        const size = Number(x.size), crc = Number(x.crc), w = Number(x.w), h = Number(x.h);
+        if (!(size > 0) || !Number.isInteger(crc) || !(w > 0) || !(h > 0)) { rejected.push(id); continue; }
+        const [o, pr, t] = await Promise.all(["o", "p", "t"].map((k) => env.GALLERY.head(`g/${gid}/${k}/${id}`)));
+        if (!o || !pr || !t || o.size !== size) { rejected.push(id); continue; }
+        meta.photos.push({ id, name: clean(x.name, 200).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_") || id + ".jpg", size, crc: crc >>> 0, w: Math.round(w), h: Math.round(h) });
+        have.add(id);
+        added.push(id);
+      }
+      await saveMeta(env, meta);
+      return json({ ok: true, added, rejected, total: meta.photos.length });
+    }
+
+    if (sub === "/cover" && m === "POST") {
+      const b = await body(req);
+      const ph = meta.photos.find((x) => x.id === clean(b.photoId, 16));
+      if (!ph) return json({ error: "Photo not found" }, 404);
+      const src = await env.GALLERY.get(`g/${gid}/p/${ph.id}`);
+      if (!src) return json({ error: "Preview missing" }, 404);
+      await env.GALLERY.put(`g/${gid}/c/cover`, src.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta.cover = Date.now();
+      meta.coverId = ph.id;
+      await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+    if (sub === "/cover" && m === "PUT") {
+      await env.GALLERY.put(`g/${gid}/c/cover`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta.cover = Date.now();
+      meta.coverId = null;
+      await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+    if (sub === "/cover" && m === "DELETE") {
+      await env.GALLERY.delete(`g/${gid}/c/cover`);
+      meta.cover = 0;
+      meta.coverId = null;
+      await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+
+    om = sub.match(/^\/photos\/([a-z0-9]{6,16})$/);
+    if (om && m === "DELETE") {
+      const id = om[1];
+      meta.photos = meta.photos.filter((x) => x.id !== id);
+      await saveMeta(env, meta);
+      await env.GALLERY.delete(["o", "p", "t"].map((k) => `g/${gid}/${k}/${id}`));
+      const favs = await getJSON(env, `g/${gid}/favs.json`, []);
+      if (favs.includes(id)) await putJSON(env, `g/${gid}/favs.json`, favs.filter((f) => f !== id));
+      return json({ ok: true });
+    }
+
+    if (sub === "/send" && m === "POST") {
+      const b = await body(req);
+      if (!meta.clientEmail) return json({ error: "Add the client's email address first" }, 400);
+      const pw = b.includePassword ? await decryptPw(secret(env), meta.pw) : "";
+      const mail = readyEmail(env, meta, `${env.GALLERY_URL || url.origin}/g/${gid}`, pw);
+      const r = await sendMail(env, { to: meta.clientEmail, ...mail });
+      if (!r.ok) return json({ error: r.error }, 502);
+      meta.sent.ready = true;
+      await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+  }
+
+  // local testing only
+  if (env.DEV_OUTBOX) {
+    if (p === "/api/admin/dev/outbox" && m === "GET") {
+      const l = await env.GALLERY.list({ prefix: "dev/outbox/" });
+      const items = await Promise.all(l.objects.map((o) => getJSON(env, o.key, null)));
+      return json({ items: items.filter(Boolean) });
+    }
+    if (p === "/api/admin/dev/cron" && m === "POST") {
+      const b = await body(req);
+      return json(await runCron(env, Number(b.now) || Date.now(), !!b.ignoreHours));
+    }
+  }
+  return null;
+}
+
+/* ---------- hourly job: reminders + deleting expired galleries ---------- */
+
+export async function runCron(env, now, ignoreHours) {
+  const out = { deleted: [], reminders: [] };
+  const ids = await listGalleryIds(env);
+  for (const id of ids) {
+    const meta = await loadMeta(env, id);
+    if (!meta) continue;
+    if (now >= meta.expiresAt) {
+      await deleteGallery(env, id);
+      out.deleted.push(id);
+      continue;
+    }
+    let changed = normalizeFlags(meta, now);
+    const left = meta.expiresAt - now;
+    const hr = londonHour(now);
+    if (meta.photos.length && (ignoreHours || (hr >= 8 && hr < 20))) {
+      let kind = null;
+      if (left <= 2 * DAY && !meta.sent.d2) kind = "d2";
+      else if (left <= 7 * DAY && left > 2 * DAY && !meta.sent.d7) kind = "d7";
+      if (kind) {
+        const contacts = await getJSON(env, `g/${id}/contacts.json`, []);
+        const to = [...new Set([meta.clientEmail, ...contacts.map((c) => c.email)].filter(Boolean))];
+        const review = await getReview(env);
+        const mail = reminderEmail(env, meta, `${env.GALLERY_URL}/g/${id}`, kind, review);
+        let okCount = 0;
+        for (const addr of to) {
+          const r = await sendMail(env, { to: addr, ...mail });
+          if (r.ok) okCount++; else console.error("reminder failed", id, r.error);
+        }
+        if (okCount) {
+          meta.sent[kind] = true;
+          if (kind === "d2") meta.sent.d7 = true;
+          changed = true;
+          out.reminders.push({ id, kind, to });
+        }
+      }
+    }
+    if (changed) await saveMeta(env, meta);
+  }
+  return out;
+}

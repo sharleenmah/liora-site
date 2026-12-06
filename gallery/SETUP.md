@@ -1,0 +1,54 @@
+# LIORA client galleries: one-time setup
+
+This is a separate mini-app from your website. It lives at **gallery.lioracreativestudio.com** and does not touch or slow down your main site. Do these steps once, in this order. Nothing here changes your main website.
+
+## 1. Create the storage (Cloudflare R2)
+1. Cloudflare dashboard → **R2 Object Storage** → **Create bucket**.
+2. Name it exactly `liora-galleries`. Leave everything else as it is.
+3. Cloudflare may ask you to add a card to switch R2 on. You are only charged above 10 GB stored, at about 1.2p per GB per month. **Downloads are always free.**
+
+## 2. Set up email (Resend, free)
+1. Make a free account at resend.com → **Domains** → **Add domain** → `lioracreativestudio.com`.
+2. Resend shows a few DNS records. Choose the Cloudflare option so it adds them for you (or paste them in Cloudflare → DNS).
+3. Wait until the domain shows **Verified**.
+4. **API Keys** → **Create API key** (permission: "Sending access") → copy it. You'll paste it in step 4.
+
+## 3. Create the gallery app
+1. Cloudflare → **Workers & Pages** → **Create** → **Import a repository** → pick `sharleenmah/liora-site`.
+2. Project name: `liora-gallery`.
+3. **Root directory:** `gallery`  (important!)
+4. Leave the build and deploy commands as they are → **Save and Deploy**.
+5. (Optional, recommended) Under Settings → Build → **Build watch paths**, include only `gallery/*`, so your normal website edits don't rebuild the gallery.
+
+## 4. Add your secrets
+Open the `liora-gallery` project → **Settings** → **Variables and Secrets** → **Add**. Add these (type = **Secret**):
+
+| Name | What to put |
+|---|---|
+| `ADMIN_PASSWORD` | The password you'll use to log into the gallery admin page. Make it long. |
+| `SESSION_SECRET` | Any long random text (40+ characters). You never type it again. |
+| `RESEND_API_KEY` | The key from step 2. |
+
+Add one more as a normal **Text** variable:
+
+| Name | What to put |
+|---|---|
+| `REPLY_TO` | The email address you want client replies to go to. |
+
+Then click **Deploy** again so they take effect.
+
+## 5. Check it works
+Go to **gallery.lioracreativestudio.com/admin**, sign in, and create a test gallery with a few photos. Open its link in a private window and try the password, hearts, a download and a ZIP.
+
+## Using it day to day
+1. **New gallery** → fill in the title, client name and email. A password is made for you. 90 days is the default.
+2. Choose a **cover image** (optional): it appears behind the password screen and at the top of the gallery. Hover any uploaded photo and press **Cover**, or upload a separate image. Note that the cover is visible to anyone who has the link, before they enter the password.
+3. Drag the JPEGs in. Full-size originals are kept for download, and previews are made automatically. Keep the page open until it finishes.
+4. Click **Email link to client** (tick the box to include the password, or send it separately).
+5. Clients are emailed automatically **1 week** and **48 hours** before deletion, and the gallery deletes itself on the date shown. Use **+7 / +30 / +90 days** to extend a gallery, which resets the reminders.
+6. After they choose favourites you can see them on the gallery page and copy the filenames.
+
+## Good to know
+- Your Google review link and button text come from your website's CMS (Site settings). If the link is empty, the review prompts are hidden.
+- Reminder emails are only sent between 8am and 8pm UK time.
+- The gallery links to the **Privacy Policy** on your Terms & Conditions page. Merge the separate privacy policy pull request so that page exists.

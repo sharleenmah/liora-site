@@ -1,0 +1,13 @@
+{
+  "name": "liora-gallery",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Password-protected client photo galleries for LIORA Creative Studio",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

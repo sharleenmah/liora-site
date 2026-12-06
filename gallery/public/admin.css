@@ -1,0 +1,52 @@
+.wrap{max-width:1000px;margin:0 auto;padding:30px 20px 80px}
+.wrap h1{font-size:clamp(2rem,5vw,2.8rem);margin-bottom:6px;color:var(--yel)}
+.wrap h2{font-size:1.7rem;margin:38px 0 12px}
+.sub{color:var(--mute);margin:0 0 22px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+.login{max-width:380px;margin:12vh auto 0;padding:28px 26px}
+.login h1{font-size:2rem;margin-bottom:16px}
+
+.glist{display:grid;gap:12px}
+.gi{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;transition:transform .12s,box-shadow .12s;flex-wrap:wrap}
+.gi:hover{transform:translateY(-2px)}
+.gi b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.4rem}
+.gi small{display:block;color:var(--mute);font-size:14px}
+.tag{display:inline-block;font:400 .68rem Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:3px 10px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.warn{border-color:var(--yel);color:var(--yel)}
+
+.form{padding:24px;display:grid;gap:0 16px;grid-template-columns:1fr 1fr}
+.form .full{grid-column:1/-1}
+.form .field{margin-bottom:14px}
+@media (max-width:640px){.form{grid-template-columns:1fr}}
+.pwrow{display:flex;gap:8px}
+.pwrow input{flex:1}
+
+.panel{padding:20px 22px;margin-bottom:16px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:10px 14px;align-items:center}
+.kv>span:nth-child(odd){color:var(--mute);font:400 .72rem Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:.95rem;word-break:break-all;color:var(--yel)}
+@media (max-width:640px){.kv{grid-template-columns:1fr}.kv>span:nth-child(odd){margin-top:6px}}
+
+.drop{border:1px dashed var(--yline);padding:34px 20px;text-align:center;background:rgba(0,0,0,.2);transition:.15s}
+.drop.over{border-color:var(--yel);background:rgba(244,196,48,.1)}
+.drop p{margin:0 0 12px;color:var(--mute)}
+.prog{margin-top:14px}
+.bar2{height:6px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar2>i{display:block;height:100%;width:0;background:var(--yel);transition:width .2s}
+.plog{font-size:14px;color:var(--mute);margin-top:6px}
+.bad{color:#ff9b9b;font-size:14px;margin-top:6px}
+
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pt{position:relative;aspect-ratio:1;background:#38383b;border:1px solid var(--line);overflow:hidden}.pt.iscover{border-color:var(--yel)}
+.pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pt .cv{position:absolute;bottom:4px;right:4px;border:0;background:rgba(43,43,45,.85);color:var(--yel);font:400 .62rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;opacity:0;transition:.15s}.pt:hover .cv,.pt.iscover .cv{opacity:1}@media (hover:none){.pt .cv{opacity:1}}.pt.iscover .cv{background:var(--yel);color:var(--char)}.cvprev{width:100%;max-width:340px;aspect-ratio:16/9;background:#38383b center/cover no-repeat;border:1px solid var(--yline)}
+.pt .del{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;opacity:0;transition:.15s}
+.pt:hover .del{opacity:1}
+@media (hover:none){.pt .cv{position:absolute;bottom:4px;right:4px;border:0;background:rgba(43,43,45,.85);color:var(--yel);font:400 .62rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:4px 7px;opacity:0;transition:.15s}.pt:hover .cv,.pt.iscover .cv{opacity:1}@media (hover:none){.pt .cv{opacity:1}}.pt.iscover .cv{background:var(--yel);color:var(--char)}.cvprev{width:100%;max-width:340px;aspect-ratio:16/9;background:#38383b center/cover no-repeat;border:1px solid var(--yline)}
+.pt .del{opacity:1}}
+.pt .fv{position:absolute;bottom:4px;left:6px;color:#e0405e;font-size:18px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);padding:3px 12px;font-size:.9rem}
+textarea.copybox{width:100%;min-height:80px;padding:10px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.top .lnk{cursor:pointer}
