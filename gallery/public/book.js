@@ -539,7 +539,7 @@
       next: function () { flip(1); }, prev: function () { flip(-1); },
       resize: function () { if (built) size(); },
       finish: function () { if (host) host.dataset.finish = S.book.finish || "satin"; },
-      light: function (lx, ry) { if (!host) return; host.style.setProperty("--lx", lx + "%"); host.style.setProperty("--ry", ry + "deg"); }
+      light: function () {}
     };
   })();
 
@@ -659,7 +659,6 @@
     $("#finishSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || ADMIN) return; S.book.finish = b.dataset.fin; finishUI(); book3d.finish(); queueSave(); });
     if (ADMIN) $("#finishSeg").style.pointerEvents = "none";
     finishUI();
-    $("#stage").addEventListener("mousemove", function (e) { var r = $("#stage").getBoundingClientRect(), fx = (e.clientX - r.left) / r.width; book3d.light(Math.round(15 + fx * 70), Math.round((fx - 0.5) * 8 * 10) / 10); });
     drawAll();
     if (ADMIN && /[?&]print=1/.test(location.search)) tab("print");
   }

@@ -214,7 +214,7 @@
 
 /* 3D realism: light, paper texture, sheen */
 .stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 30%,rgba(255,236,200,.13),rgba(255,236,200,0) 70%);pointer-events:none}
-.book3d{--lx:42%;--ry:0deg;--sh:.5;--tex:.22;--gl:.0}
+.book3d{--lx:40%;--ry:0deg;--sh:.5;--tex:.22;--gl:.0}
 .book3d[data-finish=matte]{--sh:.05;--tex:.5}
 .book3d.open{transform:rotateX(16deg) rotateY(var(--ry))}
 .book3d.closed{transform:translateX(calc(var(--pw)*-.5)) rotateX(10deg) rotateY(calc(-26deg + var(--ry)*1.5))}
