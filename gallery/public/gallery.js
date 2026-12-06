@@ -48,7 +48,7 @@
     return r.json().then(function (j) {
       document.title = j.title + " | LIORA Creative Studio";
       $("#loginTitle").textContent = j.title;
-      $("#loginClient").textContent = j.client ? "Gallery for " + j.client : "Private gallery";
+      $("#loginClient").textContent = "Full image gallery";
       setCover($("#gateCover"), j.cover);
       return load(true);
     });
@@ -83,7 +83,7 @@
   function setup(j) {
     document.title = j.title + " | LIORA Creative Studio";
     $("#heroTitle").textContent = j.title;
-    $("#heroClient").textContent = j.client ? "Gallery for " + j.client : "Your photos";
+    $("#heroClient").textContent = "Full image gallery";
     setCover($("#heroCover"), j.cover);
     var days = Math.ceil((j.expiresAt - Date.now()) / 86400000);
     var ex = $("#expiry");
