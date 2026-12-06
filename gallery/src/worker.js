@@ -205,8 +205,8 @@ async function api(req, env, ctx, url, p, m) {
 
     if (sub === "/info" && m === "GET") return json({ title: meta.title, client: meta.client || "", cover: meta.cover || 0 });
 
-    if (sub === "/cover" && m === "GET") {
-      const o = await env.GALLERY.get(`g/${gid}/c/cover`);
+    if ((mt = sub.match(/^\/(cover|header)$/)) && m === "GET") {
+      const o = await env.GALLERY.get(`g/${gid}/c/${mt[1]}`);
       if (!o) return new Response("Not found", { status: 404 });
       return new Response(o.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" } });
     }
@@ -238,6 +238,7 @@ async function api(req, env, ctx, url, p, m) {
         title: meta.title,
         client: meta.client || "",
         cover: meta.cover || 0,
+        header: meta.header || 0,
         expiresAt: meta.expiresAt,
         photos: meta.photos.map((x) => ({ id: x.id, name: x.name, w: x.w, h: x.h, size: x.size })),
         favs,
@@ -482,29 +483,33 @@ async function adminApi(req, env, ctx, url, p, m) {
       return json({ ok: true, added, rejected, total: meta.photos.length });
     }
 
-    if (sub === "/cover" && m === "POST") {
+    const im = sub.match(/^\/(cover|header)$/);
+    if (im && m === "POST") {
+      const kind = im[1];
       const b = await body(req);
       const ph = meta.photos.find((x) => x.id === clean(b.photoId, 16));
       if (!ph) return json({ error: "Photo not found" }, 404);
       const src = await env.GALLERY.get(`g/${gid}/p/${ph.id}`);
       if (!src) return json({ error: "Preview missing" }, 404);
-      await env.GALLERY.put(`g/${gid}/c/cover`, src.body, { httpMetadata: { contentType: "image/jpeg" } });
-      meta.cover = Date.now();
-      meta.coverId = ph.id;
+      await env.GALLERY.put(`g/${gid}/c/${kind}`, src.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta[kind] = Date.now();
+      meta[kind + "Id"] = ph.id;
       await saveMeta(env, meta);
       return json({ ok: true });
     }
-    if (sub === "/cover" && m === "PUT") {
-      await env.GALLERY.put(`g/${gid}/c/cover`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
-      meta.cover = Date.now();
-      meta.coverId = null;
+    if (im && m === "PUT") {
+      const kind = im[1];
+      await env.GALLERY.put(`g/${gid}/c/${kind}`, req.body, { httpMetadata: { contentType: "image/jpeg" } });
+      meta[kind] = Date.now();
+      meta[kind + "Id"] = null;
       await saveMeta(env, meta);
       return json({ ok: true });
     }
-    if (sub === "/cover" && m === "DELETE") {
-      await env.GALLERY.delete(`g/${gid}/c/cover`);
-      meta.cover = 0;
-      meta.coverId = null;
+    if (im && m === "DELETE") {
+      const kind = im[1];
+      await env.GALLERY.delete(`g/${gid}/c/${kind}`);
+      meta[kind] = 0;
+      meta[kind + "Id"] = null;
       await saveMeta(env, meta);
       return json({ ok: true });
     }
