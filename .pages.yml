@@ -282,6 +282,142 @@ content:
       - name: year
         type: string
         label: "Year"
+  - name: weddings
+    label: "Wedding photography (hidden page: /wedding-photography)"
+    type: file
+    path: content/weddings.json
+    format: json
+    fields:
+      - name: intro
+        type: text
+        label: "Intro paragraph 1"
+      - name: intro2
+        type: text
+        label: "Intro paragraph 2"
+      - name: tagline
+        type: string
+        label: "Yellow tagline"
+      - name: weddings
+        type: object
+        list: true
+        label: "Weddings (newest first)"
+        fields:
+          - name: id
+            type: string
+            label: "Page address (lowercase, no spaces, e.g. dino-sarra)"
+          - name: name1
+            type: string
+            label: "First name"
+          - name: name2
+            type: string
+            label: "Second name"
+          - name: date
+            type: string
+            label: "Date shown (e.g. November 2026)"
+          - name: year
+            type: string
+            label: "Year (shown in the enlarged photo)"
+          - name: cover
+            type: image
+            label: "Cover photo"
+            options:
+              media: images
+              extensions: [jpg, jpeg, png, webp]
+          - name: story
+            type: text
+            label: "Story of the day (2–3 sentences)"
+          - name: prep
+            type: boolean
+            label: "I covered: Getting ready"
+          - name: ceremony
+            type: boolean
+            label: "I covered: Ceremony"
+          - name: portraits
+            type: boolean
+            label: "I covered: Portraits"
+          - name: reception
+            type: boolean
+            label: "I covered: Reception"
+          - name: prep_photos
+            type: object
+            list: true
+            label: "Getting ready photos"
+            fields:
+              - name: img
+                type: image
+                label: "Photo"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: hd
+                type: image
+                label: "Larger version (optional)"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: caption
+                type: string
+                label: "Caption (optional)"
+          - name: ceremony_photos
+            type: object
+            list: true
+            label: "Ceremony photos"
+            fields:
+              - name: img
+                type: image
+                label: "Photo"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: hd
+                type: image
+                label: "Larger version (optional)"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: caption
+                type: string
+                label: "Caption (optional)"
+          - name: portraits_photos
+            type: object
+            list: true
+            label: "Portraits photos"
+            fields:
+              - name: img
+                type: image
+                label: "Photo"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: hd
+                type: image
+                label: "Larger version (optional)"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: caption
+                type: string
+                label: "Caption (optional)"
+          - name: reception_photos
+            type: object
+            list: true
+            label: "Reception photos"
+            fields:
+              - name: img
+                type: image
+                label: "Photo"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: hd
+                type: image
+                label: "Larger version (optional)"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: caption
+                type: string
+                label: "Caption (optional)"
   - name: projects
     label: "Graphic design – projects"
     type: file

@@ -1,0 +1,11 @@
+{
+  "intro": "Your wedding day is full of moments you’ll want to relive: the nerves before the ceremony, the quiet glances, the dance floor at midnight. I capture it all with elegant, candid coverage and professional editing, so you can be fully present on the day.",
+  "intro2": "Each wedding below is told as the day unfolded, showing exactly which parts I was there for, from a single reception to the whole day.",
+  "tagline": "Every love story, from the first look to the last dance.",
+  "weddings": [
+    {"id": "dino-sarra", "name1": "Dino", "name2": "Sarra", "date": "November 2026", "year": "2026", "cover": "", "story": "A short story of the day goes here: where it was, the feel of it, and one or two moments you’ll always remember. Two or three sentences is plenty.", "prep": true, "ceremony": true, "portraits": true, "reception": true, "prep_photos": [], "ceremony_photos": [], "portraits_photos": [], "reception_photos": []},
+    {"id": "clare-eliot", "name1": "Clare", "name2": "Eliot", "date": "October 2026", "year": "2026", "cover": "", "story": "A short story of the day goes here.", "prep": false, "ceremony": true, "portraits": true, "reception": true, "prep_photos": [], "ceremony_photos": [], "portraits_photos": [], "reception_photos": []},
+    {"id": "ayo-taboka", "name1": "Ayo", "name2": "Taboka", "date": "September 2026", "year": "2026", "cover": "", "story": "A short story of the day goes here.", "prep": false, "ceremony": false, "portraits": true, "reception": true, "prep_photos": [], "ceremony_photos": [], "portraits_photos": [], "reception_photos": []},
+    {"id": "goodness-mercy", "name1": "Goodness", "name2": "Mercy", "date": "January 2025", "year": "2025", "cover": "", "story": "A short story of the day goes here.", "prep": false, "ceremony": false, "portraits": false, "reception": true, "prep_photos": [], "ceremony_photos": [], "portraits_photos": [], "reception_photos": []}
+  ]
+}
