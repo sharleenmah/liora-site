@@ -7,7 +7,7 @@
 <title>Photobook | LIORA Creative Studio</title>
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,900;1,6..96,400&family=Jost:wght@300;400;500&family=Abril+Fatface&family=Anton&family=Barlow:wght@400;600&family=Cormorant+Unicase:wght@500;700&family=Crimson+Text:wght@400;600&family=Fira+Sans:wght@400;600&family=Forum&family=Allura&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="/book.css">
 </head>
@@ -60,11 +60,17 @@
             <div class="field mini"><span>Cover &amp; back colour</span><div class="swrow" id="covColors"></div></div>
             <label class="field mini"><span>Title</span><input id="covTitle" maxlength="80"></label>
             <label class="field mini"><span>Subtitle</span><input id="covSub" maxlength="80" placeholder="Optional"></label>
+            <label class="field mini"><span>Font</span><select id="covFont" class="fontSel"></select></label>
+            <div class="field mini"><span>Text colour</span><div class="swrow tcRow" id="covTc"></div></div>
           </div>
           <div id="spreadTools">
             <p class="tlabel sm">Layout</p>
             <span class="seg" id="layMode" style="margin-bottom:8px"><button data-m="both">Both pages</button><button data-m="L">Left page</button><button data-m="R">Right page</button></span>
             <div class="layouts" id="layouts"></div>
+            <div class="toolrow">
+              <label class="field mini"><span>Text font</span><select id="spFont" class="fontSel"></select></label>
+              <div class="field mini"><span>Text colour</span><div class="swrow tcRow" id="spTc"></div></div>
+            </div>
             <div class="toolrow">
               <button class="btn sm" id="bFlip">Flip layout</button>
               <span class="seg" id="bgSeg"><button data-bg="cream">Cream</button><button data-bg="white">White</button><button data-bg="ink">Charcoal</button></span>

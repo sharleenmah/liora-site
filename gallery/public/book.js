@@ -154,6 +154,7 @@
     opts = opts || {};
     var R = rects(sp), el = document.createElement("div"), ar = specAR();
     el.className = "sp2 " + sp.bg + (opts.edit ? " edit" : "");
+    if (sp.font || sp.tc) el.style.cssText = tstyle(sp);
     R.s.forEach(function (r, k) {
       var id = sp.slots[k], d = document.createElement("div");
       d.className = "slot " + (id ? "filled" : "empty");
@@ -185,6 +186,26 @@
     return el;
   }
 
+  // Text fonts (Google Fonts, all offered in Colorland's editor) and text colours (no white: it won't print on cream pages)
+  var FONTS = [
+    ["", "Bodoni Moda", '"Bodoni Moda",Georgia,serif', 400, "Bodoni Moda (default)"],
+    ["bodoniB", "Bodoni Moda Bold", '"Bodoni Moda",Georgia,serif', 900, "Bodoni Moda Bold"],
+    ["abril", "Abril Fatface", '"Abril Fatface",serif', 400, "Abril Fatface"],
+    ["cormU", "Cormorant Unicase", '"Cormorant Unicase",serif', 700, "Cormorant Unicase"],
+    ["crimson", "Crimson Text", '"Crimson Text",serif', 400, "Crimson Text"],
+    ["forum", "Forum", '"Forum",serif', 400, "Forum"],
+    ["jost", "Jost", '"Jost",sans-serif', 400, "Jost"],
+    ["barlow", "Barlow", '"Barlow",sans-serif', 400, "Barlow"],
+    ["fira", "Fira Sans", '"Fira Sans",sans-serif', 400, "Fira Sans"],
+    ["anton", "Anton", '"Anton",sans-serif', 400, "Anton"],
+    ["allura", "Allura", '"Allura",cursive', 400, "Allura (script)"]
+  ];
+  var FBY = {}; FONTS.forEach(function (f) { FBY[f[0]] = f; });
+  var TCOLS = [["", "Automatic"], ["#1a1a1a", "Black"], ["#4a4a4a", "Charcoal"], ["#8a8a8a", "Grey"], ["#c9a227", "Gold"], ["#b5651d", "Copper"], ["#c0392b", "Red"], ["#7a1f2b", "Burgundy"], ["#e29bb0", "Pink"], ["#1f3a5f", "Navy"], ["#5b9bd5", "Sky blue"], ["#2f5d3a", "Forest"]], TWHITE = ["#ffffff", "White"];
+  function tstyle(o) { var f = FBY[o && o.font] || FBY[""], s = ""; if (o && o.font) s += "--tf:" + f[2].replace(/"/g, "'") + ";--tw:" + f[3] + ";"; if (o && o.tc) s += "--tc:" + o.tc + ";"; return s; }
+  function fontOpts() { return FONTS.map(function (f) { return '<option value="' + f[0] + '" style="font-family:' + f[2].replace(/"/g, "'") + '">' + f[4] + "</option>"; }).join(""); }
+  function drawTc(box, cur, pages) { box.innerHTML = (pages ? TCOLS.concat([TWHITE]) : TCOLS).map(function (c) { return '<button type="button" class="sw' + ((cur || "") === c[0] ? " on" : "") + (c[0] ? "" : " auto") + '" data-tc="' + c[0] + '" title="' + c[1] + '" style="' + (c[0] ? "background:" + c[0] : "") + '">' + (c[0] ? "" : "A") + "</button>"; }).join(""); }
+  function fontNote(o) { var f = FBY[o.font], c = TCOLS.concat([TWHITE]).filter(function (x) { return x[0] && x[0] === o.tc; })[0]; return (f && o.font ? " [" + f[1] + "]" : "") + (c ? " [" + c[1] + " text]" : ""); }
   function lum(hex) { var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
   // Back cover: solid colour with the small LIORA Creative Studio logo, black or white depending on the colour
   function renderBack() {
@@ -217,7 +238,7 @@
     if (st === "line") el.insertAdjacentHTML("beforeend", '<div class="shade"></div><div class="rule"></div>');
     if (st === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
     if (st === "type") el.insertAdjacentHTML("beforeend", '<div class="orn"></div>');
-    el.insertAdjacentHTML("beforeend", '<div class="ttl"><b>' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? "<i>" + esc(c.subtitle) + "</i>" : "") + "</div>");
+    el.insertAdjacentHTML("beforeend", '<div class="ttl" style="' + tstyle(c) + (c.tc ? "color:" + c.tc + ";" : "") + '"><b style="' + (c.tc ? "color:" + c.tc : "") + '">' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? '<i style="' + (c.tc ? "color:" + c.tc : "") + '">' + esc(c.subtitle) + "</i>" : "") + "</div>");
     if (opts.edit) el.classList.add("edit");
     return el;
   }
@@ -245,7 +266,7 @@
     if (!ADMIN) {
       $("#coverTools").hidden = S.sel >= 0;
       $("#spreadTools").hidden = S.sel < 0;
-      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; drawSwatches(); }
+      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; $("#covFont").value = b.cover.font || ""; drawTc($("#covTc"), b.cover.tc); drawSwatches(); }
       else drawLayoutPicker();
     }
   }
@@ -283,6 +304,7 @@
       $("#layouts").innerHTML = h;
     }
     $$("#bgSeg button").forEach(function (b) { b.classList.toggle("on", sp && sp.bg === b.dataset.bg); });
+    if (sp) { $("#spFont").value = sp.font || ""; drawTc($("#spTc"), sp.tc, true); }
   }
   // put a single-page layout on the left or right page, keeping the other page's photos
   function sideItems(sp) {
@@ -479,6 +501,11 @@
     $("#adjReset").onclick = function () { setPos(S.adj, null); drawCanvas(); refreshStripItem(); queueSave(); };
     $("#adjDone").onclick = function () { S.adj = null; drawCanvas(); };
     $("#covTitle").oninput = function () { S.book.cover.title = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
+    $$(".fontSel").forEach(function (s) { s.innerHTML = fontOpts(); });
+    $("#covFont").onchange = function () { S.book.cover.font = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
+    $("#covTc").addEventListener("click", function (e) { var b = e.target.closest(".sw"); if (!b) return; S.book.cover.tc = b.dataset.tc; drawTc($("#covTc"), b.dataset.tc); drawCanvas(); refreshStripItem(); queueSave(); });
+    $("#spFont").onchange = function () { S.book.spreads[S.sel].font = this.value; changed(); };
+    $("#spTc").addEventListener("click", function (e) { var b = e.target.closest(".sw"); if (!b) return; S.book.spreads[S.sel].tc = b.dataset.tc; changed(); });
     $("#covSub").oninput = function () { S.book.cover.subtitle = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $("#sizeSel").innerHTML = Object.keys(SIZES).map(function (k) { return '<option value="' + k + '">' + SIZES[k].n + "</option>"; }).join("");
     $("#sizeSel").onchange = function () { S.book.size = this.value; if (S.book.finish === "fabric" && !sizeOf(S.book).fabric) setFinish("gloss"); coverUI(); changed(); if (S.tab === "preview") book3d.refresh(); };
@@ -755,10 +782,10 @@
     if (!o) { p.innerHTML = "<h2>No order yet</h2><p>The client hasn&rsquo;t sent this design. You&rsquo;re seeing their latest draft.</p>"; return; }
     var rows = [], b = o.book, n = 1;
     var nm = function (id) { return S.by[id] ? esc(S.by[id].name) : "<em>(photo removed)</em>"; };
-    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) : "") + "</td></tr>");
+    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + fontNote(b.cover) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) : "") + "</td></tr>");
     b.spreads.forEach(function (s) {
       var R = rects(s), names = s.slots.map(function (id) { return id ? nm(id) : "<em>empty</em>"; }).join("<br>");
-      rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc(LAY(s.layout).n) + (s.flip ? " (flipped)" : "") + " · " + s.bg + (s.texts.filter(Boolean).length ? "<br>&ldquo;" + s.texts.filter(Boolean).map(esc).join("&rdquo; &ldquo;") + "&rdquo;" : "") + "</td></tr>"); n += 2;
+      rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc(LAY(s.layout).n) + (s.flip ? " (flipped)" : "") + " · " + s.bg + (s.texts.filter(Boolean).length ? fontNote(s) + "<br>&ldquo;" + s.texts.filter(Boolean).map(esc).join("&rdquo; &ldquo;") + "&rdquo;" : "") + "</td></tr>"); n += 2;
     });
     p.innerHTML = "<h2>Photobook order</h2>" +
       '<div class="kv2"><span>Status</span><span><b>' + (STATUS[o.status] || o.status) + '</b> · <span id="stBtns">' + ["invoiced", "paid", "ordered"].map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-st="' + k + '">' + STATUS[k] + "</button> "; }).join("") + "</span></span>" +

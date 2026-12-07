@@ -187,7 +187,7 @@ async function buildReminder(env, meta, kind, recipient, now) {
 const BOOK_DEFAULTS = { enabled: false, minPages: 28, maxPages: 100, maxPhotos: 60, note: "" };
 const BOOK_SIZES = ["sq20", "sq30", "a4p", "a4l", "a5l"];
 const OLD_SIZES = { square: "sq20", portrait: "a4p", landscape: "a4l" };
-const SIZE_PAGES = { sq20: [28, 160], sq30: [28, 160], a4p: [28, 160], a4l: [28, 160], a5l: [32, 100] };
+const SIZE_PAGES = { sq20: [28, 160], sq30: [28, 160], a4p: [28, 160], a4l: [28, 160], a5l: [32, 140] };
 const BOOK_STATUS = ["submitted", "invoiced", "paid", "ordered"];
 const bookSettings = (meta) => ({ ...BOOK_DEFAULTS, ...(meta.book || {}) });
 
@@ -200,6 +200,8 @@ function cleanBook(b, meta) {
   const spreads = Array.isArray(b.spreads) ? b.spreads.slice(0, Math.floor(st.maxPages / 2)) : [];
   const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.round(Math.min(hi, Math.max(lo, x)) * 100) / 100 : d; };
   const cpos = (p) => (p && typeof p === "object" ? { x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, 50), z: num(p.z, 1, 3, 1) } : null);
+  const pfont = (f) => (["bodoniB", "abril", "cormU", "crimson", "forum", "jost", "barlow", "fira", "anton", "allura"].includes(f) ? f : "");
+  const ptc = (c, white) => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) && (white || c.toLowerCase() !== "#ffffff") ? c.toLowerCase() : "");
   const out = {
     size: BOOK_SIZES.includes(OLD_SIZES[b.size] || b.size) ? (OLD_SIZES[b.size] || b.size) : "sq30",
     finish: b.finish === "matte" ? "matte" : b.finish === "fabric" && (OLD_SIZES[b.size] || b.size) !== "a5l" ? "fabric" : "gloss",
@@ -208,6 +210,8 @@ function cleanBook(b, meta) {
       color: clean(b.cover && b.cover.color, 12) || "ivory",
       title: clean(b.cover && b.cover.title, 80),
       subtitle: clean(b.cover && b.cover.subtitle, 80),
+      font: pfont(b.cover && b.cover.font),
+      tc: ptc(b.cover && b.cover.tc),
       photo: pid(b.cover && b.cover.photo),
       pos: cpos(b.cover && b.cover.pos)
     },
@@ -215,6 +219,8 @@ function cleanBook(b, meta) {
       layout: clean(sp && sp.layout, 24) || "full",
       flip: !!(sp && sp.flip),
       bg: ["cream", "white", "ink"].includes(sp && sp.bg) ? sp.bg : "cream",
+      font: pfont(sp && sp.font),
+      tc: ptc(sp && sp.tc, true),
       slots: (Array.isArray(sp && sp.slots) ? sp.slots.slice(0, 9) : []).map(pid),
       pos: (Array.isArray(sp && sp.pos) ? sp.pos.slice(0, 9) : []).map(cpos),
       texts: (Array.isArray(sp && sp.texts) ? sp.texts.slice(0, 3) : []).map((t) => clean(t, 240))
