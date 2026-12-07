@@ -12,6 +12,11 @@
     "focus_y": 25
   },
   {
+    "name": "Wedding Photography",
+    "to": "/wedding-photography",
+    "img": "/media/images/img4593-1.jpg"
+  },
+  {
     "name": "Graphic Design",
     "to": "/graphic-design",
     "img": "/media/images/mn-mockup-1-1.jpg"

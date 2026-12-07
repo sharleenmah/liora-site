@@ -41,8 +41,8 @@ function build(D){
   var rp=A(site.random_photos,null);
   var seen={};CONTENT.photos=[].concat(rp||[],ptr.map(function(p){return p.img}),evt.map(function(p){return p.img}),A(D.posters,[]).map(function(p){return p.img}),A(D.commissions,[]).map(function(p){return p.img})).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true}).map(function(x){return{img:x}});
   if(!CONTENT.photos.length)CONTENT.photos=E(11).map(function(){return{img:""}});
-  var KNOWN={"/portrait-photography":1,"/event-photography":1,"/graphic-design":1,"/trip-planning":1};
-  function catTo(c){var t=(c.to||"").trim();if(KNOWN[t])return t;var n=(c.name||"").toLowerCase();return/portrait/.test(n)?"/portrait-photography":/event/.test(n)?"/event-photography":/design/.test(n)?"/graphic-design":/trip|travel|itiner/.test(n)?"/trip-planning":"/portfolio"}
+  var KNOWN={"/portrait-photography":1,"/event-photography":1,"/graphic-design":1,"/trip-planning":1,"/wedding-photography":1};
+  function catTo(c){var t=(c.to||"").trim();if(KNOWN[t])return t;var n=(c.name||"").toLowerCase();return/portrait/.test(n)?"/portrait-photography":/event/.test(n)?"/event-photography":/wedding/.test(n)?"/wedding-photography":/design/.test(n)?"/graphic-design":/trip|travel|itiner/.test(n)?"/trip-planning":"/portfolio"}
   CONTENT.categories=A(D.categories,[]).map(function(c,i){return{name:c.name,to:catTo(c),img:c.img||"",grad:GR[i%GR.length],fx:foc(c.focus_x),fy:foc(c.focus_y)}});
   CONTENT.reviews=A(D.reviews,[{text:"",by:""}]);
   CONTENT.pages={
@@ -116,7 +116,7 @@ function nav(p,h,push){h=h||"";var same=(ROUTES[norm(p)]||"home")==cv;
   if(same){doit();return}if(busy)return;busy=true;wipe.className="wipe in";
   setTimeout(function(){doit();wipe.className="wipe out";setTimeout(function(){wipe.className="wipe";busy=false},520)},520)}
 document.addEventListener("click",function(e){var a=e.target.closest("a[href]");if(!a||a.target=="_blank"||a.hasAttribute("download")||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
-  var u;try{u=new URL(a.href,location.href)}catch(x){return}if(u.origin!==location.origin||/\.[a-z0-9]{2,4}$/i.test(u.pathname)&&!/\.html$/.test(u.pathname))return;
+  var u;try{u=new URL(a.href,location.href)}catch(x){return}if(u.origin!==location.origin||norm(u.pathname)=="/wedding-photography"||/\.[a-z0-9]{2,4}$/i.test(u.pathname)&&!/\.html$/.test(u.pathname))return;
   e.preventDefault();nav(u.pathname,u.hash,true)});
 addEventListener("popstate",function(){show(location.pathname,location.hash)});
 try{history.scrollRestoration="manual"}catch(e){}
