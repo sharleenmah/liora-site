@@ -28,7 +28,10 @@
       "group_photos": [],
       "reception_photos": [],
       "hover": "",
-      "mobile": ""
+      "mobile": "",
+      "details": false,
+      "details_note": "",
+      "details_photos": []
     },
     {
       "id": "ayo-taboka",
@@ -73,7 +76,10 @@
           22.8,
           23.7
         ]
-      }
+      },
+      "details": false,
+      "details_note": "",
+      "details_photos": []
     },
     {
       "id": "clare-eliot",
@@ -82,7 +88,7 @@
       "date": "October 2026",
       "year": "2026",
       "location": "Bristol",
-      "cover": "",
+      "cover": "/media/images/clare-eliot-header.jpg",
       "story": "Clare and Eliot had already shared an intimate ceremony, so this was the wedding party: an afternoon at a pub celebrating their union with friends and family. They’re a laid-back couple, and the day was boutique, tasteful and full of their favourite things. I photographed it solo, capturing the speeches, the laughter and the games, along with group portraits and a few of the two of them.",
       "prep": false,
       "ceremony": false,
@@ -96,11 +102,182 @@
       "reception_note": "The speeches, the laughter and the games, in a relaxed pub setting that reflected everything they love.",
       "prep_photos": [],
       "ceremony_photos": [],
-      "couple_photos": [],
-      "group_photos": [],
-      "reception_photos": [],
-      "hover": "",
-      "mobile": ""
+      "couple_photos": [
+        {
+          "img": "/media/images/clare-eliot-couple-01.jpg",
+          "hd": "/media/images/clare-eliot-couple-01-hd.jpg",
+          "caption": "A kiss in front of the mural"
+        },
+        {
+          "img": "/media/images/clare-eliot-couple-02.jpg",
+          "hd": "/media/images/clare-eliot-couple-02-hd.jpg",
+          "caption": "Laughing out loud on the street, in black and white"
+        },
+        {
+          "img": "/media/images/clare-eliot-couple-03.jpg",
+          "hd": "/media/images/clare-eliot-couple-03-hd.jpg",
+          "caption": "Heads together, beaming"
+        },
+        {
+          "img": "/media/images/clare-eliot-couple-04.jpg",
+          "hd": "/media/images/clare-eliot-couple-04-hd.jpg",
+          "caption": "Across the pub bench, all smiles"
+        },
+        {
+          "img": "/media/images/clare-eliot-couple-05.jpg",
+          "hd": "/media/images/clare-eliot-couple-05-hd.jpg",
+          "caption": "Hands together on the bench"
+        },
+        {
+          "img": "/media/images/clare-eliot-couple-06.jpg",
+          "hd": "/media/images/clare-eliot-couple-06-hd.jpg",
+          "caption": "Walking hand in hand in the evening light"
+        },
+        {
+          "img": "/media/images/clare-eliot-couple-07.jpg",
+          "hd": "/media/images/clare-eliot-couple-07-hd.jpg",
+          "caption": "A kiss on the forehead as they walk"
+        },
+        {
+          "img": "/media/images/clare-eliot-couple-08.jpg",
+          "hd": "/media/images/clare-eliot-couple-08-hd.jpg",
+          "caption": "Arm in arm, coat flying, walking away"
+        }
+      ],
+      "group_photos": [
+        {
+          "img": "/media/images/clare-eliot-group-01.jpg",
+          "hd": "/media/images/clare-eliot-group-01-hd.jpg",
+          "caption": "Everyone together in front of the mural"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-02.jpg",
+          "hd": "/media/images/clare-eliot-group-02-hd.jpg",
+          "caption": "The wedding party, all smiles"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-03.jpg",
+          "hd": "/media/images/clare-eliot-group-03-hd.jpg",
+          "caption": "Family around the happy couple in the pub garden"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-04.jpg",
+          "hd": "/media/images/clare-eliot-group-04-hd.jpg",
+          "caption": "The bride with her friends, never one to sit still"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-05.jpg",
+          "hd": "/media/images/clare-eliot-group-05-hd.jpg",
+          "caption": "Family portrait in black and white"
+        }
+      ],
+      "reception_photos": [
+        {
+          "img": "/media/images/clare-eliot-reception-01.jpg",
+          "hd": "/media/images/clare-eliot-reception-01-hd.jpg",
+          "caption": "The crowd in stitches during the speeches"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-02.jpg",
+          "hd": "/media/images/clare-eliot-reception-02-hd.jpg",
+          "caption": "Clare gives her speech, notes in hand"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-03.jpg",
+          "hd": "/media/images/clare-eliot-reception-03-hd.jpg",
+          "caption": "Making a point at the mic"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-04.jpg",
+          "hd": "/media/images/clare-eliot-reception-04-hd.jpg",
+          "caption": "Fully committed to the games"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-05.jpg",
+          "hd": "/media/images/clare-eliot-reception-05-hd.jpg",
+          "caption": "Watching the speeches with a little one on her lap"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-06.jpg",
+          "hd": "/media/images/clare-eliot-reception-06-hd.jpg",
+          "caption": "A baby's grin over a friend's shoulder"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-07.jpg",
+          "hd": "/media/images/clare-eliot-reception-07-hd.jpg",
+          "caption": "Speeches against the mural"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-08.jpg",
+          "hd": "/media/images/clare-eliot-reception-08-hd.jpg",
+          "caption": "Filming the speech on a phone"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-09.jpg",
+          "hd": "/media/images/clare-eliot-reception-09-hd.jpg",
+          "caption": "Eliot catching up at the bar"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-10.jpg",
+          "hd": "/media/images/clare-eliot-reception-10-hd.jpg",
+          "caption": "Wide-eyed during the speeches"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-11.jpg",
+          "hd": "/media/images/clare-eliot-reception-11-hd.jpg",
+          "caption": "Waiting for his turn to speak, frog bag in his lap"
+        }
+      ],
+      "hover": "/media/images/clare-eliot-hover.jpg",
+      "mobile": "",
+      "details": true,
+      "details_note": "The small, thoughtful touches that made the day theirs: a tower of cheese as their wedding cake, pies marked C+E and photos of the two of them through the years.",
+      "details_photos": [
+        {
+          "img": "/media/images/clare-eliot-details-01.jpg",
+          "hd": "/media/images/clare-eliot-details-01-hd.jpg",
+          "caption": "Their wedding cake: a cheese tower with grapes, rosemary and eucalyptus"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-02.jpg",
+          "hd": "/media/images/clare-eliot-details-02-hd.jpg",
+          "caption": "Vinyl record sleeve with Clare and Eliot's faces pasted on, beside Play-Doh pots"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-03.jpg",
+          "hd": "/media/images/clare-eliot-details-03-hd.jpg",
+          "caption": "Pies topped with C+E in poppy seeds"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-04.jpg",
+          "hd": "/media/images/clare-eliot-details-04-hd.jpg",
+          "caption": "Smoked salmon and dill canapés on a wooden board"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-05.jpg",
+          "hd": "/media/images/clare-eliot-details-05-hd.jpg",
+          "caption": "Champagne bottles and glasses in front of a board of photos"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-06.jpg",
+          "hd": "/media/images/clare-eliot-details-06-hd.jpg",
+          "caption": "Bags of crisps pegged beside photos of the couple"
+        }
+      ],
+      "times": {
+        "group": [
+          14.6,
+          15.5
+        ],
+        "couple": [
+          15.7,
+          16.4
+        ],
+        "reception": [
+          16.8,
+          23.5
+        ]
+      }
     },
     {
       "id": "goodness-mercy",
@@ -213,7 +390,10 @@
         }
       ],
       "hover": "/media/images/goodness-mercy-hover.jpg",
-      "mobile": "/media/images/goodness-mercy-mobile.jpg"
+      "mobile": "/media/images/goodness-mercy-mobile.jpg",
+      "details": false,
+      "details_note": "",
+      "details_photos": []
     }
   ]
 }

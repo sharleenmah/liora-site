@@ -2,7 +2,8 @@
 /* Parts of a wedding day, with rough hours for the "day ribbon" (24h clock). */
 var PARTS=[
  {k:"prep",name:"Getting ready",title:"Getting ready",from:9,to:12,text:"Hair, make-up, buttonholes and the quiet nerves before everything begins."},
- {k:"ceremony",name:"Ceremony",title:"The ceremony",from:12.5,to:14,text:"The walk down the aisle, the vows and the first moments as a married couple."},
+ {k:"details",nr:1,name:"Details",title:"The details",from:12,to:12.6,text:"The small touches that made the day theirs."},
+ {k:"ceremony",name:"Ceremony",title:"The ceremony",from:12.8,to:14,text:"The walk down the aisle, the vows and the first moments as a married couple."},
  {k:"couple",name:"Couple portraits",short:"Couple",title:"Couple portraits",from:14.2,to:15.2,text:"Time set aside for the two of them, away from the crowd."},
  {k:"group",name:"Group portraits",short:"Group",title:"Group portraits",from:15.5,to:16.5,text:"The wedding party, family and friends together."},
  {k:"reception",name:"Reception",title:"The reception",from:16.8,to:23.5,text:"The celebration itself, from the speeches to the dance floor."}
@@ -12,7 +13,7 @@ var ROWS=[["w6"],["w2","w2","w2"],["w4","w2"],["w3","w3"]],FILL={1:["w6"],2:["w3
 /* Give every photo a size so each row of the grid is completely filled. */
 function sizes(n){var out=[],r=0;while(out.length<n){var row=ROWS[r++%ROWS.length],left=n-out.length;out=out.concat(left>=row.length?row:(FILL[left]||row.slice(0,left)))}return out.slice(0,n)}
 var AR={w6:16/9,w4:4/3,w3:4/5,w2:3/4};
-var PLACE={prep:["Details","Getting ready","Moments"],ceremony:["Ceremony","Moments","Guests"],couple:["Couple","Couple","Couple"],group:["Family","Friends","Wedding party"],reception:["Guests","Candid","Celebration","Moments"]};
+var PLACE={details:["Details","Details","Details"],prep:["Details","Getting ready","Moments"],ceremony:["Ceremony","Moments","Guests"],couple:["Couple","Couple","Couple"],group:["Family","Friends","Wedding party"],reception:["Guests","Candid","Celebration","Moments"]};
 var CAM='<svg viewBox="0 0 48 48"><path d="M6 15h8l3-5h14l3 5h8v22H6z"/><circle cx="24" cy="25" r="7"/></svg>';
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -31,10 +32,10 @@ function photosOf(w,k){return(w[k+"_photos"]||[]).filter(function(p){return p&&p
 
 function ribbon(w){
  var S=9,E=24,pct=function(h){return(h-S)/(E-S)*100},tm=function(p){return(w.times&&w.times[p.k])||[p.from,p.to]};
- return'<div class="rib"><div class="base"></div>'+PARTS.map(function(p,i){var on=w[p.k];
+ return'<div class="rib"><div class="base"></div>'+PARTS.filter(function(p){return!p.nr}).map(function(p,i){var on=w[p.k];
   return'<a class="seg'+(on?" lit":"")+'" '+(on?'href="#'+w.id+'" data-go="'+p.k+'"':'aria-hidden="true"')+' style="left:'+pct(tm(p)[0]).toFixed(2)+'%;width:'+(pct(tm(p)[1])-pct(tm(p)[0])).toFixed(2)+'%;animation-delay:'+(.2+i*.15)+'s" title="'+p.name+'"><span>'+(p.short||p.name)+'</span></a>'}).join("")+'</div>'+
  '<div class="hrs"><span>Morning</span><span>Afternoon</span><span>Evening</span><span>Midnight</span></div>'+
- '<div class="key">'+PARTS.map(function(p){return'<span class="'+(w[p.k]?"":"off")+'"><i></i><b>'+p.name+'</b></span>'}).join("")+'</div>';
+ '<div class="key">'+PARTS.filter(function(p){return!p.nr}).map(function(p){return'<span class="'+(w[p.k]?"":"off")+'"><i></i><b>'+p.name+'</b></span>'}).join("")+'</div>';
 }
 
 function drawIndex(){
