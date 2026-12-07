@@ -262,3 +262,12 @@
 .slot .mv{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(30,30,32,.5);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:8;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 
 .tcRow{display:flex;flex-wrap:wrap;gap:6px;max-width:330px}.sw.auto{background:transparent;color:var(--paper);font-size:.7rem;line-height:24px;text-align:center}.fontSel{min-width:190px}
+
+.pkg{margin-top:22px;padding:16px;border:1px solid var(--line);background:rgba(0,0,0,.18)}
+.pkgRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pk{background:none;border:1px solid var(--line);color:var(--paper);padding:.6rem .9rem;text-align:left;min-width:120px}
+.pk b{display:block;font:400 .78rem "Jost",sans-serif;letter-spacing:.08em}
+.pk small{display:block;margin-top:3px;font:400 .8rem "Jost",sans-serif;color:var(--yel)}
+.pk.sm{min-width:92px}
+.pk.on{border-color:var(--yel);background:rgba(246,200,45,.1)}
+.pk:disabled{opacity:.35;cursor:not-allowed}

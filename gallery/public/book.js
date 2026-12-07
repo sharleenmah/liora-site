@@ -95,6 +95,7 @@
     var print = z.prices[k] + (pages - z.bundles[k]) * PRICING.EXTRA_PAGE + (b.finish === "fabric" ? PRICING.FABRIC : 0);
     return { print: print, logo: PRICING.LOGO, delivery: PRICING.DELIVERY, fee: PRICING.COMMISSION, total: print + PRICING.LOGO + PRICING.DELIVERY + PRICING.COMMISSION };
   }
+  function allIn(z, i, fin) { return z.prices[i] + (fin === "fabric" ? PRICING.FABRIC : 0) + PRICING.LOGO + PRICING.DELIVERY + PRICING.COMMISSION; }
   function gbp(n) { return "£" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ""); }
   var S = { photos: [], by: {}, favs: new Set(), set: { enabled: true, minPages: 28, maxPages: 100, maxPhotos: 60, note: "" }, book: null, sel: -1, pick: null, adj: null, tab: "design", filter: "all", status: "", order: null, email: "", client: "", title: "" };
   var toastT, saveT, saveSeq = 0;
@@ -353,6 +354,7 @@
 
   function stats() {
     var b = S.book, pages = b.spreads.length * 2, used = usedCount(), st = S.set;
+    drawPkg();
     var mn = pagesMin(), mx = pagesMax(), pOk = pages >= mn && pages <= mx;
     $("#bkStat").innerHTML = '<span class="chip2 ' + (pOk ? "ok" : "bad") + '">' + pages + " pages (" + mn + "–" + mx + ")</span>" +
       '<span class="chip2 ' + (used > st.maxPhotos ? "bad" : "ok") + '">' + used + " / " + st.maxPhotos + " photos</span>" +
@@ -508,6 +510,12 @@
     $("#spTc").addEventListener("click", function (e) { var b = e.target.closest(".sw"); if (!b) return; S.book.spreads[S.sel].tc = b.dataset.tc; changed(); });
     $("#covSub").oninput = function () { S.book.cover.subtitle = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $("#sizeSel").innerHTML = Object.keys(SIZES).map(function (k) { return '<option value="' + k + '">' + SIZES[k].n + "</option>"; }).join("");
+    $("#pkgBox").addEventListener("click", function (e) {
+      var t = e.target.closest(".pk"); if (!t) return;
+      if (t.dataset.size) { S.book.size = t.dataset.size; $("#sizeSel").value = t.dataset.size; if (S.book.finish === "fabric" && !sizeOf(S.book).fabric) setFinish("gloss"); coverUI(); if (S.book.spreads.length * 2 < pagesMin()) setPages(pagesMin()); else changed(); if (S.tab === "preview") book3d.refresh(); }
+      else if (t.dataset.fin) setFinish(t.dataset.fin);
+      else if (t.dataset.pages) setPages(+t.dataset.pages);
+    });
     $("#sizeSel").onchange = function () { S.book.size = this.value; if (S.book.finish === "fabric" && !sizeOf(S.book).fabric) setFinish("gloss"); coverUI(); changed(); if (S.tab === "preview") book3d.refresh(); };
     $("#coverSel").onchange = function () { setFinish(this.value); };
     document.addEventListener("keydown", function (e) {
@@ -733,6 +741,24 @@
     if (f === "fabric") { S.book.cover.style = "type"; S.adj = null; }
     coverUI(); drawSwatches(); changed(); if (typeof book3d !== "undefined" && book3d.finish) book3d.finish(); if (S.tab === "preview") book3d.refresh();
   }
+  function spreadEmpty(sp) { return !sp.slots.some(Boolean) && !(sp.texts || []).some(Boolean); }
+  function setPages(n) {
+    var a = S.book.spreads, want = Math.ceil(n / 2);
+    if (n > pagesMax()) return toast("That's more than the maximum for this book (" + pagesMax() + " pages).");
+    while (a.length < want) a.push(newSpread("two-framed"));
+    while (a.length > want && spreadEmpty(a[a.length - 1])) a.pop();
+    if (a.length > want) toast("Move or remove the photos on your last pages first, then pick the smaller package.");
+    S.sel = Math.min(S.sel, a.length - 1); changed();
+  }
+  function drawPkg() {
+    var b = S.book, z = sizeOf(b), pages = b.spreads.length * 2, fin = b.finish;
+    $("#pkgSizes").innerHTML = Object.keys(SIZES).map(function (k) { var s = SIZES[k]; return '<button type="button" class="pk' + (b.size === k ? " on" : "") + '" data-size="' + k + '"><b>' + s.n + "</b><small>from " + gbp(allIn(s, 0, fin === "fabric" && s.fabric ? "fabric" : "gloss")) + "</small></button>"; }).join("");
+    $("#pkgCovers").innerHTML = Object.keys(COVER_TYPES).filter(function (k) { return k !== "fabric" || z.fabric; }).map(function (k) { return '<button type="button" class="pk sm' + (fin === k ? " on" : "") + '" data-fin="' + k + '"><b>' + COVER_TYPES[k] + "</b><small>" + (k === "fabric" ? "+" + gbp(PRICING.FABRIC) + ", text only" : "included") + "</small></button>"; }).join("");
+    var cur = -1; z.bundles.forEach(function (n, i) { if (pages >= n) cur = i; });
+    $("#pkgBundles").innerHTML = z.bundles.map(function (n, i) { return '<button type="button" class="pk sm' + (i === cur ? " on" : "") + '"' + (n > pagesMax() ? " disabled" : "") + ' data-pages="' + n + '"><b>' + n + " pages</b><small>" + gbp(allIn(z, i, fin)) + "</small></button>"; }).join("");
+    var extra = cur >= 0 ? pages - z.bundles[cur] : 0;
+    $("#pkgNote").innerHTML = "Prices include printing, a hardcover, free UK delivery (about 7 working days) and my finishing touches. " + (extra > 0 ? "<b>" + pages + " pages</b> = the " + z.bundles[cur] + "-page package + " + extra + " extra pages at " + gbp(PRICING.EXTRA_PAGE) + " each." : "Need more? Extra pages are " + gbp(PRICING.EXTRA_PAGE) + " each.");
+  }
   function coverUI() {
     var f = S.book.finish, z = sizeOf(S.book), sel = $("#coverSel");
     if (f === "fabric" && !z.fabric) f = S.book.finish = "gloss";
@@ -823,7 +849,7 @@
     $("#backLink").textContent = ADMIN ? "Back to gallery admin" : "Back to gallery";
     $("#app").hidden = false; $("#msg").hidden = true;
     if (ADMIN) {
-      ["#tools", ".tray", "#submitBar", "#bAdd", "#bAuto"].forEach(function (s) { var e = $(s); if (e) e.hidden = true; });
+      ["#tools", ".tray", "#submitBar", "#bAdd", "#bAuto", "#pkgBox"].forEach(function (s) { var e = $(s); if (e) e.hidden = true; });
       $(".dgrid").style.gridTemplateColumns = "1fr"; $("#sizeSel").closest(".field").hidden = true; $("#tabPrint").hidden = false;
       $("#bkTitle").textContent = info.title + " · " + (info.client || "");
       adminPanel(bk.order, bk);
