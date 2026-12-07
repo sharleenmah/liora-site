@@ -74,17 +74,17 @@
   // Sizes, page bundles and Colorland print prices (standard coated paper, glossy/matte hardcover). Prices checked on colorland.com/uk/pricing.
   // Fabric cover = +£8 (not offered on A5). A5 prices include the hardcover upgrade (+£2); the A5 140-page price is the 100-page price + 40 extra pages at £0.75.
   var SIZES = {
-    sq20: { n: "Square 20 × 20 cm", w: 20, h: 20, bundles: [28, 40, 60, 100, 140], prices: [18.95, 24.95, 34.95, 54.95, 74.95], gp: [6.99, 8.99, 11.99, 14.99, 18.99], gpf: [8.99, 10.99, 14.99, 17.99, 21.99], max: 160, fabric: true },
-    sq30: { n: "Square 30 × 30 cm", w: 30, h: 30, bundles: [28, 40, 60, 100, 140], prices: [35.95, 44.95, 59.95, 89.95, 119.95], gp: [10.99, 13.99, 19.99, 27.99, 33.99], gpf: [12.99, 15.99, 21.99, 29.99, 35.99], max: 160, fabric: true },
+    sq20: { n: "Square 20 × 20 cm", w: 20, h: 20, bundles: [28, 40, 60, 100, 140], prices: [18.95, 24.95, 34.95, 54.95, 74.95], gp: [6.99, 8.99, 11.99, 14.99, 20], gpf: [8.99, 10.99, 14.99, 17.99, 21.99], max: 160, fabric: true },
+    sq30: { n: "Square 30 × 30 cm", w: 30, h: 30, bundles: [28, 40, 60, 100, 140], prices: [35.95, 44.95, 59.95, 89.95, 119.95], gp: [10.99, 13.99, 19.99, 27.99, 30], gpf: [12.99, 15.99, 21.99, 29.99, 35.99], max: 160, fabric: true },
     a4p: { n: "A4 Portrait", w: 21, h: 29.7, bundles: [28, 40, 60, 100, 140], prices: [24.95, 30.95, 40.95, 60.95, 80.95], gp: [7.99, 10.99, 13.99, 16.99, 25.99], gpf: [10.49, 13.49, 16.49, 25.99, 30.99], max: 160, fabric: true },
     a4l: { n: "A4 Landscape", w: 29.7, h: 21, bundles: [28, 40, 60, 100, 140], prices: [24.95, 30.95, 40.95, 60.95, 80.95], gp: [7.99, 10.99, 13.99, 16.99, 25.99], gpf: [10.49, 13.49, 16.49, 25.99, 30.99], max: 160, fabric: true },
-    a5l: { n: "A5 Landscape (21 × 15 cm)", w: 21, h: 15, bundles: [32, 40, 60, 80, 100, 140], prices: [17.95, 20.99, 28.59, 36.19, 43.79, 73.79], gp: [6.99, 7.99, 8.99, 9.99, 11.99, 19.99], max: 140, fabric: false }
+    a5l: { n: "A5 Landscape (21 × 15 cm)", w: 21, h: 15, bundles: [32, 40, 60, 80, 100], prices: [17.95, 20.99, 28.59, 36.19, 43.79], gp: [6.99, 7.99, 8.99, 9.99, 11.99], max: 100, fabric: false }
   };
   var OLD_SIZE = { square: "sq20", portrait: "a4p", landscape: "a4l" };
   var COVER_TYPES = { gloss: "Glossy", matte: "Matte", fabric: "Fabric" };
   // £ added on top of Colorland's price. The client sees one all-in total with "free UK delivery".
   // Client price = the HIGHER of (CLIENT_PCT of Colorland's list price) and (what you pay via Groupon + logo fee + delivery + MIN_PROFIT).
-  // gp / gpf = Groupon voucher price (standard / fabric) per bundle. The 140-page figures for 20x20, 30x30 and A5 are estimates: check them.
+  // gp / gpf = Groupon voucher price (standard / fabric) per bundle. 140-page standard prices for 20x20 (£20) and 30x30 (£30) as stated by Sharleen.
   var PRICING = { EXTRA_PAGE: 0.75, FABRIC: 8, LOGO: 4, DELIVERY: 8, CLIENT_PCT: 0.6, MIN_PROFIT: 10 };
   function sizeOf(b) { return SIZES[b.size] || SIZES.sq20; }
   function pagesMin() { return Math.max(sizeOf(S.book).bundles[0], S.set.minPages || 0); }
