@@ -149,6 +149,39 @@
       (g.bookStatus ? '<a class="btn sm" href="/admin/book/' + g.id + '">Open the order</a>' : '<a class="btn sm" href="/admin/book/' + g.id + '">See their draft</a>') + "</div></div>";
   }
 
+  function canvasPanel(g) {
+    var c = Object.assign({ enabled: false, note: "" }, g.canvas || {});
+    return '<div class="card panel"><div class="row sp"><b>Canvas</b>' + (g.canvasStatus ? '<span class="tag warn">' + BOOK_STATUS[g.canvasStatus] + "</span>" : "") + "</div>" +
+      '<p class="sub" style="margin:6px 0 12px">Let this client order photo canvases (9 sizes, Colorland via Groupon). They pick a photo and size and frame it; you get an email, then send a payment link. Prices already include your \u00a310 minimum profit.</p>' +
+      '<label style="display:block;margin:0 0 12px;font-size:.95rem"><input type="checkbox" id="cvOn"' + (c.enabled ? " checked" : "") + "> Offer canvases to this client</label>" +
+      '<label class="field"><span>Note shown to the client (optional)</span><input id="cvNote" maxlength="300" value="' + esc(c.note) + '"></label>' +
+      '<div class="row"><button class="btn sm pri" data-act="canvasSave">Save canvas settings</button></div><div id="cvOrder"></div></div>';
+  }
+  function loadCanvasOrder() {
+    var box = $("#cvOrder"); if (!box || !G) return;
+    api("/galleries/" + G.id + "/canvas").then(function (r) {
+      var o = r.order; if (!o) return;
+      var ss = ["submitted", "invoiced", "paid", "ordered"];
+      box.innerHTML = '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">' +
+        '<p class="sub" style="margin:0 0 10px"><b>' + esc(o.name || "Client") + "</b> (" + esc(o.email) + ") \u00b7 " + new Date(o.submittedAt).toLocaleString("en-GB") + "</p>" +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">' + o.items.map(function (it, i) {
+          var s = it.size.split("x"), sq = s[0] === s[1], d = sq || it.o !== "p" ? s : [s[1], s[0]];
+          var ph = G.photos.filter(function (p) { return p.id === it.photo; })[0];
+          return '<div style="border:1px solid var(--line);padding:8px"><div style="aspect-ratio:' + d[0] + "/" + d[1] + ';overflow:hidden;position:relative;background:#111"><img src="/api/admin/galleries/' + G.id + "/img/p/" + it.photo + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:' + it.px + "% " + it.py + "%;transform:scale(" + it.z / 100 + ");transform-origin:" + it.px + "% " + it.py + '%"></div>' +
+            '<div style="font-size:.85rem;margin-top:6px">' + d[0] + " \u00d7 " + d[1] + " cm" + (sq ? "" : it.o === "p" ? " portrait" : " landscape") + "<br>\u00a3" + o.lines[i].toFixed(2) + "<br><span style=\"color:var(--mute)\">" + esc(ph ? ph.name : it.photo) + "</span></div></div>";
+        }).join("") + "</div>" +
+        '<p class="sub" style="margin:12px 0 4px">Total <b>\u00a3' + o.total.toFixed(2) + "</b> \u00b7 your cost about \u00a3" + o.cost.toFixed(2) + " \u00b7 profit about \u00a3" + (o.total - o.cost).toFixed(2) + "</p>" +
+        '<p class="sub" style="margin:0 0 12px">In the Colorland editor: remove the logo, then use the crop shown above for each photo. Order each size via its Groupon voucher (canvases can\u2019t share a basket with photobooks).</p>' +
+        (o.notes ? '<p class="sub">Note: ' + esc(o.notes) + "</p>" : "") +
+        '<div class="row" style="margin-bottom:10px">' + ss.map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-cvst="' + k + '">' + BOOK_STATUS[k] + "</button>"; }).join("") + "</div>" +
+        '<label class="field"><span>Payment link (Stripe)</span><input id="cvLink" placeholder="https://" value="' + esc(o.payLink || "") + '"></label>' +
+        '<label class="field"><span>Extra note in the email (optional)</span><input id="cvPN" maxlength="400"></label>' +
+        '<div class="row"><button class="btn sm pri" id="cvPay">' + (o.status === "invoiced" ? "Resend invoice email" : "Email the payment link") + "</button></div>";
+      box.querySelectorAll("[data-cvst]").forEach(function (b) { b.onclick = function () { api("/galleries/" + G.id + "/canvas/status", { json: { status: b.dataset.cvst } }).then(function () { toast("Status updated"); showGallery(G.id); }).catch(fail); }; });
+      $("#cvPay").onclick = function () { var btn = this; btn.disabled = true; api("/galleries/" + G.id + "/canvas/pay", { json: { link: $("#cvLink").value.trim(), note: $("#cvPN").value } }).then(function () { toast("Payment link emailed"); showGallery(G.id); }).catch(function (e) { btn.disabled = false; fail(e); }); };
+    }).catch(function () {});
+  }
+
   function renderGallery() {
     var g = G, dl = daysLeft(g.expiresAt), favSet = new Set(g.favs);
     var favNames = g.photos.filter(function (p) { return favSet.has(p.id); }).map(function (p) { return p.name; });
@@ -174,6 +207,7 @@
       '<div class="full"><button class="btn dark" data-act="save">Save changes</button></div></div></div>' +
 
       bookPanel(g) +
+      canvasPanel(g) +
 
       imgPanel("cover", "Cover image (password page)", "Full-screen behind the password box. Landscape works best.", g) +
       imgPanel("header", "Header image (top of the gallery)", "The banner above the photos. If you don't choose one, the cover image is used here too.", g) +
@@ -197,6 +231,7 @@
       '<div style="margin-top:34px"><button class="btn danger sm" data-act="delg">Delete this gallery now</button></div>';
     root.innerHTML = h;
     wireGallery(favNames);
+    loadCanvasOrder();
   }
 
   function wireGallery(favNames) {
@@ -235,6 +270,10 @@
       else if (act === "bookSave") {
         api("/galleries/" + G.id + "/book/settings", { json: { enabled: $("#bkOn").checked, minPages: $("#bkMin").value, maxPages: $("#bkMax").value, maxPhotos: $("#bkPh").value, note: $("#bkNote").value } })
           .then(function () { toast("Photobook settings saved"); showGallery(G.id); }).catch(fail);
+      }
+      else if (act === "canvasSave") {
+        api("/galleries/" + G.id + "/canvas/settings", { json: { enabled: $("#cvOn").checked, note: $("#cvNote").value } })
+          .then(function () { toast("Canvas settings saved"); showGallery(G.id); }).catch(fail);
       }
       else if (act === "copyFavs") copy(favNames.join("\n"), "Favourite filenames copied");
       else if (act === "ext") {

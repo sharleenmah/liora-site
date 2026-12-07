@@ -64,6 +64,7 @@
         S.email = j.email;
         S.review = j.review && j.review.link ? j.review : null;
         if (j.book && j.book.enabled) { var bb = $("#btnBook"); bb.hidden = false; bb.href = "/g/" + gid + "/book"; bb.textContent = j.book.status ? "Your photobook" : "Create a photobook"; }
+        if (j.canvas && j.canvas.enabled) { var bc = $("#btnCanvas"); bc.hidden = false; bc.href = "/g/" + gid + "/canvas"; bc.textContent = j.canvas.status ? "Your canvas request" : "Order a canvas"; }
         S.expiresAt = j.expiresAt;
         setup(j);
         show("#app");
