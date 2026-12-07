@@ -60,48 +60,48 @@
   {
     "name": "Event Photography",
     "slug": "event",
-    "from": "£275",
+    "from": "£375",
     "intro": "Events move quickly, and the moments that make them special often unfold quietly: a shared laugh, a proud milestone, a room full of energy. I document them with discretion, creativity and care, so you can stay present while I preserve the memories. I cover red carpet premieres, corporate functions, concerts, birthdays, baby showers and cultural gatherings.",
     "packages": [
       {
         "name": "Basic",
-        "price": "£275",
+        "price": "£375",
         "best_for": "Short events, launches and parties",
         "details": "Up to 3 hours\n40 edited photos\n1 location"
       },
       {
         "name": "Basic Half Day",
-        "price": "£350",
+        "price": "£525",
         "best_for": "Celebrations and smaller corporate events",
         "details": "Half day (6 hours)\n75 edited photos\n1 location"
       },
       {
         "name": "Standard Half Day",
-        "price": "£400",
+        "price": "£595",
         "best_for": "Events across two venues",
         "details": "Half day (6 hours)\n90 edited photos\nUp to 2 locations in the same city"
       },
       {
         "name": "Standard Full Day",
-        "price": "£500",
+        "price": "£895",
         "best_for": "Conferences and all-day celebrations",
-        "details": "Full day (12 hours)\n120 edited photos\nUp to 2 locations in the same city"
+        "details": "Full day (10 hours)\n120 edited photos\nUp to 2 locations in the same city"
       },
       {
         "name": "Premium Half Day",
-        "price": "£550",
+        "price": "£695",
         "best_for": "Larger events with multiple spaces",
         "details": "Half day (6 hours)\n100 edited photos\nUnlimited locations in the same city"
       },
       {
         "name": "Premium Full Day",
-        "price": "£650",
+        "price": "£1,095",
         "best_for": "Full productions and multi-venue events",
-        "details": "Full day (12 hours)\n150 edited photos\nUnlimited locations in the same city"
+        "details": "Full day (10 hours)\n150 edited photos\nUnlimited locations in the same city"
       }
     ],
     "included": "A pre-event call to plan key moments, people and shot lists\nDiscreet, documentary-style coverage with posed group shots where needed\nProfessional editing that keeps the atmosphere natural\nYour images delivered by a secure download link\nDelivery within 7–21 working days",
-    "addons": "Extra hours of coverage: for events that run longer than planned\nExpress highlights: a small set of edited images within 48 hours of your event, ready for social media\nExtra edited images: more photos added to your gallery\nCommercial usage licence: for images used in advertising or paid campaigns",
+    "addons": "Extra hours of coverage (£85 per hour): for events that run longer than planned\nExpress highlights: a small set of edited images within 48 hours of your event, ready for social media\nExtra edited images: more photos added to your gallery\nCommercial usage licence: for images used in advertising or paid campaigns",
     "notes": "Travel and accommodation outside Bristol are quoted separately, based on your location and dates."
   },
   {
