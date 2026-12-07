@@ -171,7 +171,48 @@
           "caption": "Family portrait in black and white"
         }
       ],
-      "reception_photos": [],
+      "reception_photos": [
+        {
+          "img": "/media/images/clare-eliot-reception-01.jpg",
+          "hd": "/media/images/clare-eliot-reception-01-hd.jpg",
+          "caption": "The crowd in stitches during the speeches"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-02.jpg",
+          "hd": "/media/images/clare-eliot-reception-02-hd.jpg",
+          "caption": "Clare gives her speech, notes in hand"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-03.jpg",
+          "hd": "/media/images/clare-eliot-reception-03-hd.jpg",
+          "caption": "Making a point at the mic"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-04.jpg",
+          "hd": "/media/images/clare-eliot-reception-04-hd.jpg",
+          "caption": "Fully committed to the games"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-05.jpg",
+          "hd": "/media/images/clare-eliot-reception-05-hd.jpg",
+          "caption": "Watching the speeches with a little one on her lap"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-06.jpg",
+          "hd": "/media/images/clare-eliot-reception-06-hd.jpg",
+          "caption": "Filming the speech on a phone"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-07.jpg",
+          "hd": "/media/images/clare-eliot-reception-07-hd.jpg",
+          "caption": "Wide-eyed during the speeches"
+        },
+        {
+          "img": "/media/images/clare-eliot-reception-08.jpg",
+          "hd": "/media/images/clare-eliot-reception-08-hd.jpg",
+          "caption": "Waiting for his turn to speak, frog bag in his lap"
+        }
+      ],
       "hover": "/media/images/clare-eliot-hover.jpg",
       "mobile": "",
       "details": true,
