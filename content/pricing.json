@@ -22,10 +22,16 @@
         "price": "£350",
         "best_for": "Editorial shoots, families and full brand content days",
         "details": "3 hours\n30 edited photos\nUnlimited locations in the same city"
+      },
+      {
+        "name": "Brand Shoot",
+        "price": "£650",
+        "best_for": "Brands, businesses and creators who need a full library of content",
+        "details": "Up to 6 hours\n75 edited photos\nUnlimited locations in the same city\nCommercial licence for your website and social media"
       }
     ],
     "included": "A short planning chat about your style, outfits and locations\nGentle direction and posing guidance throughout your shoot\nProfessional editing of every delivered image\nYour images delivered by a secure download link\nDelivery within 3–10 working days\nA personal usage licence for all your images",
-    "addons": "24-hour express delivery: your gallery within one day of your shoot\nExtra edited images: add more photos from your session to your gallery\nCommercial usage licence: for images used in advertising or paid campaigns",
+    "addons": "24-hour express delivery: your gallery within one day of your shoot\nExtra edited images: add more photos from your session to your gallery\nAdvertising licence: for images used in paid campaigns or advertising (Brand Shoots already include website and social media use)",
     "notes": "Add-on prices are confirmed in your quote.\nTravel outside Bristol is quoted separately."
   },
   {
@@ -57,10 +63,16 @@
         "price": "£495",
         "best_for": "Editorial shoots and full brand content days",
         "details": "3 hours\n30 edited photos\nPhotography studio, hire included"
+      },
+      {
+        "name": "Brand Shoot",
+        "price": "£895",
+        "best_for": "Brands, businesses and creators who need a full library of content",
+        "details": "Up to 6 hours\n75 edited photos\nPhotography studio, hire included\nCommercial licence for your website and social media"
       }
     ],
     "included": "A short planning chat about your style, outfits and set-up\nStudio hire for the length of your session\nGentle direction and posing guidance throughout your shoot\nProfessional editing of every delivered image\nYour images delivered by a secure download link\nDelivery within 3–10 working days",
-    "addons": "24-hour express delivery: your gallery within one day of your shoot\nExtra edited images: add more photos from your session to your gallery\nCommercial usage licence: for images used in advertising or paid campaigns",
+    "addons": "24-hour express delivery: your gallery within one day of your shoot\nExtra edited images: add more photos from your session to your gallery\nAdvertising licence: for images used in paid campaigns or advertising (Brand Shoots already include website and social media use)",
     "notes": "Studio sessions cancelled or rescheduled with less than 5 working days’ notice lose their deposit, as the studio is booked in advance."
   },
   {
