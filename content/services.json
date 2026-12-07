@@ -2,7 +2,7 @@
   {
     "name": "PORTRAIT PHOTOGRAPHY",
     "desc": "Location and editorial portrait shoots for individuals, couples, families & groups.",
-    "price": "FROM £100",
+    "price": "FROM £150",
     "link": "/pricing#portrait-photography",
     "img": "/media/images/img5958-2.jpg",
     "focus_y": 15
@@ -10,7 +10,7 @@
   {
     "name": "STUDIO PORTRAIT PHOTOGRAPHY",
     "desc": "Polished portraits in a professional studio with controlled lighting and clean backdrops. Studio hire included.",
-    "price": "FROM £200",
+    "price": "FROM £100",
     "img": "/media/images/img0569-1.jpg"
   },
   {
@@ -23,7 +23,7 @@
   {
     "name": "WEDDING PHOTOGRAPHY",
     "desc": "Elegant, candid coverage of your wedding day, capturing the emotion, details and quiet moments, followed with professional editing.",
-    "price": "FROM £650",
+    "price": "FROM £895",
     "link": "/pricing#wedding-photography",
     "img": "/media/images/img4593-1.jpg"
   },
