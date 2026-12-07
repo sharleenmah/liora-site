@@ -187,7 +187,7 @@ async function buildReminder(env, meta, kind, recipient, now) {
 const BOOK_DEFAULTS = { enabled: false, minPages: 28, maxPages: 100, maxPhotos: 60, note: "" };
 const BOOK_SIZES = ["sq20", "sq30", "a4p", "a4l", "a5l"];
 const OLD_SIZES = { square: "sq20", portrait: "a4p", landscape: "a4l" };
-const SIZE_PAGES = { sq20: [28, 160], sq30: [28, 160], a4p: [28, 160], a4l: [28, 160], a5l: [32, 140] };
+const SIZE_PAGES = { sq20: [28, 160], sq30: [28, 160], a4p: [28, 160], a4l: [28, 160], a5l: [32, 100] };
 const BOOK_STATUS = ["submitted", "invoiced", "paid", "ordered"];
 const bookSettings = (meta) => ({ ...BOOK_DEFAULTS, ...(meta.book || {}) });
 
