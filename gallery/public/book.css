@@ -249,3 +249,9 @@
 .bcover .edge.l{z-index:0}
 .book3d.away{transform:rotateX(16deg) rotateY(90deg)!important;opacity:0}
 .book3d{transition:transform 1.1s cubic-bezier(.5,0,.2,1),transform-origin 1.1s,opacity .45s}
+
+.layhead{flex:none;align-self:stretch;display:flex;align-items:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:var(--yel);padding:0 2px;white-space:nowrap}
+.lay.pg{width:64px}
+.lay.pg .g{background:#e4dfd0;border:1px solid #cfc9b8}
+.slot .scl{position:absolute;width:14px;height:14px;background:#F4C430;border:2px solid #1b1b1d;border-radius:50%;z-index:9;touch-action:none}
+.slot .scl.a{left:5px;top:5px;cursor:nwse-resize}.slot .scl.b{right:5px;top:5px;cursor:nesw-resize}.slot .scl.c{left:5px;bottom:5px;cursor:nesw-resize}.slot .scl.d{right:5px;bottom:5px;cursor:nwse-resize}

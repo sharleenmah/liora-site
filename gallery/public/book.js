@@ -29,6 +29,40 @@
     { id: "chapter", n: "Words only", s: [], t: [[14, 38, 72, 24, "xl", "c"]] }
   ];
   var LBY = {}; LAYOUTS.forEach(function (l) { LBY[l.id] = l; });
+
+  /* ---------- single-page layouts: [x, y, w, h] in % of ONE page. A spread can mix a left and a right one ("pg:<left>:<right>") ---------- */
+  var PAGES = [
+    { id: "1f", c: 1, n: "Full bleed", s: [[0, 0, 100, 100]] }, { id: "1i", c: 1, n: "Inset", s: [[10, 10, 80, 80]] },
+    { id: "1l", c: 1, n: "Landscape", s: [[8, 28, 84, 44]] }, { id: "1p", c: 1, n: "Portrait", s: [[20, 10, 60, 80]] },
+    { id: "1s", c: 1, n: "Small, centred", s: [[28, 32, 44, 36]] }, { id: "1t", c: 1, n: "Top", s: [[0, 0, 100, 64]] },
+    { id: "1c", c: 1, n: "With caption", s: [[10, 10, 80, 66]], t: [[10, 80, 80, 10, "md", "c"]] },
+    { id: "2a", c: 2, n: "Stacked", s: [[10, 8, 80, 40], [10, 52, 80, 40]] }, { id: "2b", c: 2, n: "Side by side", s: [[6, 28, 41, 44], [53, 28, 41, 44]] },
+    { id: "2c", c: 2, n: "Large + wide", s: [[0, 0, 100, 62], [10, 68, 80, 26]] }, { id: "2d", c: 2, n: "Two tall", s: [[8, 10, 40, 80], [52, 10, 40, 80]] },
+    { id: "3a", c: 3, n: "Row of three", s: [[6, 30, 28, 40], [36, 30, 28, 40], [66, 30, 28, 40]] }, { id: "3b", c: 3, n: "Large + two", s: [[8, 8, 84, 44], [8, 56, 40, 36], [52, 56, 40, 36]] },
+    { id: "3c", c: 3, n: "Tall + two", s: [[8, 8, 52, 84], [64, 8, 28, 40], [64, 52, 28, 40]] }, { id: "3d", c: 3, n: "Stack of three", s: [[10, 8, 80, 26], [10, 37, 80, 26], [10, 66, 80, 26]] },
+    { id: "4a", c: 4, n: "Grid", s: [[8, 10, 40, 38], [52, 10, 40, 38], [8, 52, 40, 38], [52, 52, 40, 38]] }, { id: "4b", c: 4, n: "Large + three", s: [[8, 8, 84, 48], [8, 60, 26, 32], [37, 60, 26, 32], [66, 60, 26, 32]] },
+    { id: "4c", c: 4, n: "Tall + three", s: [[8, 8, 52, 84], [64, 8, 28, 26], [64, 37, 28, 26], [64, 66, 28, 26]] },
+    { id: "5a", c: 5, n: "Two + three", s: [[8, 8, 40, 40], [52, 8, 40, 40], [8, 52, 26, 40], [37, 52, 26, 40], [66, 52, 26, 40]] },
+    { id: "5b", c: 5, n: "Wide + four", s: [[8, 8, 84, 36], [8, 48, 40, 20], [52, 48, 40, 20], [8, 72, 40, 20], [52, 72, 40, 20]] },
+    { id: "6a", c: 6, n: "Two by three", s: [[8, 8, 40, 26], [52, 8, 40, 26], [8, 37, 40, 26], [52, 37, 40, 26], [8, 66, 40, 26], [52, 66, 40, 26]] },
+    { id: "6b", c: 6, n: "Three by two", s: [[8, 22, 26, 26], [37, 22, 26, 26], [66, 22, 26, 26], [8, 52, 26, 26], [37, 52, 26, 26], [66, 52, 26, 26]] },
+    { id: "7a", c: 7, n: "Seven", s: [[8, 8, 40, 26], [52, 8, 40, 26], [8, 37, 26, 26], [37, 37, 26, 26], [66, 37, 26, 26], [8, 66, 40, 26], [52, 66, 40, 26]] },
+    { id: "8a", c: 8, n: "Two by four", s: [[8, 8, 40, 18], [52, 8, 40, 18], [8, 30, 40, 18], [52, 30, 40, 18], [8, 52, 40, 18], [52, 52, 40, 18], [8, 74, 40, 18], [52, 74, 40, 18]] },
+    { id: "9a", c: 9, n: "Three by three", s: [[8, 8, 26, 26], [37, 8, 26, 26], [66, 8, 26, 26], [8, 37, 26, 26], [37, 37, 26, 26], [66, 37, 26, 26], [8, 66, 26, 26], [37, 66, 26, 26], [66, 66, 26, 26]] },
+    { id: "ca", c: 12, n: "Three by four", s: [[8, 8, 26, 17], [37, 8, 26, 17], [66, 8, 26, 17], [8, 31, 26, 17], [37, 31, 26, 17], [66, 31, 26, 17], [8, 54, 26, 17], [37, 54, 26, 17], [66, 54, 26, 17], [8, 77, 26, 17], [37, 77, 26, 17], [66, 77, 26, 17]] },
+    { id: "0w", c: 0, n: "Words only", s: [], t: [[12, 38, 76, 24, "xl", "c"]] }, { id: "0b", c: 0, n: "Blank page", s: [] }
+  ];
+  var PBY = {}; PAGES.forEach(function (l) { PBY[l.id] = l; });
+  var PAGE_GROUP = function (c) { return c === 0 ? "No photos" : c === 12 ? "10+ photos" : c + (c === 1 ? " photo" : " photos"); };
+  function LAY(id) {
+    if (LBY[id]) return LBY[id];
+    var m = /^pg:(\w+):(\w+)$/.exec(id || "");
+    if (!m || !PBY[m[1]] || !PBY[m[2]]) return LBY.full;
+    var a = PBY[m[1]], b = PBY[m[2]];
+    var sc = function (o) { return function (r) { return [o + r[0] / 2, r[1], r[2] / 2, r[3]].concat(r.slice(4)); }; };
+    return (LBY[id] = { id: id, n: "Single pages", s: a.s.map(sc(0)).concat(b.s.map(sc(50))), t: (a.t || []).map(sc(0)).concat((b.t || []).map(sc(50))) });
+  }
+  function pageParts(sp) { var m = /^pg:(\w+):(\w+)$/.exec(sp.layout || ""); return m ? [m[1], m[2]] : null; }
   var COVERS = [
     { id: "full", n: "Full photo, title at bottom" }, { id: "full-center", n: "Full photo, centred title" }, { id: "line", n: "Full photo with fine border" },
     { id: "framed", n: "Framed photo on colour" }, { id: "split", n: "Photo above, colour band below" }, { id: "small", n: "Small photo on colour" },
@@ -38,13 +72,13 @@
   var COLOR_STYLES = { framed: 1, split: 1, small: 1, type: 1 };
   var noPhotoCover = function () { return S.book.cover.style === "type"; };
   // Sizes, page bundles and Colorland print prices (standard coated paper, glossy/matte hardcover). Prices checked on colorland.com/uk/pricing.
-  // Fabric cover = +£8 (not offered on A5). A5 prices include the hardcover upgrade (+£2).
+  // Fabric cover = +£8 (not offered on A5). A5 prices include the hardcover upgrade (+£2); the A5 140-page price is the 100-page price + 40 extra pages at £0.75.
   var SIZES = {
     sq20: { n: "Square 20 × 20 cm", w: 20, h: 20, bundles: [28, 40, 60, 100, 140], prices: [18.95, 24.95, 34.95, 54.95, 74.95], max: 160, fabric: true },
     sq30: { n: "Square 30 × 30 cm", w: 30, h: 30, bundles: [28, 40, 60, 100, 140], prices: [35.95, 44.95, 59.95, 89.95, 119.95], max: 160, fabric: true },
     a4p: { n: "A4 Portrait", w: 21, h: 29.7, bundles: [28, 40, 60, 100, 140], prices: [24.95, 30.95, 40.95, 60.95, 80.95], max: 160, fabric: true },
     a4l: { n: "A4 Landscape", w: 29.7, h: 21, bundles: [28, 40, 60, 100, 140], prices: [24.95, 30.95, 40.95, 60.95, 80.95], max: 160, fabric: true },
-    a5l: { n: "A5 Landscape (21 × 15 cm)", w: 21, h: 15, bundles: [32, 40, 60, 80, 100], prices: [17.95, 20.99, 28.59, 36.19, 43.79], max: 100, fabric: false }
+    a5l: { n: "A5 Landscape (21 × 15 cm)", w: 21, h: 15, bundles: [32, 40, 60, 80, 100, 140], prices: [17.95, 20.99, 28.59, 36.19, 43.79, 73.79], max: 140, fabric: false }
   };
   var OLD_SIZE = { square: "sq20", portrait: "a4p", landscape: "a4l" };
   var COVER_TYPES = { gloss: "Glossy", matte: "Matte", fabric: "Fabric" };
@@ -76,11 +110,11 @@
   function newSpread(layout) { var l = LBY[layout || "two-framed"]; return { layout: l.id, flip: false, bg: "cream", slots: l.s.map(function () { return null; }), pos: l.s.map(function () { return null; }), texts: (l.t || []).map(function () { return ""; }) }; }
   function defaultBook() { return { size: "sq30", cover: { style: "full", color: "ivory", title: S.title, subtitle: "", photo: null, pos: null }, finish: "gloss", spreads: [] }; }
   function rects(sp) {
-    var l = LBY[sp.layout] || LBY.full;
+    var l = LAY(sp.layout);
     var fx = function (r) { return sp.flip ? [100 - r[0] - r[2], r[1], r[2], r[3]].concat(r.slice(4)) : r; };
     return { s: l.s.map(fx), t: (l.t || []).map(fx) };
   }
-  function normSpread(sp) { var l = LBY[sp.layout] || LBY.full; while (sp.slots.length < l.s.length) sp.slots.push(null); sp.slots.length = l.s.length; var tl = (l.t || []).length; while (sp.texts.length < tl) sp.texts.push(""); sp.texts.length = tl; sp.pos = sp.pos || []; while (sp.pos.length < l.s.length) sp.pos.push(null); sp.pos.length = l.s.length; return sp; }
+  function normSpread(sp) { var l = LAY(sp.layout); while (sp.slots.length < l.s.length) sp.slots.push(null); sp.slots.length = l.s.length; var tl = (l.t || []).length; while (sp.texts.length < tl) sp.texts.push(""); sp.texts.length = tl; sp.pos = sp.pos || []; while (sp.pos.length < l.s.length) sp.pos.push(null); sp.pos.length = l.s.length; return sp; }
   function usedCount() { var b = S.book; return (b.cover.photo && !noPhotoCover() ? 1 : 0) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(Boolean).length; }, 0); }
   function emptyCount() { var b = S.book; return (b.cover.photo || noPhotoCover() ? 0 : 1) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(function (x) { return !x; }).length; }, 0); }
   function usedSet() { var u = {}, b = S.book; if (b.cover.photo && !noPhotoCover()) u[b.cover.photo] = 1; b.spreads.forEach(function (s) { s.slots.forEach(function (x) { if (x) u[x] = 1; }); }); return u; }
@@ -120,7 +154,7 @@
         if (opts.edit) {
           var adjOn = S.adj === String(k);
           d.draggable = !adjOn; if (adjOn) d.classList.add("adjusting");
-          d.insertAdjacentHTML("beforeend", slotButtons(k));
+          d.insertAdjacentHTML("beforeend", slotButtons(k) + (adjOn ? '<i class="scl a" data-s="tl"></i><i class="scl b" data-s="tr"></i><i class="scl c" data-s="bl"></i><i class="scl d" data-s="br"></i>' : ""));
         }
       }
       el.appendChild(d);
@@ -216,12 +250,47 @@
     R.t.forEach(function (r) { var y = r[1] + r[3] / 2; h += '<u style="left:' + r[0] + "%;top:" + y + "%;width:" + r[2] + '%"></u>'; });
     return h;
   }
+  function pageGlyph(l) {
+    var h = "";
+    l.s.forEach(function (r) { h += '<i style="left:' + r[0] + "%;top:" + r[1] + "%;width:" + r[2] + "%;height:" + r[3] + '%"></i>'; });
+    (l.t || []).forEach(function (r) { h += '<u style="left:' + r[0] + "%;top:" + (r[1] + r[3] / 2) + "%;width:" + r[2] + '%"></u>'; });
+    return h;
+  }
   function drawLayoutPicker() {
-    var sp = S.book.spreads[S.sel];
-    $("#layouts").innerHTML = LAYOUTS.map(function (l) {
-      return '<div class="lay' + (sp && sp.layout === l.id ? " on" : "") + '" data-l="' + l.id + '"><div class="g">' + glyph(l, sp && sp.flip) + "</div><span>" + l.n + "</span></div>";
-    }).join("");
+    var sp = S.book.spreads[S.sel], mode = S.layMode || "both";
+    $$("#layMode button").forEach(function (b) { b.classList.toggle("on", b.dataset.m === mode); });
+    if (mode === "both") {
+      $("#layouts").innerHTML = LAYOUTS.map(function (l) {
+        return '<div class="lay' + (sp && sp.layout === l.id ? " on" : "") + '" data-l="' + l.id + '"><div class="g">' + glyph(l, sp && sp.flip) + "</div><span>" + l.n + "</span></div>";
+      }).join("");
+    } else {
+      var cur = sp && pageParts(sp), side = mode === "R" ? 1 : 0, last = -1, h = "", ar = pageAR();
+      PAGES.forEach(function (l) {
+        if (l.c !== last) { last = l.c; h += '<div class="layhead">' + PAGE_GROUP(l.c) + "</div>"; }
+        h += '<div class="lay pg' + (cur && cur[side] === l.id ? " on" : "") + '" data-p="' + l.id + '"><div class="g" style="aspect-ratio:' + Math.round(ar * 100) / 100 + '">' + pageGlyph(l) + "</div><span>" + l.n + "</span></div>";
+      });
+      $("#layouts").innerHTML = h;
+    }
     $$("#bgSeg button").forEach(function (b) { b.classList.toggle("on", sp && sp.bg === b.dataset.bg); });
+  }
+  // put a single-page layout on the left or right page, keeping the other page's photos
+  function sideItems(sp) {
+    var R = rects(sp), out = [{ slots: [], pos: [], texts: [] }, { slots: [], pos: [], texts: [] }];
+    R.s.forEach(function (r, k) { var o = out[r[0] + r[2] / 2 < 50 ? 0 : 1]; o.slots.push(sp.slots[k] || null); o.pos.push((sp.pos && sp.pos[k]) || null); });
+    R.t.forEach(function (r, j) { out[r[0] + r[2] / 2 < 50 ? 0 : 1].texts.push(sp.texts[j] || ""); });
+    return out;
+  }
+  function applyPage(pid) {
+    var sp = S.book.spreads[S.sel], side = S.layMode === "R" ? 1 : 0, cur = pageParts(sp), items = sideItems(sp);
+    var ids = cur ? cur.slice() : ["1i", "1i"]; ids[side] = pid;
+    var slots = [], pos = [], texts = [];
+    [0, 1].forEach(function (i) {
+      var L = PBY[ids[i]], keep = i !== side && cur, it = items[i], n = L.s.length, tn = (L.t || []).length, pool = it.slots.filter(Boolean);
+      for (var k = 0; k < n; k++) { slots.push(keep ? it.slots[k] || null : (pool[k] || null)); pos.push(keep ? it.pos[k] || null : null); }
+      for (var j = 0; j < tn; j++) texts.push(it.texts[j] || "");
+    });
+    sp.layout = "pg:" + ids[0] + ":" + ids[1]; sp.flip = false; sp.slots = slots; sp.pos = pos; sp.texts = texts; S.adj = null;
+    changed();
   }
 
   function drawStrip() {
@@ -343,9 +412,10 @@
 
     $("#layouts").addEventListener("click", function (e) {
       var l = e.target.closest(".lay"); if (!l) return;
+      if (l.dataset.p) return applyPage(l.dataset.p);
       var sp = S.book.spreads[S.sel], old = [], oldPos = [], oldT = sp.texts.slice();
       sp.slots.forEach(function (id, i) { if (id) { old.push(id); oldPos.push(null); } });
-      sp.layout = l.dataset.l; var ll = LBY[sp.layout]; S.adj = null;
+      sp.layout = l.dataset.l; var ll = LAY(sp.layout); S.adj = null;
       // keep the photos you already placed, in order, as far as the new layout has room
       sp.slots = ll.s.map(function (_, i) { return old[i] || null; });
       sp.pos = ll.s.map(function () { return null; });
@@ -353,6 +423,7 @@
       // photos that no longer fit simply go back to the tray
       changed();
     });
+    $("#layMode").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.layMode = b.dataset.m; drawLayoutPicker(); });
     $("#bFlip").onclick = function () { var sp = S.book.spreads[S.sel]; sp.flip = !sp.flip; S.adj = null; changed(); };
     $("#bgSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.book.spreads[S.sel].bg = b.dataset.bg; changed(); });
     $("#bDup").onclick = function () {
@@ -410,7 +481,7 @@
 
   /* ---------- move & zoom a photo inside its frame ---------- */
   function bindAdjust(canvas) {
-    var drag = null;
+    var drag = null, scale = null, pts = {};
     function dims(slot, key) {
       var id = getSlot(key), p = S.by[id], pos = getPos(key) || {}, z = pos.z || 1, r = slot.getBoundingClientRect();
       var sar = r.width / r.height, ar = p.w / p.h, wp = Math.max(1, ar / sar) * z * 100, hp = wp * sar / ar;
@@ -419,10 +490,24 @@
     function paint(slot, key, pos) { var old = slot.querySelector("img"); if (!old) return; var n = fitImg(getSlot(key), slot.getBoundingClientRect().width / slot.getBoundingClientRect().height, pos, old.src.split("/").slice(-2, -1)[0] === "t" ? "t" : "p"); n.src = old.src; old.replaceWith(n); }
     canvas.addEventListener("pointerdown", function (e) {
       var slot = e.target.closest(".slot.adjusting"); if (!slot || e.target.closest("button")) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var sc = e.target.closest(".scl"), keyS = slot.dataset.k;
+      if (sc || Object.keys(pts).length === 2) {
+        var rr = slot.getBoundingClientRect(), cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2, ids2 = Object.keys(pts), dd;
+        if (sc) dd = Math.hypot(e.clientX - cx, e.clientY - cy); else dd = Math.hypot(pts[ids2[0]].x - pts[ids2[1]].x, pts[ids2[0]].y - pts[ids2[1]].y);
+        scale = { slot: slot, key: keyS, d0: Math.max(dd, 8), z0: (getPos(keyS) || {}).z || 1, cx: cx, cy: cy, handle: !!sc };
+        drag = null; if (sc) slot.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      }
       var key = slot.dataset.k, d = dims(slot, key); drag = { slot: slot, key: key, x0: e.clientX, y0: e.clientY, d: d, pos: d.pos };
       slot.setPointerCapture(e.pointerId); e.preventDefault();
     });
     canvas.addEventListener("pointermove", function (e) {
+      if (pts[e.pointerId]) pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (scale) {
+        var dd, ids2 = Object.keys(pts);
+        if (scale.handle) dd = Math.hypot(e.clientX - scale.cx, e.clientY - scale.cy); else if (ids2.length >= 2) dd = Math.hypot(pts[ids2[0]].x - pts[ids2[1]].x, pts[ids2[0]].y - pts[ids2[1]].y); else return;
+        zoomTo(scale.key, scale.z0 * dd / scale.d0, true); return;
+      }
       if (!drag) return;
       var d = drag.d, x = d.pos.x, y = d.pos.y;
       if (d.ovX > 0.5) x = Math.max(0, Math.min(100, d.pos.x - (e.clientX - drag.x0) / d.ovX * 100));
@@ -430,7 +515,7 @@
       drag.pos = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, z: d.pos.z };
       paint(drag.slot, drag.key, drag.pos);
     });
-    function end() { if (!drag) return; setPos(drag.key, drag.pos); var k = drag.key; drag = null; refreshStripItem(); queueSave(); }
+    function end(e) { if (e && e.pointerId != null) delete pts[e.pointerId]; if (scale) { scale = null; return; } if (!drag) return; setPos(drag.key, drag.pos); var k = drag.key; drag = null; refreshStripItem(); queueSave(); }
     canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
     canvas.addEventListener("wheel", function (e) {
       var slot = e.target.closest(".slot.adjusting"); if (!slot) return; e.preventDefault();
@@ -662,7 +747,7 @@
     rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) : "") + "</td></tr>");
     b.spreads.forEach(function (s) {
       var R = rects(s), names = s.slots.map(function (id) { return id ? nm(id) : "<em>empty</em>"; }).join("<br>");
-      rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc((LBY[s.layout] || {}).n || s.layout) + (s.flip ? " (flipped)" : "") + " · " + s.bg + (s.texts.filter(Boolean).length ? "<br>&ldquo;" + s.texts.filter(Boolean).map(esc).join("&rdquo; &ldquo;") + "&rdquo;" : "") + "</td></tr>"); n += 2;
+      rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc(LAY(s.layout).n) + (s.flip ? " (flipped)" : "") + " · " + s.bg + (s.texts.filter(Boolean).length ? "<br>&ldquo;" + s.texts.filter(Boolean).map(esc).join("&rdquo; &ldquo;") + "&rdquo;" : "") + "</td></tr>"); n += 2;
     });
     p.innerHTML = "<h2>Photobook order</h2>" +
       '<div class="kv2"><span>Status</span><span><b>' + (STATUS[o.status] || o.status) + '</b> · <span id="stBtns">' + ["invoiced", "paid", "ordered"].map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-st="' + k + '">' + STATUS[k] + "</button> "; }).join("") + "</span></span>" +
