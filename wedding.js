@@ -2,7 +2,7 @@
 /* Parts of a wedding day, with rough hours for the "day ribbon" (24h clock). */
 var PARTS=[
  {k:"prep",name:"Getting ready",title:"Getting ready",from:9,to:12,text:"Hair, make-up, buttonholes and the quiet nerves before everything begins."},
- {k:"details",name:"Details",title:"The details",from:12,to:12.6,text:"The small touches that made the day theirs."},
+ {k:"details",nr:1,name:"Details",title:"The details",from:12,to:12.6,text:"The small touches that made the day theirs."},
  {k:"ceremony",name:"Ceremony",title:"The ceremony",from:12.8,to:14,text:"The walk down the aisle, the vows and the first moments as a married couple."},
  {k:"couple",name:"Couple portraits",short:"Couple",title:"Couple portraits",from:14.2,to:15.2,text:"Time set aside for the two of them, away from the crowd."},
  {k:"group",name:"Group portraits",short:"Group",title:"Group portraits",from:15.5,to:16.5,text:"The wedding party, family and friends together."},
@@ -32,10 +32,10 @@ function photosOf(w,k){return(w[k+"_photos"]||[]).filter(function(p){return p&&p
 
 function ribbon(w){
  var S=9,E=24,pct=function(h){return(h-S)/(E-S)*100},tm=function(p){return(w.times&&w.times[p.k])||[p.from,p.to]};
- return'<div class="rib"><div class="base"></div>'+PARTS.map(function(p,i){var on=w[p.k];
+ return'<div class="rib"><div class="base"></div>'+PARTS.filter(function(p){return!p.nr}).map(function(p,i){var on=w[p.k];
   return'<a class="seg'+(on?" lit":"")+'" '+(on?'href="#'+w.id+'" data-go="'+p.k+'"':'aria-hidden="true"')+' style="left:'+pct(tm(p)[0]).toFixed(2)+'%;width:'+(pct(tm(p)[1])-pct(tm(p)[0])).toFixed(2)+'%;animation-delay:'+(.2+i*.15)+'s" title="'+p.name+'"><span>'+(p.short||p.name)+'</span></a>'}).join("")+'</div>'+
  '<div class="hrs"><span>Morning</span><span>Afternoon</span><span>Evening</span><span>Midnight</span></div>'+
- '<div class="key">'+PARTS.map(function(p){return'<span class="'+(w[p.k]?"":"off")+'"><i></i><b>'+p.name+'</b></span>'}).join("")+'</div>';
+ '<div class="key">'+PARTS.filter(function(p){return!p.nr}).map(function(p){return'<span class="'+(w[p.k]?"":"off")+'"><i></i><b>'+p.name+'</b></span>'}).join("")+'</div>';
 }
 
 function drawIndex(){
