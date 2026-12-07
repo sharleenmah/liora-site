@@ -275,10 +275,12 @@
 .txt.free{font-size:calc(2.4cqw*var(--ts,1));line-height:1.25;overflow:visible}
 .txt.free textarea{height:100%}
 .sp2.edit .txt.tsel{outline:1px solid var(--yel);outline-offset:3px}
-.fmv,.frs,.frm{position:absolute;z-index:6;width:20px;height:20px;border-radius:50%;background:var(--yel);color:#111;font:700 12px/20px sans-serif;text-align:center;touch-action:none;user-select:none}
+.fmv,.frs,.frm{display:none;position:absolute;z-index:6;width:20px;height:20px;border-radius:50%;background:var(--yel);color:#111;font:700 12px/20px sans-serif;text-align:center;touch-action:none;user-select:none}
 .fmv{left:-10px;top:-10px;cursor:move}.frs{right:-10px;bottom:-10px;cursor:nwse-resize}.frm{right:-10px;top:-10px;background:#e07a7a;cursor:pointer}
 .txtBar{margin:14px 0 10px;padding:12px 14px;border:1px solid var(--line);background:rgba(0,0,0,.18)}
 .txtBar .toolrow{margin:6px 0 0;align-items:flex-end}
 .txtBar input[type=range]{width:150px}
 .txtBar input[type=color]{width:38px;height:30px;padding:0;border:1px solid var(--line);background:none}
 .txtBar .hexT{width:88px}
+.txt.free:hover .fmv,.txt.free:hover .frs,.txt.free:hover .frm,.txt.free:focus-within .fmv,.txt.free:focus-within .frs,.txt.free:focus-within .frm,.txt.free.tsel:active .fmv{display:block}
+@media (hover:none){.txt.free.tsel .fmv,.txt.free.tsel .frs,.txt.free.tsel .frm{display:block}}

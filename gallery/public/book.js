@@ -257,7 +257,6 @@
     if (st === "full-center") el.insertAdjacentHTML("beforeend", '<div class="shade2"></div>');
     if (st === "line") el.insertAdjacentHTML("beforeend", '<div class="shade"></div><div class="rule"></div>');
     if (st === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
-    if (st === "type") el.insertAdjacentHTML("beforeend", '<div class="orn"></div>');
     var ct = coverTS(c, "t"), cs = coverTS(c, "s");
     el.insertAdjacentHTML("beforeend", '<div class="ttl"><b style="' + tstyle(ct) + (ct.tc ? "color:" + ct.tc + ";" : "") + '">' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? '<i style="' + tstyle(cs) + (cs.tc ? "color:" + cs.tc + ";" : "") + '">' + esc(c.subtitle) + "</i>" : "") + "</div>");
     if (opts.edit) el.classList.add("edit");
