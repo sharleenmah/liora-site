@@ -402,15 +402,23 @@
     var on = $(".si.on", st); if (on && st.scrollTo) { var x = on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2; st.scrollTo({ left: x, behavior: "smooth" }); }
   }
 
+  var trayKey = "";
   function drawTray() {
     var u = usedSet(), list = S.photos.filter(function (p) {
       if (S.filter === "fav") return S.favs.has(p.id);
       if (S.filter === "unused") return !u[p.id];
       return true;
     });
+    var key = S.filter + "|" + list.map(function (p) { return p.id; }).join(",");
+    if (key === trayKey && list.length) {
+      /* same photos as before: just refresh the ticks, so the panel doesn't flicker or jump while you work */
+      $$("#tgrid .tp").forEach(function (t) { t.classList.toggle("used", !!u[t.dataset.id]); t.classList.toggle("pick", S.pick === t.dataset.id); });
+    } else {
+    trayKey = key;
     $("#tgrid").innerHTML = list.length ? list.map(function (p) {
       return '<div class="tp' + (u[p.id] ? " used" : "") + (S.pick === p.id ? " pick" : "") + '" draggable="true" data-id="' + p.id + '"><img loading="lazy" alt="" draggable="false" src="' + src(p.id, "t") + '"></div>';
     }).join("") : '<p class="hint" style="grid-column:1/-1">Nothing here yet.</p>';
+    }
     $("#fFav").hidden = !S.favs.size;
     $("#trayHint").textContent = S.pick ? "Now tap a spot on the page to place it." : "Drag a photo onto a spot on the page, or tap a photo and then tap a spot.";
   }
@@ -462,7 +470,7 @@
     S.sel = Math.min(S.sel, S.book.spreads.length - 1); S.adj = null; S.tsel = null;
     coverUI(); changed(); if (S.tab === "preview") book3d.refresh(); histBtns();
   }
-  function drawAll() {
+  function drawAllPages() {
     var b = S.book, h = '<div class="si cvr" data-i="-1"><div class="m" style="--ar:' + pageAR() + '" data-m="c"></div><small>Cover</small></div>';
     b.spreads.forEach(function (s, i) { h += '<div class="si" data-i="' + i + '"><div class="m" style="--ar:' + specAR() + '" data-m="' + i + '"></div><small>Pages ' + (i * 2 + 1) + "–" + (i * 2 + 2) + "</small></div>"; });
     h += '<div class="si"><div class="m" style="--ar:' + pageAR() + '" data-m="b"></div><small>Back cover</small></div>';
@@ -627,7 +635,7 @@
     $("#tbDel").onclick = function () { var t = tsTarget(); if (!t || t.k !== "f") return; S.book.spreads[S.sel].free.splice(t.j, 1); S.tsel = null; changed(); };
     $("#bUndo").onclick = function () { histGo(-1); };
     $("#bRedo").onclick = function () { histGo(1); };
-    $("#bAll").onclick = function () { drawAll(); $("#allP").hidden = false; };
+    $("#bAll").onclick = function () { drawAllPages(); $("#allP").hidden = false; };
     $("#allClose").onclick = function () { $("#allP").hidden = true; };
     $("#allP").addEventListener("click", function (e) {
       if (e.target === $("#allP")) { $("#allP").hidden = true; return; }

@@ -59,7 +59,7 @@ async function staticPage(req, env, url, p) {
   const r = await env.ASSETS.fetch(new Request(new URL(target, url), { method: "GET" }));
   if (r.status === 404) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
   const out = new Response(r.body, r);
-  out.headers.set("cache-control", /\.(html)$/.test(target) ? "no-cache" : "public, max-age=3600");
+  out.headers.set("cache-control", /\.(html|js|css)$/.test(target) ? "no-cache" : "public, max-age=3600");
   return out;
 }
 
