@@ -105,7 +105,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;paddi
 
 /* LIORA logo (sunburst + wordmark, no "creative studio") centred near the bottom of gallery photos only */
 .ph-grid.just .fr{position:relative;container-type:size}
-.ph-grid.just .fr::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5cqh;width:max(46px,15cqmax);aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;pointer-events:none}
+.ph-grid.just .fr::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5cqh;width:max(38px,12cqmax);aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;pointer-events:none}
 .lbph.real{position:relative}
-.lbph.real::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:max(70px,20%);max-width:170px;aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;pointer-events:none}
+.lbph.real::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:max(60px,16%);max-width:140px;aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;pointer-events:none}
 .rib.two{height:84px}.seg.lo span{top:42px}
