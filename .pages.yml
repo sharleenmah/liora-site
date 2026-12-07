@@ -335,9 +335,12 @@ content:
           - name: ceremony
             type: boolean
             label: "I covered: Ceremony"
-          - name: portraits
+          - name: couple
             type: boolean
-            label: "I covered: Portraits"
+            label: "I covered: Couple portraits"
+          - name: group
+            type: boolean
+            label: "I covered: Group portraits"
           - name: reception
             type: boolean
             label: "I covered: Reception"
@@ -387,13 +390,36 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
-          - name: portraits_note
+          - name: couple_note
             type: text
-            label: "Portraits – short note (optional, replaces the default line)"
-          - name: portraits_photos
+            label: "Couple portraits – short note (optional, replaces the default line)"
+          - name: couple_photos
             type: object
             list: true
-            label: "Portraits photos"
+            label: "Couple portraits photos"
+            fields:
+              - name: img
+                type: image
+                label: "Photo"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: hd
+                type: image
+                label: "Larger version (optional)"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: caption
+                type: string
+                label: "Caption (optional)"
+          - name: group_note
+            type: text
+            label: "Group portraits – short note (optional, replaces the default line)"
+          - name: group_photos
+            type: object
+            list: true
+            label: "Group portraits photos"
             fields:
               - name: img
                 type: image
