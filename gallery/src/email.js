@@ -1,3 +1,4 @@
+import { canvasLabel, CANVAS_BY_ID } from "./canvas.js";
 // Email sending (Resend) and the LIORA-branded email templates (dark, to match the gallery)
 
 import { escapeHtml as h, fmtDate, rid, DAY } from "./util.js";
@@ -214,4 +215,44 @@ export function bookPayEmail(env, meta, order, link, note, name) {
     row(`<div style="text-align:center;padding:26px 0 34px">${button(link, "Pay securely")}</div>`));
   const text = `Hi ${name || "there"},\n\nYour photobook design looks lovely. Here's the secure payment link (${bookFacts(order)}):\n${link}\n${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll send it to print.\n\nLIORA Creative Studio`;
   return { subject: `Your photobook invoice: ${meta.title}`, html, text };
+}
+
+/* ---------- canvas emails ---------- */
+const gbp = (n) => "£" + Number(n).toFixed(2);
+function canvasLines(order) {
+  return order.items.map((it, i) => `${canvasLabel(it)} — ${gbp(order.lines[i])}`);
+}
+function canvasListHtml(order) {
+  return canvasLines(order).map((l) => `<div style="padding:3px 0">${h(l)}</div>`).join("") +
+    `<div style="padding-top:8px;border-top:1px solid #4a4a4d;margin-top:8px"><b style="font-weight:500">Total ${h(gbp(order.total))}</b> incl. free UK delivery</div>`;
+}
+const canvasCount = (o) => `${o.items.length} canvas${o.items.length === 1 ? "" : "es"}`;
+
+export function canvasOwnerEmail(env, meta, order, adminLink) {
+  const html = layout(env, `New canvas request from ${order.name || meta.client || "a client"}`,
+    row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 10px">New canvas request</div>
+<div style="font-size:16px;line-height:1.7;color:${PAPER};text-align:center;padding-bottom:14px"><b style="font-weight:500">${h(order.name || meta.client || "A client")}</b> (${h(order.email)}) has chosen ${h(canvasCount(order))} from <b style="font-weight:500">${h(meta.title)}</b>.</div>
+<div style="font-size:15px;line-height:1.6;color:${PAPER};text-align:center">${canvasListHtml(order)}<div style="color:${MUTE};font-size:13px;padding-top:8px">Your cost about ${h(gbp(order.cost))} (Groupon + logo removal + shipping)</div></div>
+${order.notes ? `<div style="margin-top:18px;padding:14px 16px;border:1px solid #4a4a4d;font-size:15px;line-height:1.6;color:${PAPER}"><span style="${CAPS}font-size:10px;color:${MUTE}">Their note</span><br>${h(order.notes)}</div>` : ""}`) +
+    row(`<div style="text-align:center;padding:26px 0 34px">${button(adminLink, "Open the order")}</div>`));
+  const text = `New canvas request from ${order.name || meta.client} (${order.email}) for "${meta.title}".\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)} (your cost about ${gbp(order.cost)})\n${order.notes ? "Note: " + order.notes + "\n" : ""}\nOpen it: ${adminLink}`;
+  return { subject: `Canvas request: ${meta.title}`, html, text };
+}
+
+export function canvasReceivedEmail(env, meta, order, name) {
+  const html = layout(env, "I've got your canvas request",
+    row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 10px">Canvas request received</div>
+<div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER}">Hi ${greeting(name)},<br><br>Thank you! I&rsquo;ve received your canvas request:<br><br>${canvasListHtml(order)}<br>I&rsquo;ll check the crops look right for each size, then send you an invoice with a payment link shortly. Nothing is charged until then.<br><br>If you&rsquo;d like to change anything first, just reply to this email.</div>`) +
+    row(`<div style="height:30px;line-height:30px">&nbsp;</div>`));
+  const text = `Hi ${name || "there"},\n\nThank you! I've received your canvas request:\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)} incl. free UK delivery.\n\nI'll check the crops and send you an invoice with a payment link shortly. Nothing is charged until then.\n\nLIORA Creative Studio`;
+  return { subject: `Your canvas request: ${meta.title}`, html, text };
+}
+
+export function canvasPayEmail(env, meta, order, link, note, name) {
+  const html = layout(env, "Your canvas invoice",
+    row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 10px">Your canvas is ready to order</div>
+<div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER}">Hi ${greeting(name)},<br><br>Here&rsquo;s the secure payment link for your ${h(canvasCount(order))}:<br><br>${canvasListHtml(order)}${note ? `<br>${h(note)}` : ""}<br>Once payment comes through I&rsquo;ll send it off to print and let you know when to expect it.</div>`) +
+    row(`<div style="text-align:center;padding:26px 0 34px">${button(link, "Pay securely")}</div>`));
+  const text = `Hi ${name || "there"},\n\nHere's the secure payment link for your ${canvasCount(order)}:\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)}\n${link}\n${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll send it to print.\n\nLIORA Creative Studio`;
+  return { subject: `Your canvas invoice: ${meta.title}`, html, text };
 }

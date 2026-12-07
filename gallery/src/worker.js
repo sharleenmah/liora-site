@@ -2,7 +2,8 @@
 
 import { DAY, sign, verify, encryptPw, decryptPw, safeEq, getCookie, setCookie, rid, json, slug, fmtDate, londonHour } from "./util.js";
 import { planZip, streamZip } from "./zip.js";
-import { sendMail, readyEmail, reminderEmail, bookOwnerEmail, bookReceivedEmail, bookPayEmail } from "./email.js";
+import { sendMail, readyEmail, reminderEmail, bookOwnerEmail, bookReceivedEmail, bookPayEmail, canvasOwnerEmail, canvasReceivedEmail, canvasPayEmail } from "./email.js";
+import { CANVAS_SIZES, CANVAS_BY_ID, CANVAS_PRICING, canvasTotal } from "./canvas.js";
 
 const MAX_FAILS = 8;
 const FAIL_WINDOW = 15 * 60 * 1000;
@@ -53,6 +54,7 @@ async function staticPage(req, env, url, p) {
   else if (/^\/g\/[a-z0-9]+\/?$/.test(p)) target = "/gallery.html";
   else if (/^\/g\/[a-z0-9]+\/book\/?$/.test(p)) target = "/book.html";
   else if (/^\/admin\/book\/[a-z0-9]+\/?$/.test(p)) target = "/book.html";
+  else if (/^\/g\/[a-z0-9]+\/canvas\/?$/.test(p)) target = "/canvas.html";
   else if (p === "/admin" || p === "/admin/") target = "/admin.html";
   const r = await env.ASSETS.fetch(new Request(new URL(target, url), { method: "GET" }));
   if (r.status === 404) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
@@ -230,6 +232,26 @@ function cleanBook(b, meta) {
 }
 const bookPhotoCount = (bk) => (bk.cover.photo && bk.cover.style !== "type" ? 1 : 0) + bk.spreads.reduce((n, s) => n + s.slots.filter(Boolean).length, 0);
 
+const CANVAS_DEFAULTS = { enabled: false, note: "" };
+const canvasSettings = (meta) => ({ ...CANVAS_DEFAULTS, ...(meta.canvas || {}) });
+const loadCanvas = (env, gid) => getJSON(env, `g/${gid}/canvas.json`, { order: null });
+const saveCanvas = (env, gid, v) => putJSON(env, `g/${gid}/canvas.json`, v);
+
+// Cleans a list of canvases from the browser; the price is always worked out here.
+function cleanCanvasItems(list, meta) {
+  if (!Array.isArray(list) || !list.length) return { error: "Add at least one canvas." };
+  if (list.length > CANVAS_PRICING.MAX_ITEMS) return { error: `Please keep it to ${CANVAS_PRICING.MAX_ITEMS} canvases per request.` };
+  const ids = new Set(meta.photos.map((x) => x.id));
+  const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.round(Math.min(hi, Math.max(lo, x)) * 10) / 10 : d; };
+  const items = [];
+  for (const it of list) {
+    if (!it || !ids.has(it.photo)) return { error: "Each canvas needs one of your gallery photos." };
+    if (!CANVAS_BY_ID[it.size]) return { error: "Pick a size for each canvas." };
+    items.push({ photo: it.photo, size: it.size, o: it.o === "p" ? "p" : "l", px: num(it.px, 0, 100, 50), py: num(it.py, 0, 100, 50), z: num(it.z, 100, 300, 100) });
+  }
+  return { items };
+}
+
 const loadBook = (env, gid) => getJSON(env, `g/${gid}/book.json`, { draft: null, order: null });
 const saveBook = (env, gid, v) => putJSON(env, `g/${gid}/book.json`, v);
 
@@ -350,7 +372,8 @@ async function api(req, env, ctx, url, p, m) {
         favs,
         email: email || "",
         review,
-        book: { enabled: bookSettings(meta).enabled, status: meta.bookStatus || "" }
+        book: { enabled: bookSettings(meta).enabled, status: meta.bookStatus || "" },
+        canvas: { enabled: canvasSettings(meta).enabled, status: meta.canvasStatus || "" }
       });
     }
 
@@ -434,6 +457,37 @@ async function api(req, env, ctx, url, p, m) {
       if (owner) sends.push(sendMail(env, { to: owner, ...bookOwnerEmail(env, meta, order, link) }));
       ctx.waitUntil(Promise.all(sends));
       return json({ ok: true });
+    }
+
+    if (sub === "/canvas" && m === "GET") {
+      const cv = await loadCanvas(env, gid);
+      return json({ settings: canvasSettings(meta), sizes: CANVAS_SIZES.map((z) => ({ id: z.id, w: z.w, h: z.h })), status: cv.order ? cv.order.status : "", submittedAt: cv.order ? cv.order.submittedAt : 0 });
+    }
+
+    if (sub === "/canvas/submit" && m === "POST") {
+      if (!canvasSettings(meta).enabled) return json({ error: "Canvases aren't switched on for this gallery" }, 403);
+      const b = await body(req);
+      const email = clean(b.email, 254).toLowerCase();
+      if (!EMAIL_RE.test(email)) return json({ error: "That email doesn't look right" }, 400);
+      const c = cleanCanvasItems(b.items, meta);
+      if (c.error) return json({ error: c.error }, 400);
+      const t = canvasTotal(c.items);
+      const cv = await loadCanvas(env, gid);
+      const order = {
+        items: c.items, total: t.total, lines: t.lines, cost: t.cost, name: clean(b.name, 120), email, notes: clean(b.notes, 800),
+        status: "submitted", submittedAt: Date.now()
+      };
+      cv.order = order;
+      await saveCanvas(env, gid, cv);
+      meta.canvasStatus = "submitted";
+      await saveMeta(env, meta);
+      const first = (order.name || meta.client || "").split(/\s+/)[0];
+      const owner = env.OWNER_EMAIL || env.REPLY_TO;
+      const link = `${env.GALLERY_URL || new URL(req.url).origin}/admin#/g/${gid}`;
+      const sends = [sendMail(env, { to: email, ...canvasReceivedEmail(env, meta, order, first) })];
+      if (owner) sends.push(sendMail(env, { to: owner, ...canvasOwnerEmail(env, meta, order, link) }));
+      ctx.waitUntil(Promise.all(sends));
+      return json({ ok: true, total: t.total });
     }
 
     // downloads: need the password AND an email
@@ -547,7 +601,7 @@ function summary(meta) {
   return {
     id: meta.id, title: meta.title, client: meta.client, clientEmail: meta.clientEmail,
     createdAt: meta.createdAt, expiresAt: meta.expiresAt,
-    bookStatus: meta.bookStatus || "", count: meta.photos.length, bytes: meta.photos.reduce((n, x) => n + x.size, 0), sent: meta.sent
+    bookStatus: meta.bookStatus || "", canvasStatus: meta.canvasStatus || "", count: meta.photos.length, bytes: meta.photos.reduce((n, x) => n + x.size, 0), sent: meta.sent
   };
 }
 
@@ -682,6 +736,45 @@ async function adminApi(req, env, ctx, url, p, m) {
       o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = link;
       await saveBook(env, gid, bk);
       meta.bookStatus = "invoiced"; await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+
+    if (sub === "/canvas" && m === "GET") {
+      const cv = await loadCanvas(env, gid);
+      return json({ settings: canvasSettings(meta), order: cv.order });
+    }
+
+    if (sub === "/canvas/settings" && m === "POST") {
+      const b = await body(req);
+      const cur = canvasSettings(meta);
+      meta.canvas = { enabled: b.enabled != null ? !!b.enabled : cur.enabled, note: b.note != null ? clean(b.note, 300) : cur.note };
+      await saveMeta(env, meta);
+      return json({ ok: true, settings: meta.canvas });
+    }
+
+    if (sub === "/canvas/status" && m === "POST") {
+      const b = await body(req);
+      const cv = await loadCanvas(env, gid);
+      if (!cv.order) return json({ error: "No order yet" }, 400);
+      if (!BOOK_STATUS.includes(b.status)) return json({ error: "Unknown status" }, 400);
+      cv.order.status = b.status; await saveCanvas(env, gid, cv);
+      meta.canvasStatus = b.status; await saveMeta(env, meta);
+      return json({ ok: true });
+    }
+
+    if (sub === "/canvas/pay" && m === "POST") {
+      const b = await body(req);
+      const link = clean(b.link, 600);
+      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full payment link (it should start with https://)" }, 400);
+      const cv = await loadCanvas(env, gid);
+      if (!cv.order) return json({ error: "No order yet" }, 400);
+      const o = cv.order;
+      const mail = canvasPayEmail(env, meta, o, link, clean(b.note, 400), (o.name || meta.client || "").split(/\s+/)[0]);
+      const r = await sendMail(env, { to: o.email, ...mail });
+      if (!r.ok) return json({ error: r.error }, 502);
+      o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = link;
+      await saveCanvas(env, gid, cv);
+      meta.canvasStatus = "invoiced"; await saveMeta(env, meta);
       return json({ ok: true });
     }
 
