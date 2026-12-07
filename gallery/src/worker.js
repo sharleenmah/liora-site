@@ -200,7 +200,7 @@ function cleanBook(b, meta) {
   const spreads = Array.isArray(b.spreads) ? b.spreads.slice(0, Math.floor(st.maxPages / 2)) : [];
   const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.round(Math.min(hi, Math.max(lo, x)) * 100) / 100 : d; };
   const cpos = (p) => (p && typeof p === "object" ? { x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, 50), z: num(p.z, 1, 3, 1) } : null);
-  const pfont = (f) => (["bodoniB", "abril", "cormU", "crimson", "forum", "jost", "barlow", "fira", "anton", "allura"].includes(f) ? f : "");
+  const pfont = (f) => (["abril", "cormU", "crimson", "forum", "lato", "barlow", "fira", "anton", "yeseva", "allura"].includes(f) ? f : "");
   const ptc = (c, white) => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) && (white || c.toLowerCase() !== "#ffffff") ? c.toLowerCase() : "");
   const out = {
     size: BOOK_SIZES.includes(OLD_SIZES[b.size] || b.size) ? (OLD_SIZES[b.size] || b.size) : "sq30",

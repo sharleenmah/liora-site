@@ -189,15 +189,15 @@
   // Text fonts (Google Fonts, all offered in Colorland's editor) and text colours (no white: it won't print on cream pages)
   var FONTS = [
     ["", "Bodoni Moda", '"Bodoni Moda",Georgia,serif', 400, "Bodoni Moda (default)"],
-    ["bodoniB", "Bodoni Moda Bold", '"Bodoni Moda",Georgia,serif', 900, "Bodoni Moda Bold"],
     ["abril", "Abril Fatface", '"Abril Fatface",serif', 400, "Abril Fatface"],
     ["cormU", "Cormorant Unicase", '"Cormorant Unicase",serif', 700, "Cormorant Unicase"],
     ["crimson", "Crimson Text", '"Crimson Text",serif', 400, "Crimson Text"],
     ["forum", "Forum", '"Forum",serif', 400, "Forum"],
-    ["jost", "Jost", '"Jost",sans-serif', 400, "Jost"],
+    ["lato", "Lato", '"Lato",sans-serif', 400, "Lato"],
     ["barlow", "Barlow", '"Barlow",sans-serif', 400, "Barlow"],
     ["fira", "Fira Sans", '"Fira Sans",sans-serif', 400, "Fira Sans"],
     ["anton", "Anton", '"Anton",sans-serif', 400, "Anton"],
+    ["yeseva", "Yeseva One", '"Yeseva One",serif', 400, "Yeseva One"],
     ["allura", "Allura", '"Allura",cursive', 400, "Allura (script)"]
   ];
   var FBY = {}; FONTS.forEach(function (f) { FBY[f[0]] = f; });
