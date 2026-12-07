@@ -344,6 +344,9 @@ content:
           - name: prep
             type: boolean
             label: "I covered: Getting ready"
+          - name: details
+            type: boolean
+            label: "I covered: Details"
           - name: ceremony
             type: boolean
             label: "I covered: Ceremony"
@@ -363,6 +366,29 @@ content:
             type: object
             list: true
             label: "Getting ready photos"
+            fields:
+              - name: img
+                type: image
+                label: "Photo"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: hd
+                type: image
+                label: "Larger version (optional)"
+                options:
+                  media: images
+                  extensions: [jpg, jpeg, png, webp]
+              - name: caption
+                type: string
+                label: "Caption (optional)"
+          - name: details_note
+            type: text
+            label: "Details – short note (optional, replaces the default line)"
+          - name: details_photos
+            type: object
+            list: true
+            label: "Details photos"
             fields:
               - name: img
                 type: image

@@ -28,7 +28,10 @@
       "group_photos": [],
       "reception_photos": [],
       "hover": "",
-      "mobile": ""
+      "mobile": "",
+      "details": false,
+      "details_note": "",
+      "details_photos": []
     },
     {
       "id": "ayo-taboka",
@@ -73,7 +76,10 @@
           22.8,
           23.7
         ]
-      }
+      },
+      "details": false,
+      "details_note": "",
+      "details_photos": []
     },
     {
       "id": "clare-eliot",
@@ -100,7 +106,59 @@
       "group_photos": [],
       "reception_photos": [],
       "hover": "",
-      "mobile": ""
+      "mobile": "",
+      "details": true,
+      "details_note": "The small, thoughtful touches that made the day theirs: a tower of cheese in place of a cake, pies marked C+E and photos of the two of them through the years.",
+      "details_photos": [
+        {
+          "img": "/media/images/clare-eliot-details-01.jpg",
+          "hd": "/media/images/clare-eliot-details-01-hd.jpg",
+          "caption": "Cheese tower wedding cake with grapes, rosemary and eucalyptus"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-02.jpg",
+          "hd": "/media/images/clare-eliot-details-02-hd.jpg",
+          "caption": "Vinyl record sleeve with Clare and Eliot's faces pasted on, beside Play-Doh pots"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-03.jpg",
+          "hd": "/media/images/clare-eliot-details-03-hd.jpg",
+          "caption": "Pies topped with C+E in poppy seeds"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-04.jpg",
+          "hd": "/media/images/clare-eliot-details-04-hd.jpg",
+          "caption": "Smoked salmon and dill canapés on a wooden board"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-05.jpg",
+          "hd": "/media/images/clare-eliot-details-05-hd.jpg",
+          "caption": "Champagne bottles and glasses in front of a board of photos"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-06.jpg",
+          "hd": "/media/images/clare-eliot-details-06-hd.jpg",
+          "caption": "Bags of crisps pegged beside photos of the couple"
+        }
+      ],
+      "times": {
+        "details": [
+          13.5,
+          14.4
+        ],
+        "group": [
+          14.6,
+          15.5
+        ],
+        "couple": [
+          15.7,
+          16.4
+        ],
+        "reception": [
+          16.8,
+          23.5
+        ]
+      }
     },
     {
       "id": "goodness-mercy",
@@ -213,7 +271,10 @@
         }
       ],
       "hover": "/media/images/goodness-mercy-hover.jpg",
-      "mobile": "/media/images/goodness-mercy-mobile.jpg"
+      "mobile": "/media/images/goodness-mercy-mobile.jpg",
+      "details": false,
+      "details_note": "",
+      "details_photos": []
     }
   ]
 }
