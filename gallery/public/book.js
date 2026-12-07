@@ -34,7 +34,7 @@
     { id: "framed", n: "Framed photo on colour" }, { id: "split", n: "Photo above, colour band below" }, { id: "small", n: "Small photo on colour" },
     { id: "type", n: "Title only (no photo)" }, { id: "ink", n: "Charcoal & gold" }
   ];
-  var PALETTE = { ivory: ["#eeeade", "#2b2b2d", "Ivory"], sand: ["#c8b79b", "#2b2b2d", "Sand"], sage: ["#8a9a84", "#f6f3ea", "Sage"], navy: ["#1f2a44", "#f3f1ea", "Navy"], burgundy: ["#5b1f2b", "#f3e9de", "Burgundy"], charcoal: ["#1d1d1f", "#f3f1ea", "Charcoal"], black: ["#0e0e0f", "#f3f1ea", "Black"] };
+  var PALETTE = { ivory: ["#ebe5cf", "#2b2b2d", "Cream eco-leather"], white: ["#ececec", "#2b2b2d", "White fabric with glitter"], greyvelvet: ["#c4c4c4", "#2b2b2d", "Light grey velvet"], greylinen: ["#b5b8b3", "#2b2b2d", "Grey-green linen"], pink: ["#dccfd3", "#2b2b2d", "Pale pink"], blue: ["#8fbfd4", "#2b2b2d", "Pale blue"], beige: ["#b3a698", "#2b2b2d", "Linen beige"], spruce: ["#1d4a36", "#f3f1ea", "Spruce green"], graphite: ["#45464a", "#f3f1ea", "Graphite faux leather"] }; // colours match Colorland fabric covers
   var COLOR_STYLES = { framed: 1, split: 1, small: 1, type: 1 };
   var noPhotoCover = function () { return S.book.cover.style === "type"; };
   var SIZES = { square: { n: "Square 8 × 8 in", w: 8, h: 8 }, portrait: { n: "Portrait 8 × 10 in", w: 8, h: 10 }, landscape: { n: "Landscape 10 × 8 in", w: 10, h: 8 } };
