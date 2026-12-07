@@ -317,6 +317,9 @@ content:
           - name: year
             type: string
             label: "Year (shown in the enlarged photo)"
+          - name: location
+            type: string
+            label: "Location (e.g. London)"
           - name: cover
             type: image
             label: "Cover photo"
@@ -338,6 +341,9 @@ content:
           - name: reception
             type: boolean
             label: "I covered: Reception"
+          - name: prep_note
+            type: text
+            label: "Getting ready – short note (optional, replaces the default line)"
           - name: prep_photos
             type: object
             list: true
@@ -358,6 +364,9 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+          - name: ceremony_note
+            type: text
+            label: "Ceremony – short note (optional, replaces the default line)"
           - name: ceremony_photos
             type: object
             list: true
@@ -378,6 +387,9 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+          - name: portraits_note
+            type: text
+            label: "Portraits – short note (optional, replaces the default line)"
           - name: portraits_photos
             type: object
             list: true
@@ -398,6 +410,9 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+          - name: reception_note
+            type: text
+            label: "Reception – short note (optional, replaces the default line)"
           - name: reception_photos
             type: object
             list: true

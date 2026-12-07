@@ -23,6 +23,7 @@ function ph(src,i,label,alt){
  if(src)return'<span class="ph" style="--g:#1f1e22"><img src="'+esc(src)+'" alt="'+esc(alt||label||"")+'" loading="lazy" decoding="async"></span>';
  return'<span class="ph empty" style="--g:'+tone(i)+'" data-l="'+esc(label||"")+'">'+CAM+'</span>';
 }
+function dl(w){return((w.date||"")+(w.location?" · "+w.location:"")).toUpperCase()}
 function parts(w){return PARTS.filter(function(p){return w[p.k]})}
 function chips(w){var p=parts(w);return'<div class="chips">'+(p.length==4?'<span class="chip">Full day</span>':p.map(function(x){return'<span class="chip">'+x.name+'</span>'}).join(""))+'</div>'}
 function photosOf(w,k){return(w[k+"_photos"]||[]).filter(function(p){return p&&p.img})}
@@ -36,7 +37,7 @@ function ribbon(w){
 }
 
 function drawIndex(){
- $("idx").innerHTML=W.map(function(w,i){return'<li class="wr" tabindex="0" role="link" data-i="'+i+'"><h2>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h2>'+chips(w)+'<span class="when sm">'+esc((w.date||"").toUpperCase())+' <span class="arr">&#8594;</span></span><span class="mp">'+ph(w.cover,i,"")+'</span></li>'}).join("");
+ $("idx").innerHTML=W.map(function(w,i){return'<li class="wr" tabindex="0" role="link" data-i="'+i+'"><h2>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h2>'+chips(w)+'<span class="when sm">'+esc(dl(w))+' <span class="arr">&#8594;</span></span><span class="mp">'+ph(w.cover,i,"")+'</span></li>'}).join("");
  var mid=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("act",e.isIntersecting)})},{rootMargin:"-49% 0px -49% 0px"});
  var pv=$("pv");
  document.querySelectorAll(".wr").forEach(function(r){
@@ -54,9 +55,9 @@ function story(id){
  var w=W[i],nx=W[(i+1)%W.length],n=0;lbList=[];
  var chs=parts(w).map(function(p,pi){
   var real=photosOf(w,p.k),items=real.length?real.map(function(x){return{src:x.img,hd:x.hd||x.img,l:x.caption||p.name}}):PLACE[p.k].map(function(l){return{src:"",hd:"",l:l}});var sz=sizes(items.length);items.forEach(function(it,j){it.sz=sz[j]});
-  return'<section class="ch" id="'+w.id+"-"+p.k+'"><div class="chs"><span class="sm">'+p.name.toUpperCase()+'</span><h2>'+p.title+'</h2><p>'+p.text+'</p></div><div class="ph-grid">'+items.map(function(s){n++;lbList.push({w:w,src:s.hd,i:n,l:s.l,ar:AR[s.sz]});return'<button class="fr '+s.sz+'" data-n="'+(lbList.length-1)+'" aria-label="Enlarge '+esc(s.l)+' photo">'+ph(s.src,n,s.l)+'</button>'}).join("")+'</div></section>'}).join("");
+  return'<section class="ch" id="'+w.id+"-"+p.k+'"><div class="chs"><span class="sm">'+p.name.toUpperCase()+'</span><h2>'+p.title+'</h2><p>'+esc(w[p.k+"_note"]||p.text)+'</p></div><div class="ph-grid">'+items.map(function(s){n++;lbList.push({w:w,src:s.hd,i:n,l:s.l,ar:AR[s.sz]});return'<button class="fr '+s.sz+'" data-n="'+(lbList.length-1)+'" aria-label="Enlarge '+esc(s.l)+' photo">'+ph(s.src,n,s.l)+'</button>'}).join("")+'</div></section>'}).join("");
  $("story").innerHTML='<button class="back sm" id="bk">&#8592; ALL WEDDINGS</button>'+
- '<div class="cover">'+ph(w.cover,i,"")+'<div class="ct"><p class="sm">'+esc((w.date||"").toUpperCase())+'</p><h1>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h1></div></div>'+
+ '<div class="cover">'+ph(w.cover,i,"")+'<div class="ct"><p class="sm">'+esc(dl(w))+'</p><h1>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h1></div></div>'+
  '<div class="intro"><p>'+esc(w.story)+'</p><div class="covered"><h3>WHAT I COVERED</h3>'+ribbon(w)+'</div></div>'+chs+
  '<div class="nx"><button class="btn sm" id="bk2">&#8592; ALL WEDDINGS</button><button class="nxw" data-id="'+esc(nx.id)+'"><span class="sm" style="color:var(--yel)">NEXT WEDDING</span><h3>'+esc(nx.name1)+' &amp; '+esc(nx.name2)+' &#8594;</h3></button></div>';
  $("bk").onclick=$("bk2").onclick=function(){location.hash="all"};
