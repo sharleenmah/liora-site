@@ -31,12 +31,12 @@
   {
     "name": "Studio Portrait Photography",
     "slug": "studio",
-    "from": "£100",
+    "from": "£125",
     "intro": "A professional photography studio gives you clean backdrops, controlled lighting and a polished, editorial finish. Studio sessions are ideal for headshots, personal branding, couples and creative portraits, whatever the weather.\n\nStudio hire is included in every studio package.",
     "packages": [
       {
         "name": "Express Headshot",
-        "price": "£100",
+        "price": "£125",
         "best_for": "Quick headshots for LinkedIn, CVs and profiles",
         "details": "30 minutes\n5–8 retouched photos\nClean white studio backdrop\nPhotography studio, hire included"
       },
@@ -130,9 +130,9 @@
       },
       {
         "name": "Domestic Weddings",
-        "price": "£895",
+        "price": "£795",
         "best_for": "Weddings across the UK",
-        "details": "Half day · 70 edited photos · up to 2 locations\nHalf day · 100 edited photos · unlimited locations\nFull day · 150 edited photos · up to 3 locations + hardcover photo book\nFull day · 250 edited photos · unlimited locations + hardcover photo book"
+        "details": "Half day · 70 edited photos · up to 2 locations\nHalf day · 100 edited photos · unlimited locations\nFull day · quoted on request · 150 or 250 edited photos + hardcover photo book"
       },
       {
         "name": "International Weddings",
