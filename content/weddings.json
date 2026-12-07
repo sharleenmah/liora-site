@@ -144,7 +144,33 @@
           "caption": "Arm in arm, coat flying, walking away"
         }
       ],
-      "group_photos": [],
+      "group_photos": [
+        {
+          "img": "/media/images/clare-eliot-group-01.jpg",
+          "hd": "/media/images/clare-eliot-group-01-hd.jpg",
+          "caption": "Everyone together in front of the mural"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-02.jpg",
+          "hd": "/media/images/clare-eliot-group-02-hd.jpg",
+          "caption": "The wedding party, all smiles"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-03.jpg",
+          "hd": "/media/images/clare-eliot-group-03-hd.jpg",
+          "caption": "Family around the happy couple in the pub garden"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-04.jpg",
+          "hd": "/media/images/clare-eliot-group-04-hd.jpg",
+          "caption": "The bride with her friends, never one to sit still"
+        },
+        {
+          "img": "/media/images/clare-eliot-group-05.jpg",
+          "hd": "/media/images/clare-eliot-group-05-hd.jpg",
+          "caption": "Family portrait in black and white"
+        }
+      ],
       "reception_photos": [],
       "hover": "/media/images/clare-eliot-hover.jpg",
       "mobile": "",
