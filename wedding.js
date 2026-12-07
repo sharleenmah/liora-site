@@ -32,7 +32,7 @@ function photosOf(w,k){return(w[k+"_photos"]||[]).filter(function(p){return p&&p
 
 function ribbon(w){
  var S=9,E=24,pct=function(h){return(h-S)/(E-S)*100},tm=function(p){return(w.times&&w.times[p.k])||[p.from,p.to]};
- return'<div class="rib"><div class="base"></div>'+PARTS.filter(function(p){return!p.nr}).map(function(p,i){var on=w[p.k];
+ return'<div class="rib"><div class="base"></div>'+PARTS.filter(function(p){return!p.nr&&w[p.k]}).map(function(p,i){var on=w[p.k];
   return'<a class="seg'+(on?" lit":"")+'" '+(on?'href="#'+w.id+'" data-go="'+p.k+'"':'aria-hidden="true"')+' style="left:'+pct(tm(p)[0]).toFixed(2)+'%;width:'+(pct(tm(p)[1])-pct(tm(p)[0])).toFixed(2)+'%;animation-delay:'+(.2+i*.15)+'s" title="'+p.name+'"><span>'+(p.short||p.name)+'</span></a>'}).join("")+'</div>'+
  '<div class="hrs"><span>Morning</span><span>Afternoon</span><span>Evening</span><span>Midnight</span></div>'+
  '<div class="key">'+PARTS.filter(function(p){return!p.nr}).map(function(p){return'<span class="'+(w[p.k]?"":"off")+'"><i></i><b>'+p.name+'</b></span>'}).join("")+'</div>';
@@ -59,6 +59,16 @@ function probe(w,cb){
  setTimeout(fin,4000);
  srcs.forEach(function(u){var im=new Image();im.onload=function(){RATIO[u]=im.naturalWidth/im.naturalHeight;if(--left==0)fin()};im.onerror=function(){if(--left==0)fin()};im.src=u});
 }
+function fixRib(){
+ document.querySelectorAll(".rib").forEach(function(r){
+  var sp=[].slice.call(r.querySelectorAll(".seg span")),rows=[-1e9,-1e9],two=false;
+  sp.forEach(function(x){x.parentNode.classList.remove("lo")});
+  sp.forEach(function(x){var l=x.parentNode.offsetLeft,rt=l+x.offsetWidth,row=0;
+   if(l<rows[0]+12){row=1;two=true;if(l<rows[1]+12)row=0}
+   if(row==1)x.parentNode.classList.add("lo");
+   rows[row]=rt});
+  r.classList.toggle("two",two)})}
+window.addEventListener("resize",fixRib);
 function story(id){
  var i=0;W.forEach(function(w,j){if(w.id==id)i=j});
  var w=W[i],nx=W[(i+1)%W.length],n=0;lbList=[];
@@ -74,6 +84,7 @@ function story(id){
  '<div class="nx"><button class="btn sm" id="bk2">&#8592; ALL WEDDINGS</button><button class="nxw" data-id="'+esc(nx.id)+'"><span class="sm" style="color:var(--yel)">NEXT WEDDING</span><h3>'+esc(nx.name1)+' &amp; '+esc(nx.name2)+' &#8594;</h3></button></div>';
  $("bk").onclick=$("bk2").onclick=function(){location.hash="all"};
  document.querySelector(".nxw").onclick=function(e){location.hash=e.currentTarget.dataset.id};
+ fixRib();
  document.querySelectorAll(".seg.lit").forEach(function(s){s.onclick=function(e){e.preventDefault();$(w.id+"-"+s.dataset.go).scrollIntoView()}});
  document.querySelectorAll(".fr").forEach(function(f){f.onclick=function(){openLb(+f.dataset.n)};io.observe(f)});
 }
