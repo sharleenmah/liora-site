@@ -63,6 +63,7 @@
         S.favs = new Set(j.favs);
         S.email = j.email;
         S.review = j.review && j.review.link ? j.review : null;
+        if (j.book && j.book.enabled) { var bb = $("#btnBook"); bb.hidden = false; bb.href = "/g/" + gid + "/book"; bb.textContent = j.book.status ? "Your photobook" : "Create a photobook"; }
         S.expiresAt = j.expiresAt;
         setup(j);
         show("#app");
