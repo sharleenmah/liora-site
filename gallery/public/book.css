@@ -255,3 +255,8 @@
 .lay.pg .g{background:#e4dfd0;border:1px solid #cfc9b8}
 .slot .scl{position:absolute;width:14px;height:14px;background:#F4C430;border:2px solid #1b1b1d;border-radius:50%;z-index:9;touch-action:none}
 .slot .scl.a{left:5px;top:5px;cursor:nwse-resize}.slot .scl.b{right:5px;top:5px;cursor:nesw-resize}.slot .scl.c{left:5px;bottom:5px;cursor:nesw-resize}.slot .scl.d{right:5px;bottom:5px;cursor:nwse-resize}
+
+.slot.adjusting{overflow:visible!important}
+.slot .ghost{position:absolute;opacity:.4;pointer-events:none;z-index:0;filter:saturate(.7)}
+.slot.adjusting>img:not(.ghost){z-index:1}
+.slot .mv{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(30,30,32,.5);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:8;box-shadow:0 0 0 1px rgba(255,255,255,.25)}

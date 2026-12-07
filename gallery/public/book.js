@@ -128,6 +128,17 @@
     im.style.cssText = "position:absolute;max-width:none;width:" + wp + "%;height:" + hp + "%;left:" + (-(wp - 100) * x / 100) + "%;top:" + (-(hp - 100) * y / 100) + "%";
     return im;
   }
+  // while a photo is being adjusted: show the part that is cropped away (faded), and a centre move handle
+  function ghostify(slot) {
+    if (!slot || !slot.classList.contains("adjusting")) return;
+    $$(".ghost", slot).forEach(function (g) { g.remove(); });
+    var im = slot.querySelector("img:not(.ghost)"); if (!im) return;
+    var wp = parseFloat(im.style.width), hp = parseFloat(im.style.height), l = parseFloat(im.style.left), t = parseFloat(im.style.top);
+    var f = function (v) { return Math.max(0, Math.round(v * 100) / 100) + "%"; };
+    im.style.clipPath = "inset(" + f(-t / hp * 100) + " " + f(100 - (100 - l) / wp * 100) + " " + f(100 - (100 - t) / hp * 100) + " " + f(-l / wp * 100) + ")";
+    var g = im.cloneNode(); g.className = "ghost"; g.style.clipPath = ""; im.parentNode.insertBefore(g, im);
+    if (!slot.querySelector(".mv")) slot.insertAdjacentHTML("beforeend", '<div class="mv" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></div>');
+  }
   function getPos(key) { return key === "cover" ? S.book.cover.pos : (S.book.spreads[S.sel].pos || [])[+key] || null; }
   function setPos(key, v) {
     if (key === "cover") { S.book.cover.pos = v; return; }
@@ -154,7 +165,7 @@
         if (opts.edit) {
           var adjOn = S.adj === String(k);
           d.draggable = !adjOn; if (adjOn) d.classList.add("adjusting");
-          d.insertAdjacentHTML("beforeend", slotButtons(k) + (adjOn ? '<i class="scl a" data-s="tl"></i><i class="scl b" data-s="tr"></i><i class="scl c" data-s="bl"></i><i class="scl d" data-s="br"></i>' : ""));
+          d.insertAdjacentHTML("beforeend", slotButtons(k) + (adjOn ? '<i class="scl a" data-s="tl"></i><i class="scl b" data-s="tr"></i><i class="scl c" data-s="bl"></i><i class="scl d" data-s="br"></i>' : "")); if (adjOn) ghostify(d);
         }
       }
       el.appendChild(d);
@@ -197,7 +208,7 @@
       slot.style.cssText = "left:" + box[0] + "%;top:" + box[1] + "%;width:" + box[2] + "%;height:" + box[3] + "%";
       if (c.photo && S.by[c.photo]) {
         slot.appendChild(fitImg(c.photo, (box[2] * pageAR()) / box[3], c.pos, kind));
-        if (opts.edit) { var adjOn = S.adj === "cover"; slot.draggable = !adjOn; if (adjOn) slot.classList.add("adjusting"); slot.insertAdjacentHTML("beforeend", slotButtons("cover")); }
+        if (opts.edit) { var adjOn = S.adj === "cover"; slot.draggable = !adjOn; if (adjOn) slot.classList.add("adjusting"); slot.insertAdjacentHTML("beforeend", slotButtons("cover") + (adjOn ? '<i class="scl a"></i><i class="scl b"></i><i class="scl c"></i><i class="scl d"></i>' : "")); if (adjOn) ghostify(slot); }
       }
       el.appendChild(slot);
     }
@@ -487,7 +498,7 @@
       var sar = r.width / r.height, ar = p.w / p.h, wp = Math.max(1, ar / sar) * z * 100, hp = wp * sar / ar;
       return { r: r, ovX: (wp - 100) / 100 * r.width, ovY: (hp - 100) / 100 * r.height, pos: { x: pos.x != null ? pos.x : 50, y: pos.y != null ? pos.y : 50, z: z } };
     }
-    function paint(slot, key, pos) { var old = slot.querySelector("img"); if (!old) return; var n = fitImg(getSlot(key), slot.getBoundingClientRect().width / slot.getBoundingClientRect().height, pos, old.src.split("/").slice(-2, -1)[0] === "t" ? "t" : "p"); n.src = old.src; old.replaceWith(n); }
+    function paint(slot, key, pos) { var old = slot.querySelector("img:not(.ghost)"); if (!old) return; var n = fitImg(getSlot(key), slot.getBoundingClientRect().width / slot.getBoundingClientRect().height, pos, old.src.split("/").slice(-2, -1)[0] === "t" ? "t" : "p"); n.src = old.src; old.replaceWith(n); ghostify(slot); }
     canvas.addEventListener("pointerdown", function (e) {
       var slot = e.target.closest(".slot.adjusting"); if (!slot || e.target.closest("button")) return;
       pts[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -526,7 +537,7 @@
     z = Math.max(1, Math.min(3, z)); var p = getPos(key) || {};
     setPos(key, { x: p.x != null ? p.x : 50, y: p.y != null ? p.y : 50, z: Math.round(z * 100) / 100 });
     var slot = $('#canvas .slot[data-k="' + key + '"]');
-    if (slot) { var old = slot.querySelector("img"); var n = fitImg(getSlot(key), slot.getBoundingClientRect().width / slot.getBoundingClientRect().height, getPos(key), "p"); n.src = old.src; old.replaceWith(n); }
+    if (slot) { var old = slot.querySelector("img:not(.ghost)"); var n = fitImg(getSlot(key), slot.getBoundingClientRect().width / slot.getBoundingClientRect().height, getPos(key), "p"); n.src = old.src; old.replaceWith(n); ghostify(slot); }
     var zr = $("#adjZoom"); if (zr && +zr.value !== Math.round(z * 100)) zr.value = Math.round(z * 100);
     refreshStripItem(); queueSave();
   }
