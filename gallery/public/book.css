@@ -292,3 +292,8 @@
 .allpGrid .si{cursor:pointer}.allpGrid .si{flex:none;width:auto;min-width:0}.allpGrid .si .m{width:100%!important;max-width:none!important;height:auto!important}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .allpGrid .si{opacity:1}.allpGrid .si:hover .m{outline-color:var(--yel)}
+
+/* Cover overlays (shading, rule, mark) must not swallow hover/clicks meant for the cover photo's Adjust / Remove buttons */
+.cv .shade,.cv .shade2,.cv .rule,.cv .mark{pointer-events:none}
+.cv .ttl{pointer-events:none}
+.cv .ttl b,.cv .ttl i{pointer-events:auto}
