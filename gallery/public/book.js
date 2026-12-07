@@ -38,6 +38,15 @@
   var COLOR_STYLES = { framed: 1, split: 1, small: 1, type: 1 };
   var noPhotoCover = function () { return S.book.cover.style === "type"; };
   var SIZES = { square: { n: "Square 8 × 8 in", w: 8, h: 8 }, portrait: { n: "Portrait 8 × 10 in", w: 8, h: 10 }, landscape: { n: "Landscape 10 × 8 in", w: 10, h: 8 } };
+  // PRICING: fill in Colorland's print price for each size (base = price at BASE_PAGES pages, matte/satin the same).
+  // Clients see ONE all-in price with "free UK delivery". The £8 delivery and £20 commission are added inside it.
+  var PRICING = { BASE_PAGES: 28, EXTRA_PAGE: 0.75, DELIVERY: 8, COMMISSION: 20, base: { square: null, portrait: null, landscape: null } };
+  function bookPrice(b) {
+    var base = PRICING.base[b.size]; if (base == null) return null;
+    var pages = b.spreads.length * 2, print = base + Math.max(0, pages - PRICING.BASE_PAGES) * PRICING.EXTRA_PAGE;
+    return { print: print, delivery: PRICING.DELIVERY, fee: PRICING.COMMISSION, total: print + PRICING.DELIVERY + PRICING.COMMISSION };
+  }
+  function gbp(n) { return "£" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ""); }
 
   var S = { photos: [], by: {}, favs: new Set(), set: { enabled: true, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" }, book: null, sel: -1, pick: null, adj: null, tab: "design", filter: "all", status: "", order: null, email: "", client: "", title: "" };
   var toastT, saveT, saveSeq = 0;
@@ -230,7 +239,8 @@
     var b = S.book, pages = b.spreads.length * 2, used = usedCount(), st = S.set;
     var pOk = pages >= st.minPages && pages <= st.maxPages;
     $("#bkStat").innerHTML = '<span class="chip2 ' + (pOk ? "ok" : "bad") + '">' + pages + " pages (" + st.minPages + "–" + st.maxPages + ")</span>" +
-      '<span class="chip2 ' + (used > st.maxPhotos ? "bad" : "ok") + '">' + used + " / " + st.maxPhotos + " photos</span>";
+      '<span class="chip2 ' + (used > st.maxPhotos ? "bad" : "ok") + '">' + used + " / " + st.maxPhotos + " photos</span>" +
+      (function () { var p = bookPrice(b); return p ? '<span class="chip2 ok">' + gbp(p.total) + (ADMIN ? " (print " + gbp(p.print) + " + delivery " + gbp(p.delivery) + " + fee " + gbp(p.fee) + ")" : " · free UK delivery") + "</span>" : ""; })();
     if (ADMIN) return;
     var m = $("#sbMsg"), btn = $("#bSubmit"), empty = emptyCount();
     var text = "", bad = false;
@@ -595,7 +605,7 @@
     var modal = $("#submitModal");
     $("#bSubmit").onclick = function () {
       var empty = emptyCount(), b = S.book;
-      $("#smSummary").textContent = b.spreads.length * 2 + " pages with " + usedCount() + " photos (" + SIZES[b.size].n + ").";
+      $("#smSummary").textContent = b.spreads.length * 2 + " pages with " + usedCount() + " photos (" + SIZES[b.size].n + ")." + (function () { var p = bookPrice(b); return p ? " Price: " + gbp(p.total) + " with free UK delivery (about 7 working days)." : ""; })();
       $("#smNote").textContent = (empty ? empty + " photo spot" + (empty === 1 ? " is" : "s are") + " still empty. " : "") + (S.set.note ? S.set.note + " " : "") + "Nothing is charged yet: I'll check your design and send you an invoice.";
       $("#smName").value = $("#smName").value || S.client; $("#smEmail").value = $("#smEmail").value || S.email; $("#smErr").textContent = "";
       modal.hidden = false;
