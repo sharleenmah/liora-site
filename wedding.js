@@ -30,20 +30,20 @@ function chips(w){var p=parts(w);return'<div class="chips">'+(p.length==PARTS.le
 function photosOf(w,k){return(w[k+"_photos"]||[]).filter(function(p){return p&&p.img})}
 
 function ribbon(w){
- var S=9,E=24,pct=function(h){return(h-S)/(E-S)*100};
+ var S=9,E=24,pct=function(h){return(h-S)/(E-S)*100},tm=function(p){return(w.times&&w.times[p.k])||[p.from,p.to]};
  return'<div class="rib"><div class="base"></div>'+PARTS.map(function(p,i){var on=w[p.k];
-  return'<a class="seg'+(on?" lit":"")+'" '+(on?'href="#'+w.id+'" data-go="'+p.k+'"':'aria-hidden="true"')+' style="left:'+pct(p.from).toFixed(2)+'%;width:'+(pct(p.to)-pct(p.from)).toFixed(2)+'%;animation-delay:'+(.2+i*.15)+'s" title="'+p.name+'"><span>'+(p.short||p.name)+'</span></a>'}).join("")+'</div>'+
+  return'<a class="seg'+(on?" lit":"")+'" '+(on?'href="#'+w.id+'" data-go="'+p.k+'"':'aria-hidden="true"')+' style="left:'+pct(tm(p)[0]).toFixed(2)+'%;width:'+(pct(tm(p)[1])-pct(tm(p)[0])).toFixed(2)+'%;animation-delay:'+(.2+i*.15)+'s" title="'+p.name+'"><span>'+(p.short||p.name)+'</span></a>'}).join("")+'</div>'+
  '<div class="hrs"><span>Morning</span><span>Afternoon</span><span>Evening</span><span>Midnight</span></div>'+
  '<div class="key">'+PARTS.map(function(p){return'<span class="'+(w[p.k]?"":"off")+'"><i></i><b>'+p.name+'</b></span>'}).join("")+'</div>';
 }
 
 function drawIndex(){
- $("idx").innerHTML=W.map(function(w,i){return'<li class="wr" tabindex="0" role="link" data-i="'+i+'"><h2>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h2>'+chips(w)+'<span class="when sm">'+esc(dl(w))+' <span class="arr">&#8594;</span></span><span class="mp">'+ph(w.cover,i,"")+'</span></li>'}).join("");
+ $("idx").innerHTML=W.map(function(w,i){return'<li class="wr" tabindex="0" role="link" data-i="'+i+'"><h2>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h2>'+chips(w)+'<span class="when sm">'+esc(dl(w))+' <span class="arr">&#8594;</span></span><span class="mp">'+ph(w.mobile||w.cover,i,"")+'</span></li>'}).join("");
  var mid=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("act",e.isIntersecting)})},{rootMargin:"-49% 0px -49% 0px"});
  var pv=$("pv");
  document.querySelectorAll(".wr").forEach(function(r){
   var w=W[r.dataset.i];mid.observe(r);
-  r.addEventListener("mouseenter",function(){pv.innerHTML=ph(w.cover,+r.dataset.i,w.name1+" & "+w.name2);pv.classList.add("on")});
+  r.addEventListener("mouseenter",function(){pv.innerHTML=ph(w.hover||w.cover,+r.dataset.i,w.name1+" & "+w.name2);pv.classList.add("on")});
   r.addEventListener("mouseleave",function(){pv.classList.remove("on")});
   r.addEventListener("mousemove",function(e){pv.style.left=e.clientX+"px";pv.style.top=e.clientY+"px"});
   r.addEventListener("click",function(){pv.classList.remove("on");location.hash=w.id});

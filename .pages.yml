@@ -322,7 +322,19 @@ content:
             label: "Location (e.g. London)"
           - name: cover
             type: image
-            label: "Cover photo"
+            label: "Header photo (top of the wedding page, desktop and mobile)"
+            options:
+              media: images
+              extensions: [jpg, jpeg, png, webp]
+          - name: hover
+            type: image
+            label: "Hover photo (desktop list)"
+            options:
+              media: images
+              extensions: [jpg, jpeg, png, webp]
+          - name: mobile
+            type: image
+            label: "Landscape photo (mobile list)"
             options:
               media: images
               extensions: [jpg, jpeg, png, webp]

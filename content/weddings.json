@@ -26,7 +26,9 @@
       "ceremony_photos": [],
       "couple_photos": [],
       "group_photos": [],
-      "reception_photos": []
+      "reception_photos": [],
+      "hover": "",
+      "mobile": ""
     },
     {
       "id": "ayo-taboka",
@@ -51,7 +53,27 @@
       "ceremony_photos": [],
       "couple_photos": [],
       "group_photos": [],
-      "reception_photos": []
+      "reception_photos": [],
+      "hover": "",
+      "mobile": "",
+      "times": {
+        "prep": [
+          12,
+          15.5
+        ],
+        "couple": [
+          15.7,
+          16.6
+        ],
+        "ceremony": [
+          17,
+          22.3
+        ],
+        "group": [
+          22.5,
+          23.5
+        ]
+      }
     },
     {
       "id": "clare-eliot",
@@ -76,7 +98,9 @@
       "ceremony_photos": [],
       "couple_photos": [],
       "group_photos": [],
-      "reception_photos": []
+      "reception_photos": [],
+      "hover": "",
+      "mobile": ""
     },
     {
       "id": "goodness-mercy",
@@ -101,7 +125,9 @@
       "ceremony_photos": [],
       "couple_photos": [],
       "group_photos": [],
-      "reception_photos": []
+      "reception_photos": [],
+      "hover": "",
+      "mobile": ""
     }
   ]
 }
