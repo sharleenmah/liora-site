@@ -17,7 +17,7 @@ var CAM='<svg viewBox="0 0 48 48"><path d="M6 15h8l3-5h14l3 5h8v22H6z"/><circle 
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var byK=function(k){return PARTS.filter(function(p){return p.k==k})[0]};
-var W=[],lbList=[],lbI=0,io;
+var W=[],lbList=[],lbI=0,io,RATIO={};
 
 function tone(i){var a=["#5b4a2a","#6a5a48","#4d3b33","#3e4048"][i%4];return"linear-gradient(140deg,"+a+" 10%,#1f1e22 75%)"}
 function ph(src,i,label,alt){
@@ -51,12 +51,22 @@ function drawIndex(){
  });
 }
 
+function probe(w,cb){
+ var srcs=[];PARTS.forEach(function(p){photosOf(w,p.k).forEach(function(x){if(!RATIO[x.img])srcs.push(x.img)})});
+ if(!srcs.length)return cb();
+ var left=srcs.length,done=false,fin=function(){if(!done){done=true;cb()}};
+ setTimeout(fin,4000);
+ srcs.forEach(function(u){var im=new Image();im.onload=function(){RATIO[u]=im.naturalWidth/im.naturalHeight;if(--left==0)fin()};im.onerror=function(){if(--left==0)fin()};im.src=u});
+}
 function story(id){
  var i=0;W.forEach(function(w,j){if(w.id==id)i=j});
  var w=W[i],nx=W[(i+1)%W.length],n=0;lbList=[];
  var chs=parts(w).map(function(p,pi){
   var real=photosOf(w,p.k),items=real.length?real.map(function(x){return{src:x.img,hd:x.hd||x.img,l:x.caption||p.name}}):PLACE[p.k].map(function(l){return{src:"",hd:"",l:l}});var sz=sizes(items.length);items.forEach(function(it,j){it.sz=sz[j]});
-  return'<section class="ch" id="'+w.id+"-"+p.k+'"><div class="chs"><span class="sm">'+p.name.toUpperCase()+'</span><h2>'+p.title+'</h2><p>'+esc(w[p.k+"_note"]||p.text)+'</p></div><div class="ph-grid">'+items.map(function(s){n++;lbList.push({w:w,src:s.hd,i:n,l:s.l,ar:AR[s.sz]});return'<button class="fr '+s.sz+'" data-n="'+(lbList.length-1)+'" aria-label="Enlarge '+esc(s.l)+' photo">'+ph(s.src,n,s.l)+'</button>'}).join("")+'</div></section>'}).join("");
+  var body;
+  if(real.length){body='<div class="ph-grid just">'+items.map(function(s){n++;lbList.push({w:w,src:s.hd,i:n,l:s.l,ar:.8});var r=RATIO[s.src]||1.5;return'<button class="fr" style="--r:'+r.toFixed(3)+'" data-n="'+(lbList.length-1)+'" aria-label="Enlarge '+esc(s.l)+' photo">'+ph(s.src,n,s.l)+'</button>'}).join("")+'</div>'}
+  else{body='<div class="ph-grid">'+items.map(function(s){n++;lbList.push({w:w,src:s.hd,i:n,l:s.l,ar:AR[s.sz]});return'<button class="fr '+s.sz+'" data-n="'+(lbList.length-1)+'" aria-label="Enlarge '+esc(s.l)+' photo">'+ph(s.src,n,s.l)+'</button>'}).join("")+'</div>'}
+  return'<section class="ch" id="'+w.id+"-"+p.k+'"><div class="chs"><span class="sm">'+p.name.toUpperCase()+'</span><h2>'+p.title+'</h2><p>'+esc(w[p.k+"_note"]||p.text)+'</p></div>'+body+'</section>'}).join("");
  $("story").innerHTML='<button class="back sm" id="bk">&#8592; ALL WEDDINGS</button>'+
  '<div class="cover">'+ph(w.cover,i,"")+'<div class="ct"><p class="sm">'+esc(dl(w))+'</p><h1>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h1></div></div>'+
  '<div class="intro"><p>'+esc(w.story)+'</p><div class="covered"><h3>WHAT I COVERED</h3>'+ribbon(w)+'</div></div>'+chs+
@@ -76,7 +86,7 @@ function step(d){lbI=(lbI+d+lbList.length)%lbList.length;drawLb()}
 function route(){
  var h=location.hash.slice(1),hit=W.some(function(w){return w.id==h});
  $("all").classList.toggle("on",!hit);$("story").classList.toggle("on",hit);
- if(hit)story(h);scrollTo(0,0);
+ if(hit){var w=W.filter(function(x){return x.id==h})[0];probe(w,function(){if(location.hash.slice(1)==h){story(h);scrollTo(0,0)}})}else scrollTo(0,0);
 }
 
 io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
