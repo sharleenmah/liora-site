@@ -2,24 +2,24 @@
   {
     "name": "Portrait Photography",
     "slug": "portrait",
-    "from": "£100",
+    "from": "£150",
     "intro": "My portrait photography is all about authenticity. Whether you need professional headshots, creative editorial portraits or personal images for a special moment, I create a relaxed environment where your personality can shine through. Each session is tailored to your style, from bold and creative to soft and natural.\n\nThese packages are for shoots on location. For studio shoots, see Studio Portrait Photography below.",
     "packages": [
       {
         "name": "Basic",
-        "price": "£100",
+        "price": "£150",
         "best_for": "Headshots, profile photos and quick personal shoots",
         "details": "1 hour\n10 edited photos\n1 location"
       },
       {
         "name": "Standard",
-        "price": "£150",
+        "price": "£250",
         "best_for": "Personal branding, couples and creative portraits",
         "details": "2 hours\n20 edited photos\nUp to 2 locations in the same city"
       },
       {
         "name": "Premium",
-        "price": "£200",
+        "price": "£350",
         "best_for": "Editorial shoots, families and full brand content days",
         "details": "3 hours\n30 edited photos\nUnlimited locations in the same city"
       }
@@ -31,24 +31,30 @@
   {
     "name": "Studio Portrait Photography",
     "slug": "studio",
-    "from": "£200",
+    "from": "£125",
     "intro": "A professional photography studio gives you clean backdrops, controlled lighting and a polished, editorial finish. Studio sessions are ideal for headshots, personal branding, couples and creative portraits, whatever the weather.\n\nStudio hire is included in every studio package.",
     "packages": [
       {
+        "name": "Express Headshot",
+        "price": "£125",
+        "best_for": "Quick headshots for LinkedIn, CVs and profiles",
+        "details": "30 minutes\n5–8 retouched photos\nClean white studio backdrop\nPhotography studio, hire included"
+      },
+      {
         "name": "Basic",
-        "price": "£200",
+        "price": "£235",
         "best_for": "Headshots and profile photos",
         "details": "1 hour\n10 edited photos\nPhotography studio, hire included"
       },
       {
         "name": "Standard",
-        "price": "£250",
+        "price": "£365",
         "best_for": "Personal branding, couples and creative portraits",
         "details": "2 hours\n20 edited photos\nPhotography studio, hire included"
       },
       {
         "name": "Premium",
-        "price": "£300",
+        "price": "£495",
         "best_for": "Editorial shoots and full brand content days",
         "details": "3 hours\n30 edited photos\nPhotography studio, hire included"
       }
@@ -107,36 +113,36 @@
   {
     "name": "Wedding Photography",
     "slug": "wedding",
-    "from": "£300",
+    "from": "£350",
     "intro": "Your wedding day is full of moments you’ll want to relive: the nerves before the ceremony, the quiet glances, the dance floor at midnight. I capture it all with elegant, candid coverage and professional editing, so you can be fully present on the day. Coverage is available in the UK and abroad.",
     "packages": [
       {
         "name": "Engagement Shoots",
-        "price": "£300",
+        "price": "£350",
         "best_for": "Engagements and pre-wedding shoots",
         "details": "Up to 2 hours · 20 edited photos · 1 location\nHalf day · 30 edited photos · 2 locations\nHalf day · 50 edited photos · unlimited locations\n2-hour studio shoot · 25 edited photos\n3-hour studio shoot · 40 edited photos"
       },
       {
         "name": "Civil, Elopement & Registry",
-        "price": "£450",
+        "price": "£500",
         "best_for": "Intimate ceremonies",
-        "details": "Half day · 50 edited photos · 1 location\nHalf day · 75 edited photos · up to 2 locations\nHalf day · 120 edited photos · unlimited locations\nHalf day · 150 edited photos · unlimited locations"
+        "details": "Half day · 50 edited photos · 1 location\nHalf day · 75 edited photos · up to 2 locations\nHalf day · 120 edited photos · unlimited locations\nHalf day · 150 edited photos · unlimited locations\nIncludes a couples portrait session"
       },
       {
         "name": "Domestic Weddings",
-        "price": "£650",
+        "price": "£750",
         "best_for": "Weddings across the UK",
-        "details": "Half day · 70 edited photos · up to 2 locations\nHalf day · 100 edited photos · unlimited locations\nFull day · 150 edited photos · up to 3 locations + hardcover photo book\nFull day · 250 edited photos · unlimited locations + hardcover photo book"
+        "details": "Half day · 70 edited photos · up to 2 locations\nHalf day · 100 edited photos · unlimited locations\nFull day · quoted on request · 150 or 250 edited photos + hardcover photo book"
       },
       {
         "name": "International Weddings",
-        "price": "£1,250",
+        "price": "£1,950",
         "best_for": "Destination weddings",
         "details": "EU · full day · 150 edited photos · up to 3 locations\nEU · full day · 250 edited photos · unlimited locations\nOutside the EU · full day · 150 edited photos · up to 3 locations\nOutside the EU · full day · 250 edited photos · unlimited locations"
       }
     ],
     "included": "A planning call to map out your timeline, locations and must-have shots\nUp to 90 minutes of pre-ceremony coverage (not included for reception-only bookings)\nA sneak peek of edited images within 72 hours\nYour images delivered by a secure download link\nYour full gallery within 6 weeks\nA complimentary luxe hardcover photo book with full-day packages only, delivered within 4 weeks of your final images",
-    "addons": "Hardcover photo book: a luxe printed album for civil, elopement, registry and half-day packages",
+    "addons": "Second shooter (£450): a second photographer for extra angles and wider coverage of your day\nHardcover photo book: a luxe printed album for civil, elopement, registry and half-day packages",
     "notes": "Half-day coverage is 6 hours, usually pre-ceremony, ceremony and drinks reception, or the evening reception.\nFull-day coverage is 12 hours, including the 90 minutes of pre-ceremony coverage.\nFor weddings abroad, flights and accommodation are quoted separately. Extra days of coverage are charged at event photography rates.\nAll locations are within the same city unless agreed otherwise."
   },
   {
