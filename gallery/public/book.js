@@ -108,14 +108,14 @@
   /* ---------- book helpers ---------- */
   function specAR() { var z = sizeOf(S.book); return (2 * z.w) / z.h; }
   function pageAR() { var z = sizeOf(S.book); return z.w / z.h; }
-  function newSpread(layout) { var l = LBY[layout || "two-framed"]; return { layout: l.id, flip: false, bg: "cream", slots: l.s.map(function () { return null; }), pos: l.s.map(function () { return null; }), texts: (l.t || []).map(function () { return ""; }) }; }
+  function newSpread(layout) { var l = LBY[layout || "two-framed"]; return { layout: l.id, flip: false, bg: "cream", slots: l.s.map(function () { return null; }), pos: l.s.map(function () { return null; }), texts: (l.t || []).map(function () { return ""; }), ts: [], free: [] }; }
   function defaultBook() { return { size: "sq30", cover: { style: "full", color: "ivory", title: S.title, subtitle: "", photo: null, pos: null }, finish: "gloss", spreads: [] }; }
   function rects(sp) {
     var l = LAY(sp.layout);
     var fx = function (r) { return sp.flip ? [100 - r[0] - r[2], r[1], r[2], r[3]].concat(r.slice(4)) : r; };
     return { s: l.s.map(fx), t: (l.t || []).map(fx) };
   }
-  function normSpread(sp) { var l = LAY(sp.layout); while (sp.slots.length < l.s.length) sp.slots.push(null); sp.slots.length = l.s.length; var tl = (l.t || []).length; while (sp.texts.length < tl) sp.texts.push(""); sp.texts.length = tl; sp.pos = sp.pos || []; while (sp.pos.length < l.s.length) sp.pos.push(null); sp.pos.length = l.s.length; return sp; }
+  function normSpread(sp) { var l = LAY(sp.layout); while (sp.slots.length < l.s.length) sp.slots.push(null); sp.slots.length = l.s.length; var tl = (l.t || []).length; while (sp.texts.length < tl) sp.texts.push(""); sp.texts.length = tl; sp.pos = sp.pos || []; while (sp.pos.length < l.s.length) sp.pos.push(null); sp.pos.length = l.s.length; sp.ts = sp.ts || []; sp.free = sp.free || []; return sp; }
   function usedCount() { var b = S.book; return (b.cover.photo && !noPhotoCover() ? 1 : 0) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(Boolean).length; }, 0); }
   function emptyCount() { var b = S.book; return (b.cover.photo || noPhotoCover() ? 0 : 1) + b.spreads.reduce(function (n, s) { return n + s.slots.filter(function (x) { return !x; }).length; }, 0); }
   function usedSet() { var u = {}, b = S.book; if (b.cover.photo && !noPhotoCover()) u[b.cover.photo] = 1; b.spreads.forEach(function (s) { s.slots.forEach(function (x) { if (x) u[x] = 1; }); }); return u; }
@@ -155,7 +155,6 @@
     opts = opts || {};
     var R = rects(sp), el = document.createElement("div"), ar = specAR();
     el.className = "sp2 " + sp.bg + (opts.edit ? " edit" : "");
-    if (sp.font || sp.tc) el.style.cssText = tstyle(sp);
     R.s.forEach(function (r, k) {
       var id = sp.slots[k], d = document.createElement("div");
       d.className = "slot " + (id ? "filled" : "empty");
@@ -175,13 +174,27 @@
     R.t.forEach(function (r, j) {
       var d = document.createElement("div");
       d.className = "txt " + r[4] + (r[5] === "c" ? " c" : "");
-      d.style.cssText = "left:" + r[0] + "%;top:" + r[1] + "%;width:" + r[2] + "%;height:" + r[3] + "%";
+      d.style.cssText = "left:" + r[0] + "%;top:" + r[1] + "%;width:" + r[2] + "%;height:" + r[3] + "%;" + tstyle(tsOf(sp, j));
+      if (opts.edit && S.tsel && S.tsel.k === "t" && S.tsel.j === j) d.classList.add("tsel");
       var v = sp.texts[j] || "";
       if (opts.edit) {
         var ta = document.createElement("textarea");
         ta.value = v; ta.dataset.j = j; ta.placeholder = r[4] === "xl" ? "Add a title or quote" : "Add a caption";
         ta.rows = 1; d.appendChild(ta);
       } else if (v) { d.innerHTML = '<div class="t">' + esc(v) + "</div>"; }
+      el.appendChild(d);
+    });
+    (sp.free || []).forEach(function (f, j) {
+      var d = document.createElement("div");
+      d.className = "txt md free" + (f.align === "c" ? " c" : "");
+      d.style.cssText = "left:" + f.x + "%;top:" + f.y + "%;width:" + f.w + "%;height:" + f.h + "%;" + tstyle(f);
+      if (opts.edit) {
+        if (S.tsel && S.tsel.k === "f" && S.tsel.j === j) d.classList.add("tsel");
+        var ta = document.createElement("textarea");
+        ta.value = f.text || ""; ta.dataset.f = j; ta.placeholder = "Type here"; ta.rows = 1; d.appendChild(ta);
+        d.insertAdjacentHTML("beforeend", '<i class="fmv" data-fa="mv" title="Drag to move">&#10021;</i><i class="frs" data-fa="rs" title="Drag to resize">&#8690;</i><i class="frm" data-fa="rm" title="Delete text box">&times;</i>');
+      } else if (f.text) { d.innerHTML = '<div class="t">' + esc(f.text) + "</div>"; }
+      else return;
       el.appendChild(d);
     });
     return el;
@@ -203,10 +216,16 @@
   ];
   var FBY = {}; FONTS.forEach(function (f) { FBY[f[0]] = f; });
   var TCOLS = [["", "Automatic"], ["#1a1a1a", "Black"], ["#4a4a4a", "Charcoal"], ["#8a8a8a", "Grey"], ["#c9a227", "Gold"], ["#b5651d", "Copper"], ["#c0392b", "Red"], ["#7a1f2b", "Burgundy"], ["#e29bb0", "Pink"], ["#1f3a5f", "Navy"], ["#5b9bd5", "Sky blue"], ["#2f5d3a", "Forest"]], TWHITE = ["#ffffff", "White"];
-  function tstyle(o) { var f = FBY[o && o.font] || FBY[""], s = ""; if (o && o.font) s += "--tf:" + f[2].replace(/"/g, "'") + ";--tw:" + f[3] + ";"; if (o && o.tc) s += "--tc:" + o.tc + ";"; return s; }
+  function tstyle(o) { var f = FBY[o && o.font] || FBY[""], s = ""; if (o && o.font) s += "--tf:" + f[2].replace(/"/g, "'") + ";--tw:" + f[3] + ";"; if (o && o.tc) s += "--tc:" + o.tc + ";"; if (o && o.sz && o.sz !== 1) s += "--ts:" + o.sz + ";"; return s; }
+  function tsOf(sp, j) { return Object.assign({ font: sp.font, tc: sp.tc }, sp.ts && sp.ts[j]); }
+  function coverTS(c, w) { return Object.assign({ font: c.font, tc: c.tc }, c.ts && c.ts[w]); }
   function fontOpts() { return FONTS.map(function (f) { return '<option value="' + f[0] + '" style="font-family:' + f[2].replace(/"/g, "'") + '">' + f[4] + "</option>"; }).join(""); }
   function drawTc(box, cur, pages) { box.innerHTML = (pages ? TCOLS.concat([TWHITE]) : TCOLS).map(function (c) { return '<button type="button" class="sw' + ((cur || "") === c[0] ? " on" : "") + (c[0] ? "" : " auto") + '" data-tc="' + c[0] + '" title="' + c[1] + '" style="' + (c[0] ? "background:" + c[0] : "") + '">' + (c[0] ? "" : "A") + "</button>"; }).join(""); }
-  function fontNote(o) { var f = FBY[o.font], c = TCOLS.concat([TWHITE]).filter(function (x) { return x[0] && x[0] === o.tc; })[0]; return (f && o.font ? " [" + f[1] + "]" : "") + (c ? " [" + c[1] + " text]" : ""); }
+  function spreadTexts(s) {
+    var out = s.texts.map(function (t, i) { return t ? "&ldquo;" + esc(t) + "&rdquo;" + fontNote(tsOf(s, i)) : ""; }).concat((s.free || []).map(function (f) { return f.text ? "&ldquo;" + esc(f.text) + "&rdquo; (text box)" + fontNote(f) : ""; })).filter(Boolean);
+    return out.length ? "<br>" + out.join("<br>") : "";
+  }
+  function fontNote(o) { var f = FBY[o.font], c = TCOLS.concat([TWHITE]).filter(function (x) { return x[0] && x[0] === o.tc; })[0]; return (f && o.font ? " [" + f[1] + "]" : "") + (o.sz && o.sz !== 1 ? " [" + Math.round(o.sz * 100) + "%]" : "") + (c ? " [" + c[1] + " text]" : ""); }
   function lum(hex) { var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
   // Back cover: solid colour with the small LIORA Creative Studio logo, black or white depending on the colour
   function renderBack() {
@@ -239,7 +258,8 @@
     if (st === "line") el.insertAdjacentHTML("beforeend", '<div class="shade"></div><div class="rule"></div>');
     if (st === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
     if (st === "type") el.insertAdjacentHTML("beforeend", '<div class="orn"></div>');
-    el.insertAdjacentHTML("beforeend", '<div class="ttl" style="' + tstyle(c) + (c.tc ? "color:" + c.tc + ";" : "") + '"><b style="' + (c.tc ? "color:" + c.tc : "") + '">' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? '<i style="' + (c.tc ? "color:" + c.tc : "") + '">' + esc(c.subtitle) + "</i>" : "") + "</div>");
+    var ct = coverTS(c, "t"), cs = coverTS(c, "s");
+    el.insertAdjacentHTML("beforeend", '<div class="ttl"><b style="' + tstyle(ct) + (ct.tc ? "color:" + ct.tc + ";" : "") + '">' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? '<i style="' + tstyle(cs) + (cs.tc ? "color:" + cs.tc + ";" : "") + '">' + esc(c.subtitle) + "</i>" : "") + "</div>");
     if (opts.edit) el.classList.add("edit");
     return el;
   }
@@ -267,11 +287,47 @@
     if (!ADMIN) {
       $("#coverTools").hidden = S.sel >= 0;
       $("#spreadTools").hidden = S.sel < 0;
-      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; $("#covFont").value = b.cover.font || ""; drawTc($("#covTc"), b.cover.tc); drawSwatches(); }
+      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; drawSwatches(); }
       else drawLayoutPicker();
+      drawTxtBar();
     }
   }
 
+  // ---- per-text style bar: every text (cover title, subtitle, layout text, free text box) has its own font, size and colour ----
+  function tsTarget() {
+    var t = S.tsel, b = S.book;
+    if (S.sel < 0) { if (!t || (t.k !== "cT" && t.k !== "cS")) t = S.tsel = { k: "cT" }; return t; }
+    var sp = b.spreads[S.sel];
+    if (!t || (t.k !== "t" && t.k !== "f") || (t.k === "t" && t.j >= sp.texts.length) || (t.k === "f" && !sp.free[t.j])) return (S.tsel = null);
+    return t;
+  }
+  function tsGet(t) {
+    var b = S.book, sp = S.sel >= 0 ? b.spreads[S.sel] : null;
+    if (t.k === "cT") return coverTS(b.cover, "t"); if (t.k === "cS") return coverTS(b.cover, "s");
+    return t.k === "f" ? sp.free[t.j] : tsOf(sp, t.j);
+  }
+  function tsPatch(p) {
+    var t = tsTarget(); if (!t) return;
+    var b = S.book, sp = S.sel >= 0 ? b.spreads[S.sel] : null, o;
+    if (t.k === "cT" || t.k === "cS") { b.cover.ts = b.cover.ts || {}; var w = t.k === "cT" ? "t" : "s"; o = b.cover.ts[w] = b.cover.ts[w] || {}; }
+    else if (t.k === "f") o = sp.free[t.j];
+    else { sp.ts = sp.ts || []; o = sp.ts[t.j] = sp.ts[t.j] || {}; }
+    Object.assign(o, p); drawCanvas(); refreshStripItem(); queueSave();
+  }
+  function drawTxtBar() {
+    if (ADMIN) return;
+    var t = tsTarget(), bar = $("#txtBar");
+    bar.hidden = !t; $("#tbHint").hidden = !!t || S.sel < 0;
+    if (!t) return;
+    var s = tsGet(t), pages = S.sel >= 0;
+    $("#tbWhat").textContent = "Text style: " + (t.k === "cT" ? "cover title" : t.k === "cS" ? "cover subtitle" : t.k === "f" ? "text box" : "page text") + " (only this text changes)";
+    $("#tbFont").value = s.font || "";
+    $("#tbSize").value = Math.round((s.sz || 1) * 100); $("#tbSizeV").textContent = Math.round((s.sz || 1) * 100) + "%";
+    drawTc($("#tbTc"), s.tc, pages);
+    $("#tbHexBox").hidden = !pages;
+    if (pages) { $("#tbHex").value = /^#[0-9a-f]{6}$/i.test(s.tc || "") ? s.tc : "#1a1a1a"; $("#tbHexT").value = s.tc || ""; }
+    $("#tbDel").hidden = t.k !== "f";
+  }
   function drawSwatches() {
     var box = $("#covColors");
     box.innerHTML = Object.keys(PALETTE).map(function (k) { return '<button type="button" class="sw' + (S.book.cover.color === k ? " on" : "") + '" data-c="' + k + '" title="' + PALETTE[k][2] + '" style="background:' + PALETTE[k][0] + '"></button>'; }).join("");
@@ -305,25 +361,24 @@
       $("#layouts").innerHTML = h;
     }
     $$("#bgSeg button").forEach(function (b) { b.classList.toggle("on", sp && sp.bg === b.dataset.bg); });
-    if (sp) { $("#spFont").value = sp.font || ""; drawTc($("#spTc"), sp.tc, true); }
   }
   // put a single-page layout on the left or right page, keeping the other page's photos
   function sideItems(sp) {
-    var R = rects(sp), out = [{ slots: [], pos: [], texts: [] }, { slots: [], pos: [], texts: [] }];
+    var R = rects(sp), out = [{ slots: [], pos: [], texts: [], ts: [] }, { slots: [], pos: [], texts: [], ts: [] }];
     R.s.forEach(function (r, k) { var o = out[r[0] + r[2] / 2 < 50 ? 0 : 1]; o.slots.push(sp.slots[k] || null); o.pos.push((sp.pos && sp.pos[k]) || null); });
-    R.t.forEach(function (r, j) { out[r[0] + r[2] / 2 < 50 ? 0 : 1].texts.push(sp.texts[j] || ""); });
+    R.t.forEach(function (r, j) { var o = out[r[0] + r[2] / 2 < 50 ? 0 : 1]; o.texts.push(sp.texts[j] || ""); o.ts.push((sp.ts && sp.ts[j]) || null); });
     return out;
   }
   function applyPage(pid) {
     var sp = S.book.spreads[S.sel], side = S.layMode === "R" ? 1 : 0, cur = pageParts(sp), items = sideItems(sp);
     var ids = cur ? cur.slice() : ["1i", "1i"]; ids[side] = pid;
-    var slots = [], pos = [], texts = [];
+    var slots = [], pos = [], texts = [], tsn = [];
     [0, 1].forEach(function (i) {
       var L = PBY[ids[i]], keep = i !== side && cur, it = items[i], n = L.s.length, tn = (L.t || []).length, pool = it.slots.filter(Boolean);
       for (var k = 0; k < n; k++) { slots.push(keep ? it.slots[k] || null : (pool[k] || null)); pos.push(keep ? it.pos[k] || null : null); }
-      for (var j = 0; j < tn; j++) texts.push(it.texts[j] || "");
+      for (var j = 0; j < tn; j++) { texts.push(it.texts[j] || ""); tsn.push(it.ts[j] || null); }
     });
-    sp.layout = "pg:" + ids[0] + ":" + ids[1]; sp.flip = false; sp.slots = slots; sp.pos = pos; sp.texts = texts; S.adj = null;
+    sp.layout = "pg:" + ids[0] + ":" + ids[1]; sp.flip = false; sp.slots = slots; sp.pos = pos; sp.texts = texts; sp.ts = tsn; S.adj = null;
     changed();
   }
 
@@ -422,8 +477,34 @@
     });
     canvas.addEventListener("input", function (e) {
       var ta = e.target.closest("textarea"); if (!ta) return;
-      S.book.spreads[S.sel].texts[+ta.dataset.j] = ta.value; refreshStripItem(); queueSave();
+      var sp = S.book.spreads[S.sel];
+      if (ta.dataset.f !== undefined) sp.free[+ta.dataset.f].text = ta.value; else sp.texts[+ta.dataset.j] = ta.value;
+      refreshStripItem(); queueSave();
     });
+    canvas.addEventListener("focusin", function (e) {
+      var ta = e.target.closest && e.target.closest("textarea"); if (!ta || S.sel < 0) return;
+      S.tsel = ta.dataset.f !== undefined ? { k: "f", j: +ta.dataset.f } : { k: "t", j: +ta.dataset.j };
+      $$("#canvas .txt").forEach(function (t) { t.classList.remove("tsel"); }); ta.parentNode.classList.add("tsel");
+      drawTxtBar();
+    });
+    var fdrag = null;
+    canvas.addEventListener("pointerdown", function (e) {
+      var h = e.target.closest("[data-fa]"); if (!h) return;
+      var box = h.parentNode, sp = S.book.spreads[S.sel], ta = box.querySelector("textarea"), j = +ta.dataset.f, f = sp.free[j];
+      if (h.dataset.fa === "rm") { sp.free.splice(j, 1); S.tsel = null; changed(); return; }
+      e.preventDefault(); h.setPointerCapture(e.pointerId);
+      S.tsel = { k: "f", j: j };
+      fdrag = { a: h.dataset.fa, j: j, f: f, r: box.parentNode.getBoundingClientRect(), x: e.clientX, y: e.clientY, ox: f.x, oy: f.y, ow: f.w, oh: f.h, box: box };
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!fdrag) return;
+      var d = fdrag, dx = (e.clientX - d.x) / d.r.width * 100, dy = (e.clientY - d.y) / d.r.height * 100, f = d.f;
+      if (d.a === "mv") { f.x = Math.round(Math.min(100 - f.w, Math.max(0, d.ox + dx)) * 10) / 10; f.y = Math.round(Math.min(100 - f.h, Math.max(0, d.oy + dy)) * 10) / 10; }
+      else { f.w = Math.round(Math.min(100 - f.x, Math.max(8, d.ow + dx)) * 10) / 10; f.h = Math.round(Math.min(100 - f.y, Math.max(4, d.oh + dy)) * 10) / 10; }
+      d.box.style.left = f.x + "%"; d.box.style.top = f.y + "%"; d.box.style.width = f.w + "%"; d.box.style.height = f.h + "%";
+    });
+    function endFdrag() { if (!fdrag) return; fdrag = null; refreshStripItem(); queueSave(); drawCanvas(); }
+    canvas.addEventListener("pointerup", endFdrag); canvas.addEventListener("pointercancel", endFdrag);
     canvas.addEventListener("dragstart", function (e) {
       var slot = e.target.closest(".slot.filled"); if (!slot) return;
       e.dataTransfer.setData("text/plain", "sl:" + slot.dataset.k); e.dataTransfer.effectAllowed = "move";
@@ -448,13 +529,13 @@
     $("#layouts").addEventListener("click", function (e) {
       var l = e.target.closest(".lay"); if (!l) return;
       if (l.dataset.p) return applyPage(l.dataset.p);
-      var sp = S.book.spreads[S.sel], old = [], oldPos = [], oldT = sp.texts.slice();
+      var sp = S.book.spreads[S.sel], old = [], oldPos = [], oldT = sp.texts.slice(), oldTS = (sp.ts || []).slice();
       sp.slots.forEach(function (id, i) { if (id) { old.push(id); oldPos.push(null); } });
       sp.layout = l.dataset.l; var ll = LAY(sp.layout); S.adj = null;
       // keep the photos you already placed, in order, as far as the new layout has room
       sp.slots = ll.s.map(function (_, i) { return old[i] || null; });
       sp.pos = ll.s.map(function () { return null; });
-      sp.texts = (ll.t || []).map(function (_, i) { return oldT[i] || ""; });
+      sp.texts = (ll.t || []).map(function (_, i) { return oldT[i] || ""; }); sp.ts = (ll.t || []).map(function (_, i) { return oldTS[i] || null; });
       // photos that no longer fit simply go back to the tray
       changed();
     });
@@ -504,10 +585,20 @@
     $("#adjDone").onclick = function () { S.adj = null; drawCanvas(); };
     $("#covTitle").oninput = function () { S.book.cover.title = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $$(".fontSel").forEach(function (s) { s.innerHTML = fontOpts(); });
-    $("#covFont").onchange = function () { S.book.cover.font = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
-    $("#covTc").addEventListener("click", function (e) { var b = e.target.closest(".sw"); if (!b) return; S.book.cover.tc = b.dataset.tc; drawTc($("#covTc"), b.dataset.tc); drawCanvas(); refreshStripItem(); queueSave(); });
-    $("#spFont").onchange = function () { S.book.spreads[S.sel].font = this.value; changed(); };
-    $("#spTc").addEventListener("click", function (e) { var b = e.target.closest(".sw"); if (!b) return; S.book.spreads[S.sel].tc = b.dataset.tc; changed(); });
+    $("#tbFont").onchange = function () { tsPatch({ font: this.value }); drawTxtBar(); };
+    $("#tbSize").oninput = function () { $("#tbSizeV").textContent = this.value + "%"; tsPatch({ sz: +this.value / 100 }); };
+    $("#tbTc").addEventListener("click", function (e) { var x = e.target.closest(".sw"); if (!x) return; tsPatch({ tc: x.dataset.tc }); drawTxtBar(); });
+    $("#tbHex").oninput = function () { tsPatch({ tc: this.value.toLowerCase() }); $("#tbHexT").value = this.value.toLowerCase(); drawTc($("#tbTc"), this.value.toLowerCase(), true); };
+    $("#tbHexT").oninput = function () { var v = this.value.trim(); if (v && v[0] !== "#") v = "#" + v; if (/^#[0-9a-f]{6}$/i.test(v)) { $("#tbHex").value = v; tsPatch({ tc: v.toLowerCase() }); drawTc($("#tbTc"), v.toLowerCase(), true); } };
+    $("#tbReset").onclick = function () { var t = tsTarget(); if (!t) return; tsPatch({ font: "", tc: "", sz: 1 }); drawTxtBar(); };
+    $("#tbDel").onclick = function () { var t = tsTarget(); if (!t || t.k !== "f") return; S.book.spreads[S.sel].free.splice(t.j, 1); S.tsel = null; changed(); };
+    $("#bText").onclick = function () {
+      var sp = S.book.spreads[S.sel]; if (sp.free.length >= 6) return toast("That's the maximum of 6 text boxes on a spread.");
+      sp.free.push({ x: 30, y: 42, w: 40, h: 14, text: "", font: "", tc: "", sz: 1 }); S.tsel = { k: "f", j: sp.free.length - 1 }; changed();
+      setTimeout(function () { var ta = $('#canvas textarea[data-f="' + (sp.free.length - 1) + '"]'); if (ta) ta.focus(); }, 30);
+    };
+    $("#covTitle").onfocus = function () { S.tsel = { k: "cT" }; drawTxtBar(); };
+    $("#covSub").onfocus = function () { S.tsel = { k: "cS" }; drawTxtBar(); };
     $("#covSub").oninput = function () { S.book.cover.subtitle = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $("#sizeSel").innerHTML = Object.keys(SIZES).map(function (k) { return '<option value="' + k + '">' + SIZES[k].n + "</option>"; }).join("");
     $("#pkgBox").addEventListener("click", function (e) {
@@ -808,10 +899,10 @@
     if (!o) { p.innerHTML = "<h2>No order yet</h2><p>The client hasn&rsquo;t sent this design. You&rsquo;re seeing their latest draft.</p>"; return; }
     var rows = [], b = o.book, n = 1;
     var nm = function (id) { return S.by[id] ? esc(S.by[id].name) : "<em>(photo removed)</em>"; };
-    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + fontNote(b.cover) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) : "") + "</td></tr>");
+    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + fontNote(coverTS(b.cover, "t")) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) + fontNote(coverTS(b.cover, "s")) : "") + "</td></tr>");
     b.spreads.forEach(function (s) {
       var R = rects(s), names = s.slots.map(function (id) { return id ? nm(id) : "<em>empty</em>"; }).join("<br>");
-      rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc(LAY(s.layout).n) + (s.flip ? " (flipped)" : "") + " · " + s.bg + (s.texts.filter(Boolean).length ? fontNote(s) + "<br>&ldquo;" + s.texts.filter(Boolean).map(esc).join("&rdquo; &ldquo;") + "&rdquo;" : "") + "</td></tr>"); n += 2;
+      rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc(LAY(s.layout).n) + (s.flip ? " (flipped)" : "") + " · " + s.bg + spreadTexts(s) + "</td></tr>"); n += 2;
     });
     p.innerHTML = "<h2>Photobook order</h2>" +
       '<div class="kv2"><span>Status</span><span><b>' + (STATUS[o.status] || o.status) + '</b> · <span id="stBtns">' + ["invoiced", "paid", "ordered"].map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-st="' + k + '">' + STATUS[k] + "</button> "; }).join("") + "</span></span>" +

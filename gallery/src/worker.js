@@ -202,6 +202,7 @@ function cleanBook(b, meta) {
   const cpos = (p) => (p && typeof p === "object" ? { x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, 50), z: num(p.z, 1, 3, 1) } : null);
   const pfont = (f) => (["abril", "cormU", "crimson", "forum", "lato", "barlow", "fira", "anton", "yeseva", "allura"].includes(f) ? f : "");
   const ptc = (c, white) => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) && (white || c.toLowerCase() !== "#ffffff") ? c.toLowerCase() : "");
+  const pts = (o, white) => ({ font: pfont(o && o.font), tc: ptc(o && o.tc, white), sz: num(o && o.sz, 0.5, 3, 1) });
   const out = {
     size: BOOK_SIZES.includes(OLD_SIZES[b.size] || b.size) ? (OLD_SIZES[b.size] || b.size) : "sq30",
     finish: b.finish === "matte" ? "matte" : b.finish === "fabric" && (OLD_SIZES[b.size] || b.size) !== "a5l" ? "fabric" : "gloss",
@@ -210,8 +211,7 @@ function cleanBook(b, meta) {
       color: clean(b.cover && b.cover.color, 12) || "ivory",
       title: clean(b.cover && b.cover.title, 80),
       subtitle: clean(b.cover && b.cover.subtitle, 80),
-      font: pfont(b.cover && b.cover.font),
-      tc: ptc(b.cover && b.cover.tc),
+      ts: { t: pts(b.cover && b.cover.ts && b.cover.ts.t, false), s: pts(b.cover && b.cover.ts && b.cover.ts.s, false) },
       photo: pid(b.cover && b.cover.photo),
       pos: cpos(b.cover && b.cover.pos)
     },
@@ -219,8 +219,8 @@ function cleanBook(b, meta) {
       layout: clean(sp && sp.layout, 24) || "full",
       flip: !!(sp && sp.flip),
       bg: ["cream", "white", "ink"].includes(sp && sp.bg) ? sp.bg : "cream",
-      font: pfont(sp && sp.font),
-      tc: ptc(sp && sp.tc, true),
+      ts: (Array.isArray(sp && sp.ts) ? sp.ts.slice(0, 3) : []).map((o) => pts(o, true)),
+      free: (Array.isArray(sp && sp.free) ? sp.free.slice(0, 6) : []).map((f) => ({ x: num(f && f.x, 0, 100, 30), y: num(f && f.y, 0, 100, 42), w: num(f && f.w, 8, 100, 40), h: num(f && f.h, 4, 100, 14), text: clean(f && f.text, 240), ...pts(f, true) })),
       slots: (Array.isArray(sp && sp.slots) ? sp.slots.slice(0, 9) : []).map(pid),
       pos: (Array.isArray(sp && sp.pos) ? sp.pos.slice(0, 9) : []).map(cpos),
       texts: (Array.isArray(sp && sp.texts) ? sp.texts.slice(0, 3) : []).map((t) => clean(t, 240))

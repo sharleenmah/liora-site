@@ -55,23 +55,30 @@
         <p class="spLabel" id="spLabel"></p>
 
         <div class="tools" id="tools">
+          <div class="txtBar" id="txtBar" hidden>
+            <p class="tlabel sm" id="tbWhat" style="margin:0">Text style</p>
+            <div class="toolrow">
+              <label class="field mini"><span>Font</span><select id="tbFont" class="fontSel"></select></label>
+              <label class="field mini"><span>Size <b id="tbSizeV">100%</b></span><input type="range" id="tbSize" min="50" max="300" step="5" value="100"></label>
+              <div class="field mini"><span>Colour</span><div class="swrow tcRow" id="tbTc"></div></div>
+              <div class="field mini" id="tbHexBox"><span>Any colour</span><div class="swrow" style="align-items:center"><input type="color" id="tbHex" value="#1a1a1a"><input class="hexT" id="tbHexT" maxlength="7" placeholder="#RRGGBB"></div></div>
+              <button class="btn sm" id="tbReset" type="button">Reset text style</button>
+              <button class="btn sm danger" id="tbDel" type="button" hidden>Delete text box</button>
+            </div>
+          </div>
+          <p class="hint" id="tbHint" hidden>Tap any text on the page to change its font, size and colour. Only that text changes.</p>
           <div class="toolrow" id="coverTools" hidden>
             <label class="field mini"><span>Cover style</span><select id="covStyle"></select></label>
             <div class="field mini"><span>Cover &amp; back colour</span><div class="swrow" id="covColors"></div></div>
             <label class="field mini"><span>Title</span><input id="covTitle" maxlength="80"></label>
             <label class="field mini"><span>Subtitle</span><input id="covSub" maxlength="80" placeholder="Optional"></label>
-            <label class="field mini"><span>Font</span><select id="covFont" class="fontSel"></select></label>
-            <div class="field mini"><span>Text colour</span><div class="swrow tcRow" id="covTc"></div></div>
           </div>
           <div id="spreadTools">
             <p class="tlabel sm">Layout</p>
             <span class="seg" id="layMode" style="margin-bottom:8px"><button data-m="both">Both pages</button><button data-m="L">Left page</button><button data-m="R">Right page</button></span>
             <div class="layouts" id="layouts"></div>
             <div class="toolrow">
-              <label class="field mini"><span>Text font</span><select id="spFont" class="fontSel"></select></label>
-              <div class="field mini"><span>Text colour</span><div class="swrow tcRow" id="spTc"></div></div>
-            </div>
-            <div class="toolrow">
+              <button class="btn sm" id="bText" type="button">+ Add text box</button>
               <button class="btn sm" id="bFlip">Flip layout</button>
               <span class="seg" id="bgSeg"><button data-bg="cream">Cream</button><button data-bg="white">White</button><button data-bg="ink">Charcoal</button></span>
               <span class="sp"></span>
