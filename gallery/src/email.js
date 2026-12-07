@@ -177,12 +177,12 @@ ${hero}`) +
 }
 
 /* ---------- photobook emails ---------- */
-const SIZES = { square: "Square 8 × 8 in", portrait: "Portrait 8 × 10 in", landscape: "Landscape 10 × 8 in" };
-export const bookSizeLabel = (s) => SIZES[s] || SIZES.square;
+const SIZES = { sq20: "Square 20 × 20 cm", sq30: "Square 30 × 30 cm", a4p: "A4 Portrait", a4l: "A4 Landscape", a5l: "A5 Landscape", square: "Square 20 × 20 cm", portrait: "A4 Portrait", landscape: "A4 Landscape" };
+export const bookSizeLabel = (s) => SIZES[s] || SIZES.sq30;
 
 function bookFacts(order) {
   const b = order.book;
-  return `${b.spreads.length * 2} pages · ${order.photosUsed} photos · ${bookSizeLabel(b.size)} · ${b.finish === "matte" ? "matte" : "satin"} paper`;
+  return `${b.spreads.length * 2} pages · ${order.photosUsed} photos · ${bookSizeLabel(b.size)} · ${b.finish === "matte" ? "matte" : b.finish === "fabric" ? "fabric" : "glossy"} cover`;
 }
 
 export function bookOwnerEmail(env, meta, order, adminLink) {

@@ -184,8 +184,10 @@ async function buildReminder(env, meta, kind, recipient, now) {
 
 /* ---------- photobook ---------- */
 
-const BOOK_DEFAULTS = { enabled: false, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" };
-const BOOK_SIZES = ["square", "portrait", "landscape"];
+const BOOK_DEFAULTS = { enabled: false, minPages: 28, maxPages: 100, maxPhotos: 60, note: "" };
+const BOOK_SIZES = ["sq20", "sq30", "a4p", "a4l", "a5l"];
+const OLD_SIZES = { square: "sq20", portrait: "a4p", landscape: "a4l" };
+const SIZE_PAGES = { sq20: [28, 160], sq30: [28, 160], a4p: [28, 160], a4l: [28, 160], a5l: [32, 100] };
 const BOOK_STATUS = ["submitted", "invoiced", "paid", "ordered"];
 const bookSettings = (meta) => ({ ...BOOK_DEFAULTS, ...(meta.book || {}) });
 
@@ -199,8 +201,8 @@ function cleanBook(b, meta) {
   const num = (v, lo, hi, d) => { const x = Number(v); return Number.isFinite(x) ? Math.round(Math.min(hi, Math.max(lo, x)) * 100) / 100 : d; };
   const cpos = (p) => (p && typeof p === "object" ? { x: num(p.x, 0, 100, 50), y: num(p.y, 0, 100, 50), z: num(p.z, 1, 3, 1) } : null);
   const out = {
-    size: BOOK_SIZES.includes(b.size) ? b.size : "square",
-    finish: b.finish === "matte" ? "matte" : "satin",
+    size: BOOK_SIZES.includes(OLD_SIZES[b.size] || b.size) ? (OLD_SIZES[b.size] || b.size) : "sq30",
+    finish: b.finish === "matte" ? "matte" : b.finish === "fabric" && (OLD_SIZES[b.size] || b.size) !== "a5l" ? "fabric" : "gloss",
     cover: {
       style: clean(b.cover && b.cover.style, 20) || "full",
       color: clean(b.cover && b.cover.color, 12) || "ivory",
@@ -402,8 +404,10 @@ async function api(req, env, ctx, url, p, m) {
       const c = cleanBook(b.book, meta);
       if (c.error) return json({ error: c.error }, 400);
       const bk0 = c.book, pages = bk0.spreads.length * 2;
-      if (pages < st.minPages) return json({ error: `Your book needs at least ${st.minPages} pages (it has ${pages}).` }, 400);
-      if (pages > st.maxPages) return json({ error: `Your book can have at most ${st.maxPages} pages.` }, 400);
+      const [szMin, szMax] = SIZE_PAGES[bk0.size] || [28, 160];
+      const minP = Math.max(st.minPages, szMin), maxP = Math.min(st.maxPages, szMax);
+      if (pages < minP) return json({ error: `Your book needs at least ${minP} pages (it has ${pages}).` }, 400);
+      if (pages > maxP) return json({ error: `Your book can have at most ${maxP} pages.` }, 400);
       const used = bookPhotoCount(bk0);
       if (used > st.maxPhotos) return json({ error: `Please use no more than ${st.maxPhotos} photos (you have ${used}).` }, 400);
       if (used === 0) return json({ error: "Add some photos first." }, 400);

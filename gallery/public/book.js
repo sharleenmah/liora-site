@@ -37,18 +37,32 @@
   var PALETTE = { ivory: ["#ebe5cf", "#2b2b2d", "Cream eco-leather"], white: ["#ececec", "#2b2b2d", "White fabric with glitter"], greyvelvet: ["#c4c4c4", "#2b2b2d", "Light grey velvet"], greylinen: ["#b5b8b3", "#2b2b2d", "Grey-green linen"], pink: ["#dccfd3", "#2b2b2d", "Pale pink"], blue: ["#8fbfd4", "#2b2b2d", "Pale blue"], beige: ["#b3a698", "#2b2b2d", "Linen beige"], spruce: ["#1d4a36", "#f3f1ea", "Spruce green"], graphite: ["#45464a", "#f3f1ea", "Graphite faux leather"] }; // colours match Colorland fabric covers
   var COLOR_STYLES = { framed: 1, split: 1, small: 1, type: 1 };
   var noPhotoCover = function () { return S.book.cover.style === "type"; };
-  var SIZES = { square: { n: "Square 8 × 8 in", w: 8, h: 8 }, portrait: { n: "Portrait 8 × 10 in", w: 8, h: 10 }, landscape: { n: "Landscape 10 × 8 in", w: 10, h: 8 } };
-  // PRICING: fill in Colorland's print price for each size (base = price at BASE_PAGES pages, matte/satin the same).
-  // Clients see ONE all-in price with "free UK delivery". The £8 delivery and £20 commission are added inside it.
-  var PRICING = { BASE_PAGES: 28, EXTRA_PAGE: 0.75, DELIVERY: 8, COMMISSION: 20, base: { square: null, portrait: null, landscape: null } };
+  // Sizes, page bundles and Colorland print prices (standard coated paper, glossy/matte hardcover). Prices checked on colorland.com/uk/pricing.
+  // Fabric cover = +£8 (not offered on A5). A5 prices include the hardcover upgrade (+£2).
+  var SIZES = {
+    sq20: { n: "Square 20 × 20 cm", w: 20, h: 20, bundles: [28, 40, 60, 100, 140], prices: [18.95, 24.95, 34.95, 54.95, 74.95], max: 160, fabric: true },
+    sq30: { n: "Square 30 × 30 cm", w: 30, h: 30, bundles: [28, 40, 60, 100, 140], prices: [35.95, 44.95, 59.95, 89.95, 119.95], max: 160, fabric: true },
+    a4p: { n: "A4 Portrait", w: 21, h: 29.7, bundles: [28, 40, 60, 100, 140], prices: [24.95, 30.95, 40.95, 60.95, 80.95], max: 160, fabric: true },
+    a4l: { n: "A4 Landscape", w: 29.7, h: 21, bundles: [28, 40, 60, 100, 140], prices: [24.95, 30.95, 40.95, 60.95, 80.95], max: 160, fabric: true },
+    a5l: { n: "A5 Landscape (21 × 15 cm)", w: 21, h: 15, bundles: [32, 40, 60, 80, 100], prices: [17.95, 20.99, 28.59, 36.19, 43.79], max: 100, fabric: false }
+  };
+  var OLD_SIZE = { square: "sq20", portrait: "a4p", landscape: "a4l" };
+  var COVER_TYPES = { gloss: "Glossy", matte: "Matte", fabric: "Fabric" };
+  // £ added on top of Colorland's price. The client sees one all-in total with "free UK delivery".
+  var PRICING = { EXTRA_PAGE: 0.75, FABRIC: 8, LOGO: 4, DELIVERY: 8, COMMISSION: 20 };
+  function sizeOf(b) { return SIZES[b.size] || SIZES.sq20; }
+  function pagesMin() { return Math.max(sizeOf(S.book).bundles[0], S.set.minPages || 0); }
+  function pagesMax() { return Math.min(sizeOf(S.book).max, S.set.maxPages || 999); }
   function bookPrice(b) {
-    var base = PRICING.base[b.size]; if (base == null) return null;
-    var pages = b.spreads.length * 2, print = base + Math.max(0, pages - PRICING.BASE_PAGES) * PRICING.EXTRA_PAGE;
-    return { print: print, delivery: PRICING.DELIVERY, fee: PRICING.COMMISSION, total: print + PRICING.DELIVERY + PRICING.COMMISSION };
+    var z = SIZES[b.size]; if (!z) return null;
+    var pages = b.spreads.length * 2, k = -1;
+    z.bundles.forEach(function (n, i) { if (pages >= n) k = i; });
+    if (k < 0) return null;
+    var print = z.prices[k] + (pages - z.bundles[k]) * PRICING.EXTRA_PAGE + (b.finish === "fabric" ? PRICING.FABRIC : 0);
+    return { print: print, logo: PRICING.LOGO, delivery: PRICING.DELIVERY, fee: PRICING.COMMISSION, total: print + PRICING.LOGO + PRICING.DELIVERY + PRICING.COMMISSION };
   }
   function gbp(n) { return "£" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ""); }
-
-  var S = { photos: [], by: {}, favs: new Set(), set: { enabled: true, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" }, book: null, sel: -1, pick: null, adj: null, tab: "design", filter: "all", status: "", order: null, email: "", client: "", title: "" };
+  var S = { photos: [], by: {}, favs: new Set(), set: { enabled: true, minPages: 28, maxPages: 100, maxPhotos: 60, note: "" }, book: null, sel: -1, pick: null, adj: null, tab: "design", filter: "all", status: "", order: null, email: "", client: "", title: "" };
   var toastT, saveT, saveSeq = 0;
 
   function toast(msg, ms) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, ms || 2800); }
@@ -57,10 +71,10 @@
   function jsend(url, method, data) { return fetch(url, { method: method, credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "Error"); e.status = r.status; throw e; } return j; }); }); }
 
   /* ---------- book helpers ---------- */
-  function specAR() { var z = SIZES[S.book.size] || SIZES.square; return (2 * z.w) / z.h; }
-  function pageAR() { var z = SIZES[S.book.size] || SIZES.square; return z.w / z.h; }
+  function specAR() { var z = sizeOf(S.book); return (2 * z.w) / z.h; }
+  function pageAR() { var z = sizeOf(S.book); return z.w / z.h; }
   function newSpread(layout) { var l = LBY[layout || "two-framed"]; return { layout: l.id, flip: false, bg: "cream", slots: l.s.map(function () { return null; }), pos: l.s.map(function () { return null; }), texts: (l.t || []).map(function () { return ""; }) }; }
-  function defaultBook() { return { size: "square", cover: { style: "full", color: "ivory", title: S.title, subtitle: "", photo: null, pos: null }, finish: "satin", spreads: [] }; }
+  function defaultBook() { return { size: "sq30", cover: { style: "full", color: "ivory", title: S.title, subtitle: "", photo: null, pos: null }, finish: "gloss", spreads: [] }; }
   function rects(sp) {
     var l = LBY[sp.layout] || LBY.full;
     var fx = function (r) { return sp.flip ? [100 - r[0] - r[2], r[1], r[2], r[3]].concat(r.slice(4)) : r; };
@@ -237,14 +251,14 @@
 
   function stats() {
     var b = S.book, pages = b.spreads.length * 2, used = usedCount(), st = S.set;
-    var pOk = pages >= st.minPages && pages <= st.maxPages;
-    $("#bkStat").innerHTML = '<span class="chip2 ' + (pOk ? "ok" : "bad") + '">' + pages + " pages (" + st.minPages + "–" + st.maxPages + ")</span>" +
+    var mn = pagesMin(), mx = pagesMax(), pOk = pages >= mn && pages <= mx;
+    $("#bkStat").innerHTML = '<span class="chip2 ' + (pOk ? "ok" : "bad") + '">' + pages + " pages (" + mn + "–" + mx + ")</span>" +
       '<span class="chip2 ' + (used > st.maxPhotos ? "bad" : "ok") + '">' + used + " / " + st.maxPhotos + " photos</span>" +
-      (function () { var p = bookPrice(b); return p ? '<span class="chip2 ok">' + gbp(p.total) + (ADMIN ? " (print " + gbp(p.print) + " + delivery " + gbp(p.delivery) + " + fee " + gbp(p.fee) + ")" : " · free UK delivery") + "</span>" : ""; })();
+      (function () { var p = bookPrice(b); return p ? '<span class="chip2 ok">' + gbp(p.total) + (ADMIN ? " (print " + gbp(p.print) + " + logo " + gbp(p.logo) + " + delivery " + gbp(p.delivery) + " + fee " + gbp(p.fee) + ")" : " · free UK delivery") + "</span>" : ""; })();
     if (ADMIN) return;
     var m = $("#sbMsg"), btn = $("#bSubmit"), empty = emptyCount();
     var text = "", bad = false;
-    if (pages < st.minPages) { text = "Add <b>" + (st.minPages - pages) + " more pages</b> (minimum " + st.minPages + ")."; bad = true; }
+    if (pages < mn) { text = "Add <b>" + (mn - pages) + " more pages</b> (minimum " + mn + ")."; bad = true; }
     else if (used === 0) { text = "Add some photos to your book."; bad = true; }
     else if (empty) text = "<b>" + empty + " empty photo spot" + (empty === 1 ? "" : "s") + "</b> left. You can still send it, or fill them first.";
     else text = "<b>Looking good!</b> When you're happy, send it to me.";
@@ -342,7 +356,7 @@
     $("#bFlip").onclick = function () { var sp = S.book.spreads[S.sel]; sp.flip = !sp.flip; S.adj = null; changed(); };
     $("#bgSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.book.spreads[S.sel].bg = b.dataset.bg; changed(); });
     $("#bDup").onclick = function () {
-      if (S.book.spreads.length * 2 + 2 > S.set.maxPages) return toast("That's the maximum number of pages (" + S.set.maxPages + ").");
+      if (S.book.spreads.length * 2 + 2 > pagesMax()) return toast("That's the maximum number of pages (" + pagesMax() + ").");
       var c = JSON.parse(JSON.stringify(S.book.spreads[S.sel])); c.slots = c.slots.map(function () { return null; }); c.pos = c.slots.map(function () { return null; });
       S.book.spreads.splice(S.sel + 1, 0, c); S.sel++; changed();
     };
@@ -354,7 +368,7 @@
     $("#bRight").onclick = function () { move(1); };
     function move(d) { var a = S.book.spreads, i = S.sel, j = i + d; if (j < 0 || j >= a.length) return; var t = a[i]; a[i] = a[j]; a[j] = t; S.sel = j; changed(); }
     $("#bAdd").onclick = function () {
-      if (S.book.spreads.length * 2 + 2 > S.set.maxPages) return toast("That's the maximum number of pages (" + S.set.maxPages + ").");
+      if (S.book.spreads.length * 2 + 2 > pagesMax()) return toast("That's the maximum number of pages (" + pagesMax() + ").");
       S.book.spreads.push(newSpread("two-framed")); S.sel = S.book.spreads.length - 1; changed();
     };
     $("#bAuto").onclick = function () {
@@ -385,7 +399,8 @@
     $("#covTitle").oninput = function () { S.book.cover.title = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $("#covSub").oninput = function () { S.book.cover.subtitle = this.value; drawCanvas(); refreshStripItem(); queueSave(); };
     $("#sizeSel").innerHTML = Object.keys(SIZES).map(function (k) { return '<option value="' + k + '">' + SIZES[k].n + "</option>"; }).join("");
-    $("#sizeSel").onchange = function () { S.book.size = this.value; changed(); if (S.tab === "preview") book3d.refresh(); };
+    $("#sizeSel").onchange = function () { S.book.size = this.value; if (S.book.finish === "fabric" && !sizeOf(S.book).fabric) setFinish("gloss"); coverUI(); changed(); if (S.tab === "preview") book3d.refresh(); };
+    $("#coverSel").onchange = function () { setFinish(this.value); };
     document.addEventListener("keydown", function (e) {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (S.tab === "preview") { if (e.key === "ArrowRight") book3d.next(); if (e.key === "ArrowLeft") book3d.prev(); }
@@ -446,7 +461,7 @@
     var pa = pageAR(), best = 0, bs = 1e9;
     pool.forEach(function (p, i) { var d = Math.abs(Math.log((p.w / p.h) / pa)); if (d < bs) { bs = d; best = i; } });
     b.cover.photo = pool.length ? pool[best].id : null; if (!b.cover.title) b.cover.title = S.title;
-    var rest = pool.filter(function (_, i) { return i !== best; }), i = 0, recent = [], maxSp = Math.floor(st.maxPages / 2);
+    var rest = pool.filter(function (_, i) { return i !== best; }), i = 0, recent = [], maxSp = Math.floor(Math.min(pagesMax(), 40) / 2);
     while (i < rest.length && b.spreads.length < maxSp) {
       var pick = null, ps = -1e9;
       AUTO.forEach(function (id, ci) {
@@ -461,7 +476,7 @@
       sp.slots = pick.s.map(function (_, k) { return rest[i + k].id; }); i += pick.s.length;
       b.spreads.push(sp); recent.push(pick.id); if (recent.length > 2) recent.shift();
     }
-    while (b.spreads.length * 2 < st.minPages) b.spreads.push(newSpread("two-framed"));
+    while (b.spreads.length * 2 < pagesMin()) b.spreads.push(newSpread("two-framed"));
     S.sel = -1;
   }
 
@@ -504,7 +519,7 @@
     function build() {
       host = $("#book3d"); bc = $("#bcover"); size();
       host.innerHTML = '<div class="pg3 L"><div class="edge l"></div><div class="edge t"></div></div><div class="pg3 R"><div class="edge r"></div><div class="edge t"></div></div><div class="leaf iscover"><div class="face f"></div><div class="face b"></div></div><div class="cast castL"></div><div class="cast castR"></div>';
-      host.dataset.finish = S.book.finish || "satin";
+      host.dataset.finish = S.book.finish || "gloss";
       built = true; setState(cur);
     }
     function setState(c) {
@@ -574,7 +589,7 @@
       refresh: function () { if (!host) return; var n = S.book.spreads.length; if (cur > n) cur = n; size(); if (cur >= n) { fillBack(); label(); return; } setState(cur); },
       next: function () { flip(1); }, prev: function () { flip(-1); },
       resize: function () { if (built) size(); },
-      finish: function () { if (host) host.dataset.finish = S.book.finish || "satin"; },
+      finish: function () { if (host) host.dataset.finish = S.book.finish || "gloss"; },
       light: function () {}
     };
   })();
@@ -589,14 +604,29 @@
     if (t === "print") printView();
   }
 
+  function setFinish(f) {
+    if (f === "fabric" && !sizeOf(S.book).fabric) f = "gloss";
+    S.book.finish = f;
+    if (f === "fabric") { S.book.cover.style = "type"; S.adj = null; }
+    coverUI(); drawSwatches(); changed(); if (typeof book3d !== "undefined" && book3d.finish) book3d.finish(); if (S.tab === "preview") book3d.refresh();
+  }
+  function coverUI() {
+    var f = S.book.finish, z = sizeOf(S.book), sel = $("#coverSel");
+    if (f === "fabric" && !z.fabric) f = S.book.finish = "gloss";
+    sel.innerHTML = Object.keys(COVER_TYPES).filter(function (k) { return k !== "fabric" || z.fabric; }).map(function (k) { return '<option value="' + k + '">' + COVER_TYPES[k] + (k === "fabric" ? " (text only)" : "") + "</option>"; }).join("");
+    sel.value = f;
+    $("#covStyle").value = S.book.cover.style; $("#covStyle").disabled = f === "fabric";
+    $$("#finishSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.fin === f); b.hidden = b.dataset.fin === "fabric" && !z.fabric; });
+    $("#finishNote").textContent = f === "matte" ? "Soft, non-reflective cover. Colours look calm and rich." : f === "fabric" ? "Linen-style fabric cover with your title printed on it." : "A subtle sheen with slightly more vivid colour.";
+  }
   function printView() {
-    var z = SIZES[S.book.size] || SIZES.square, pv = $("#printv");
-    var css = "@page{size:" + z.w * 2 + "in " + z.h + "in;margin:0}@page cover{size:" + z.w + "in " + z.h + "in;margin:0}";
+    var z = sizeOf(S.book), pv = $("#printv");
+    var css = "@page{size:" + z.w * 2 + "cm " + z.h + "cm;margin:0}@page cover{size:" + z.w + "cm " + z.h + "cm;margin:0}";
     var st = $("#pstyle") || document.head.appendChild(Object.assign(document.createElement("style"), { id: "pstyle" })); st.textContent = css;
-    pv.innerHTML = '<div class="ptools"><button class="btn pri" id="doPrint">Print / save as PDF</button><span class="fine" style="margin:0">Choose &ldquo;Save as PDF&rdquo;, paper size is set automatically (' + z.w * 2 + "&times;" + z.h + ' in per spread), margins none. Uses the full-size originals.</span></div>';
-    var cov = document.createElement("div"); cov.className = "pcov"; cov.style.cssText = "width:" + z.w + "in;height:" + z.h + "in;max-width:100%"; cov.appendChild(renderCover({ kind: "o" })); pv.appendChild(cov);
-    S.book.spreads.forEach(function (sp) { var d = document.createElement("div"); d.className = "psp"; d.style.cssText = "width:" + z.w * 2 + "in;height:" + z.h + "in;max-width:100%"; d.appendChild(renderSpread(sp, { kind: "o" })); pv.appendChild(d); });
-    var bk = document.createElement("div"); bk.className = "pcov"; bk.style.cssText = "width:" + z.w + "in;height:" + z.h + "in;max-width:100%"; bk.appendChild(renderBack()); pv.appendChild(bk);
+    pv.innerHTML = '<div class="ptools"><button class="btn pri" id="doPrint">Print / save as PDF</button><span class="fine" style="margin:0">Choose &ldquo;Save as PDF&rdquo;, paper size is set automatically (' + z.w * 2 + "&times;" + z.h + ' cm per spread), margins none. Uses the full-size originals.</span></div>';
+    var cov = document.createElement("div"); cov.className = "pcov"; cov.style.cssText = "width:" + z.w + "cm;height:" + z.h + "cm;max-width:100%"; cov.appendChild(renderCover({ kind: "o" })); pv.appendChild(cov);
+    S.book.spreads.forEach(function (sp) { var d = document.createElement("div"); d.className = "psp"; d.style.cssText = "width:" + z.w * 2 + "cm;height:" + z.h + "cm;max-width:100%"; d.appendChild(renderSpread(sp, { kind: "o" })); pv.appendChild(d); });
+    var bk = document.createElement("div"); bk.className = "pcov"; bk.style.cssText = "width:" + z.w + "cm;height:" + z.h + "cm;max-width:100%"; bk.appendChild(renderBack()); pv.appendChild(bk);
     $("#doPrint").onclick = function () { window.print(); };
   }
 
@@ -605,7 +635,7 @@
     var modal = $("#submitModal");
     $("#bSubmit").onclick = function () {
       var empty = emptyCount(), b = S.book;
-      $("#smSummary").textContent = b.spreads.length * 2 + " pages with " + usedCount() + " photos (" + SIZES[b.size].n + ")." + (function () { var p = bookPrice(b); return p ? " Price: " + gbp(p.total) + " with free UK delivery (about 7 working days)." : ""; })();
+      $("#smSummary").textContent = b.spreads.length * 2 + " pages with " + usedCount() + " photos (" + sizeOf(b).n + ")." + (function () { var p = bookPrice(b); return p ? " Price: " + gbp(p.total) + " with free UK delivery (about 7 working days)." : ""; })();
       $("#smNote").textContent = (empty ? empty + " photo spot" + (empty === 1 ? " is" : "s are") + " still empty. " : "") + (S.set.note ? S.set.note + " " : "") + "Nothing is charged yet: I'll check your design and send you an invoice.";
       $("#smName").value = $("#smName").value || S.client; $("#smEmail").value = $("#smEmail").value || S.email; $("#smErr").textContent = "";
       modal.hidden = false;
@@ -638,7 +668,7 @@
       '<div class="kv2"><span>Status</span><span><b>' + (STATUS[o.status] || o.status) + '</b> · <span id="stBtns">' + ["invoiced", "paid", "ordered"].map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-st="' + k + '">' + STATUS[k] + "</button> "; }).join("") + "</span></span>" +
       "<span>From</span><span>" + esc(o.name) + " &lt;" + esc(o.email) + "&gt;</span>" +
       "<span>Sent</span><span>" + new Date(o.submittedAt).toLocaleString("en-GB") + "</span>" +
-      "<span>Size</span><span>" + SIZES[b.size].n + " · " + (b.finish === "matte" ? "Matte" : "Satin") + " paper · " + b.spreads.length * 2 + " pages · " + o.photosUsed + " photos" + (o.emptySlots ? " · " + o.emptySlots + " empty spots" : "") + "</span>" +
+      "<span>Size</span><span>" + sizeOf(b).n + " · " + (COVER_TYPES[b.finish] || "Glossy") + " cover · " + b.spreads.length * 2 + " pages · " + o.photosUsed + " photos" + (o.emptySlots ? " · " + o.emptySlots + " empty spots" : "") + "</span>" +
       (o.notes ? "<span>Their note</span><span>" + esc(o.notes) + "</span>" : "") +
       "<span>Payment link</span><span><input id=\"payLink\" placeholder=\"Paste your Stripe payment link (https://buy.stripe.com/...)\" value=\"" + esc(o.payLink || "") + "\"><input id=\"payNote\" placeholder=\"Optional note, e.g. price and delivery time\"><button class=\"btn sm pri\" id=\"payGo\">" + (o.invoicedAt ? "Email it again" : "Email payment link to client") + "</button><span class=\"err\" id=\"payErr\"></span></span></div>" +
       '<p class="fine" style="margin:0 0 6px">Use <b>Print view</b> above, then &ldquo;Save as PDF&rdquo; to get a printer-ready file. This table lists which original file goes on each page.</p>' +
@@ -661,7 +691,7 @@
     if (bk.settings) S.set = bk.settings;
     var d = ADMIN ? ((bk.order && bk.order.book) || bk.draft) : bk.draft;
     S.book = d && d.spreads ? d : defaultBook();
-    S.book.spreads.forEach(normSpread); if (!S.book.finish) S.book.finish = "satin"; if (!S.book.cover.color) S.book.cover.color = "ivory";
+    S.book.spreads.forEach(normSpread); if (OLD_SIZE[S.book.size]) S.book.size = OLD_SIZE[S.book.size]; if (!SIZES[S.book.size]) S.book.size = "sq30"; if (!S.book.finish || S.book.finish === "satin") S.book.finish = "gloss"; if (S.book.finish === "fabric") S.book.cover.style = "type"; if (!S.book.cover.color) S.book.cover.color = "ivory";
     S.status = ADMIN ? "" : (bk.status || "");
     S.order = bk.order || null;
     $("#bkTitle").textContent = info.title;
@@ -692,10 +722,9 @@
     var tx = null; $("#stage").addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
     $("#stage").addEventListener("touchend", function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) { e.preventDefault && 0; dx < 0 ? book3d.next() : book3d.prev(); } tx = null; });
     window.addEventListener("resize", function () { book3d.resize(); });
-    function finishUI() { $$("#finishSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.fin === (S.book.finish || "satin")); }); $("#finishNote").textContent = (S.book.finish || "satin") === "matte" ? "Soft, non-reflective paper. Photos look calm and rich." : "A subtle sheen with slightly more vivid colour."; }
-    $("#finishSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || ADMIN) return; S.book.finish = b.dataset.fin; finishUI(); book3d.finish(); queueSave(); });
-    if (ADMIN) $("#finishSeg").style.pointerEvents = "none";
-    finishUI();
+    $("#finishSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || ADMIN) return; setFinish(b.dataset.fin); });
+    if (ADMIN) { $("#finishSeg").style.pointerEvents = "none"; $("#coverSel").disabled = true; }
+    coverUI();
     drawAll();
     if (ADMIN && /[?&]print=1/.test(location.search)) tab("print");
   }

@@ -135,7 +135,7 @@
 
   var BOOK_STATUS = { submitted: "Design received", invoiced: "Invoice sent", paid: "Paid", ordered: "Sent to print" };
   function bookPanel(g) {
-    var b = Object.assign({ enabled: false, minPages: 20, maxPages: 40, maxPhotos: 60, note: "" }, g.book || {});
+    var b = Object.assign({ enabled: false, minPages: 28, maxPages: 100, maxPhotos: 60, note: "" }, g.book || {});
     var inp = 'style="width:100%;padding:.6rem .8rem;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--paper)"';
     return '<div class="card panel"><div class="row sp"><b>Photobook</b>' + (g.bookStatus ? '<span class="tag warn">' + BOOK_STATUS[g.bookStatus] + "</span>" : "") + "</div>" +
       '<p class="sub" style="margin:6px 0 12px">Let this client design a photobook from their gallery photos. They see a page designer and a 3D preview, then send it to you. You review it and email them a payment link.</p>' +
