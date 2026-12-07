@@ -437,9 +437,34 @@
     var bm = $('#strip .m[data-m="b"]'); if (bm) { bm.innerHTML = ""; bm.appendChild(renderBack()); }
   }
 
+  /* ---------- undo / redo (snapshots of the whole design) ---------- */
+  var hist = { st: [], i: -1, t: null };
+  function histInit() { hist.st = [JSON.stringify(S.book)]; hist.i = 0; histBtns(); }
+  function histBtns() { var u = $("#bUndo"), r = $("#bRedo"); if (u) u.disabled = hist.i <= 0; if (r) r.disabled = hist.i >= hist.st.length - 1; }
+  function histCommit() {
+    clearTimeout(hist.t); if (!S.book || hist.i < 0) return;
+    var s = JSON.stringify(S.book); if (s === hist.st[hist.i]) return;
+    hist.st.length = hist.i + 1; hist.st.push(s); if (hist.st.length > 80) hist.st.shift(); hist.i = hist.st.length - 1; histBtns();
+  }
+  function histNote() { clearTimeout(hist.t); hist.t = setTimeout(histCommit, 500); }
+  function histGo(d) {
+    histCommit(); var n = hist.i + d; if (n < 0 || n >= hist.st.length) return;
+    hist.i = n; S.book = JSON.parse(hist.st[n]); S.book.spreads.forEach(normSpread);
+    S.sel = Math.min(S.sel, S.book.spreads.length - 1); S.adj = null; S.tsel = null;
+    coverUI(); changed(); if (S.tab === "preview") book3d.refresh(); histBtns();
+  }
+  function drawAll() {
+    var b = S.book, h = '<div class="si cvr" data-i="-1"><div class="m" style="--ar:' + pageAR() + '" data-m="c"></div><small>Cover</small></div>';
+    b.spreads.forEach(function (s, i) { h += '<div class="si" data-i="' + i + '"><div class="m" style="--ar:' + specAR() + '" data-m="' + i + '"></div><small>Pages ' + (i * 2 + 1) + "–" + (i * 2 + 2) + "</small></div>"; });
+    h += '<div class="si"><div class="m" style="--ar:' + pageAR() + '" data-m="b"></div><small>Back cover</small></div>';
+    var g = $("#allGrid"); g.innerHTML = h;
+    $$(".m", g).forEach(function (m) { var k = m.dataset.m; m.appendChild(k === "c" ? renderCover({ kind: "t" }) : k === "b" ? renderBack() : renderSpread(b.spreads[+k], { kind: "t" })); });
+  }
+
   /* ---------- saving ---------- */
   function queueSave() {
     if (ADMIN) return;
+    histNote();
     $("#saved").textContent = "Saving…";
     clearTimeout(saveT);
     saveT = setTimeout(function () {
@@ -591,6 +616,22 @@
     $("#tbHexT").oninput = function () { var v = this.value.trim(); if (v && v[0] !== "#") v = "#" + v; if (/^#[0-9a-f]{6}$/i.test(v)) { $("#tbHex").value = v; tsPatch({ tc: v.toLowerCase() }); drawTc($("#tbTc"), v.toLowerCase(), true); } };
     $("#tbReset").onclick = function () { var t = tsTarget(); if (!t) return; tsPatch({ font: "", tc: "", sz: 1 }); drawTxtBar(); };
     $("#tbDel").onclick = function () { var t = tsTarget(); if (!t || t.k !== "f") return; S.book.spreads[S.sel].free.splice(t.j, 1); S.tsel = null; changed(); };
+    $("#bUndo").onclick = function () { histGo(-1); };
+    $("#bRedo").onclick = function () { histGo(1); };
+    $("#bAll").onclick = function () { drawAll(); $("#allP").hidden = false; };
+    $("#allClose").onclick = function () { $("#allP").hidden = true; };
+    $("#allP").addEventListener("click", function (e) {
+      if (e.target === $("#allP")) { $("#allP").hidden = true; return; }
+      var si = e.target.closest(".si"); if (!si || si.dataset.i === undefined) return;
+      S.sel = +si.dataset.i; S.adj = null; S.tsel = null; $("#allP").hidden = true; drawStrip(); drawCanvas();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !$("#allP").hidden) { $("#allP").hidden = true; return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        var t = e.target; if (t && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)) return;
+        e.preventDefault(); histGo(e.shiftKey ? 1 : -1);
+      }
+    });
     $("#bText").onclick = function () {
       var sp = S.book.spreads[S.sel]; if (sp.free.length >= 6) return toast("That's the maximum of 6 text boxes on a spread.");
       sp.free.push({ x: 30, y: 42, w: 40, h: 14, text: "", font: "", tc: "", sz: 1 }); S.tsel = { k: "f", j: sp.free.length - 1 }; changed();
@@ -931,6 +972,7 @@
     var d = ADMIN ? ((bk.order && bk.order.book) || bk.draft) : bk.draft;
     S.book = d && d.spreads ? d : defaultBook();
     S.book.spreads.forEach(normSpread); if (OLD_SIZE[S.book.size]) S.book.size = OLD_SIZE[S.book.size]; if (!SIZES[S.book.size]) S.book.size = "sq30"; if (!S.book.finish || S.book.finish === "satin") S.book.finish = "gloss"; if (S.book.finish === "fabric") S.book.cover.style = "type"; if (!S.book.cover.color) S.book.cover.color = "ivory";
+    histInit();
     S.status = ADMIN ? "" : (bk.status || "");
     S.order = bk.order || null;
     $("#bkTitle").textContent = info.title;
@@ -939,7 +981,7 @@
     $("#backLink").textContent = ADMIN ? "Back to gallery admin" : "Back to gallery";
     $("#app").hidden = false; $("#msg").hidden = true;
     if (ADMIN) {
-      ["#tools", ".tray", "#submitBar", "#bAdd", "#bAuto", "#pkgBox"].forEach(function (s) { var e = $(s); if (e) e.hidden = true; });
+      ["#tools", ".tray", "#submitBar", "#bAdd", "#bAuto", "#pkgBox", "#bUndo", "#bRedo", "#bAll"].forEach(function (s) { var e = $(s); if (e) e.hidden = true; });
       $(".dgrid").style.gridTemplateColumns = "1fr"; $("#sizeSel").closest(".field").hidden = true; $("#tabPrint").hidden = false;
       $("#bkTitle").textContent = info.title + " · " + (info.client || "");
       adminPanel(bk.order, bk);

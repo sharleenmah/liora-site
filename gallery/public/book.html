@@ -103,6 +103,9 @@
         <div class="strip" id="strip"></div>
         <div class="toolrow" style="margin-top:10px">
           <button class="btn sm" id="bAdd">+ Add pages</button>
+          <button class="btn sm" id="bUndo" type="button" title="Undo (Ctrl/Cmd+Z)" disabled>&#8630; Undo</button>
+          <button class="btn sm" id="bRedo" type="button" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>Redo &#8631;</button>
+          <button class="btn sm" id="bAll" type="button">All pages</button>
           <label class="field mini inl"><span>Size</span><select id="sizeSel"></select></label>
           <label class="field mini inl"><span>Cover</span><select id="coverSel"></select></label>
           <span class="sp"></span>
@@ -164,5 +167,6 @@
 
 <div class="toast" id="toast" role="status"></div>
 <script src="/book.js"></script>
+<div class="allp" id="allP" hidden><div class="allpIn"><div class="allpHead"><b>All pages</b><span class="hint" style="margin:0">Tap a page to edit it.</span><button class="btn sm" id="allClose" type="button">Close</button></div><div class="allpGrid" id="allGrid"></div></div></div>
 </body>
 </html>

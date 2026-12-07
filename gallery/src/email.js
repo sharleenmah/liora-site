@@ -30,7 +30,7 @@ export async function sendMail(env, { to, subject, html, text }) {
   }
 }
 
-const YEL = "#F4C430", CHAR = "#2B2B2D", PAPER = "#F3F1EA", MUTE = "#a6a49c", DARK = "#1d1d1f";
+const YEL = "#F4C430", CHAR = "#2B2B2D", PAPER = "#FAF8F2", MUTE = "#d8d5cc", DARK = "#1d1d1f";
 const SERIF = "'Bodoni Moda',Didot,'Bodoni 72',Georgia,'Times New Roman',serif";
 const SANS = "'Jost','Helvetica Neue',Helvetica,Arial,sans-serif";
 const FONTS = "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap";
@@ -163,7 +163,7 @@ export function reminderEmail(env, meta, link, kind, o = {}) {
   const html = layout(env, `Your gallery "${meta.title}" will be deleted in ${left}`,
     row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 12px">Gallery reminder</div>
 ${hero}`) +
-    row(`<div style="font-size:16px;line-height:1.7;font-weight:300;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(o.name)}, your gallery <b style="font-weight:500;color:${YEL}">${h(meta.title)}</b> will be permanently deleted on <b style="font-weight:500">${h(fmtDate(meta.expiresAt))}</b>.<br><br>${intro}</div>`) +
+    row(`<div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(o.name)}, your gallery <b style="font-weight:500;color:${YEL}">${h(meta.title)}</b> will be permanently deleted on <b style="font-weight:500">${h(fmtDate(meta.expiresAt))}</b>.<br><br>${intro}</div>`) +
     row(statsBlock(stats)) +
     (photos ? row(photoHead + photos + more, "6px 36px 22px") : "") +
     row(`<div style="text-align:center;padding:10px 0 8px">${button(link, "Download my photos")}</div><div style="font-size:13.5px;line-height:1.6;color:${MUTE};text-align:center;padding:16px 0 30px">You&rsquo;ll need the gallery password I sent you. If you&rsquo;ve lost it, just reply to this email.</div>`) +
@@ -200,7 +200,7 @@ export function bookReceivedEmail(env, meta, order, name) {
   const html = layout(env, "I've got your photobook design",
     row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 10px">Photobook request received</div>
 <div style="font-family:${SERIF};font-size:36px;line-height:1.12;color:${PAPER};text-align:center;padding-bottom:20px">${h(order.book.cover.title || meta.title)}</div>
-<div style="font-size:16px;line-height:1.7;font-weight:300;color:${PAPER}">Hi ${greeting(name)},<br><br>Thank you! I&rsquo;ve received your photobook design (${h(bookFacts(order))}). I&rsquo;ll look it over, make sure everything prints beautifully, and send you an invoice with a payment link shortly. Nothing is charged until then.<br><br>If you&rsquo;d like to change anything first, just reply to this email.</div>`) +
+<div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER}">Hi ${greeting(name)},<br><br>Thank you! I&rsquo;ve received your photobook design (${h(bookFacts(order))}). I&rsquo;ll look it over, make sure everything prints beautifully, and send you an invoice with a payment link shortly. Nothing is charged until then.<br><br>If you&rsquo;d like to change anything first, just reply to this email.</div>`) +
     row(`<div style="height:30px;line-height:30px">&nbsp;</div>`));
   const text = `Hi ${name || "there"},\n\nThank you! I've received your photobook design (${bookFacts(order)}). I'll look it over and send you an invoice with a payment link shortly. Nothing is charged until then.\n\nReply to this email if you'd like to change anything.\n\nLIORA Creative Studio`;
   return { subject: `Your photobook request: ${meta.title}`, html, text };
@@ -210,7 +210,7 @@ export function bookPayEmail(env, meta, order, link, note, name) {
   const html = layout(env, "Your photobook invoice",
     row(`<div style="${CAPS}color:${YEL};text-align:center;padding:22px 0 10px">Your photobook is ready to order</div>
 <div style="font-family:${SERIF};font-size:36px;line-height:1.12;color:${PAPER};text-align:center;padding-bottom:20px">${h(order.book.cover.title || meta.title)}</div>
-<div style="font-size:16px;line-height:1.7;font-weight:300;color:${PAPER}">Hi ${greeting(name)},<br><br>Your design looks lovely. Here&rsquo;s the secure payment link for your photobook (${h(bookFacts(order))}).${note ? `<br><br>${h(note)}` : ""}<br><br>Once payment comes through I&rsquo;ll send it off to print and let you know when to expect it.</div>`) +
+<div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER}">Hi ${greeting(name)},<br><br>Your design looks lovely. Here&rsquo;s the secure payment link for your photobook (${h(bookFacts(order))}).${note ? `<br><br>${h(note)}` : ""}<br><br>Once payment comes through I&rsquo;ll send it off to print and let you know when to expect it.</div>`) +
     row(`<div style="text-align:center;padding:26px 0 34px">${button(link, "Pay securely")}</div>`));
   const text = `Hi ${name || "there"},\n\nYour photobook design looks lovely. Here's the secure payment link (${bookFacts(order)}):\n${link}\n${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll send it to print.\n\nLIORA Creative Studio`;
   return { subject: `Your photobook invoice: ${meta.title}`, html, text };

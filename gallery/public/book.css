@@ -284,3 +284,11 @@
 .txtBar .hexT{width:88px}
 .txt.free:hover .fmv,.txt.free:hover .frs,.txt.free:hover .frm,.txt.free:focus-within .fmv,.txt.free:focus-within .frs,.txt.free:focus-within .frm,.txt.free.tsel:active .fmv{display:block}
 @media (hover:none){.txt.free.tsel .fmv,.txt.free.tsel .frs,.txt.free.tsel .frm{display:block}}
+
+.allp{position:fixed;inset:0;z-index:60;background:#161616;overflow:auto;padding:24px 16px}
+.allpIn{max-width:1100px;margin:0 auto}
+.allpHead{display:flex;gap:14px;align-items:center;margin-bottom:16px}.allpHead .btn{margin-left:auto}
+.allpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.allpGrid .si{cursor:pointer}.allpGrid .si{flex:none;width:auto;min-width:0}.allpGrid .si .m{width:100%!important;max-width:none!important;height:auto!important}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.allpGrid .si{opacity:1}.allpGrid .si:hover .m{outline-color:var(--yel)}
