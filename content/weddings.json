@@ -25,47 +25,56 @@
         {
           "img": "/media/images/sarra-dino-details-01.jpg",
           "hd": "/media/images/sarra-dino-details-01-hd.jpg",
-          "caption": "The welcome sign for Dino & Sarra, in gold"
+          "caption": "The welcome sign for Dino & Sarra, in gold",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-details-rings.jpg",
           "hd": "/media/images/sarra-dino-details-rings-hd.jpg",
-          "caption": "The rings, presented on a floral tray"
+          "caption": "The rings, presented on a floral tray",
+          "ar": 1.499
         },
         {
           "img": "/media/images/sarra-dino-details-04.jpg",
           "hd": "/media/images/sarra-dino-details-04-hd.jpg",
-          "caption": "Red roses and eucalyptus beside the cards box"
+          "caption": "Red roses and eucalyptus beside the cards box",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-details-03.jpg",
           "hd": "/media/images/sarra-dino-details-03-hd.jpg",
-          "caption": "Gold jewellery and other wedding gifts, laid out in red boxes"
+          "caption": "Gold jewellery and other wedding gifts, laid out in red boxes",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-details-05.jpg",
           "hd": "/media/images/sarra-dino-details-05-hd.jpg",
-          "caption": "Saint Laurent gifts displayed among white blooms"
+          "caption": "Saint Laurent gifts displayed among white blooms",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-details-06b.jpg",
           "hd": "/media/images/sarra-dino-details-06b-hd.jpg",
-          "caption": "Platters of rice and grilled meats, ready to serve"
+          "caption": "Platters of rice and grilled meats, ready to serve",
+          "ar": 0.667
         },
         {
           "img": "/media/images/sarra-dino-details-06.jpg",
           "hd": "/media/images/sarra-dino-details-06-hd.jpg",
-          "caption": "Kunafa served with ice cream"
+          "caption": "Kunafa served with ice cream",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-details-02.jpg",
           "hd": "/media/images/sarra-dino-details-02-hd.jpg",
-          "caption": "Their three-tier wedding cake, pearls and white roses"
+          "caption": "Their three-tier wedding cake, pearls and white roses",
+          "ar": 0.667
         },
         {
           "img": "/media/images/sarra-dino-details-07.jpg",
           "hd": "/media/images/sarra-dino-details-07-hd.jpg",
-          "caption": "The cake and two glasses, with the bouquet beside them"
+          "caption": "The cake and two glasses, with the bouquet beside them",
+          "ar": 1.501
         }
       ],
       "ceremony_note": "The courthouse ceremony: a small, intimate moment shared with the few guests closest to them.",
@@ -73,72 +82,86 @@
         {
           "img": "/media/images/sarra-dino-ceremony-04.jpg",
           "hd": "/media/images/sarra-dino-ceremony-04-hd.jpg",
-          "caption": "The flower girl, basket in hand"
+          "caption": "The flower girl, basket in hand",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-ceremony-01.jpg",
           "hd": "/media/images/sarra-dino-ceremony-01-hd.jpg",
-          "caption": "Walking down the aisle, arm in arm"
+          "caption": "Walking down the aisle, arm in arm",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-ceremony-02.jpg",
           "hd": "/media/images/sarra-dino-ceremony-02-hd.jpg",
-          "caption": "Watching the ceremony, framed in the mirror"
+          "caption": "Watching the ceremony, framed in the mirror",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-ceremony-10.jpg",
           "hd": "/media/images/sarra-dino-ceremony-10-hd.jpg",
-          "caption": "Hand in hand during the ceremony"
+          "caption": "Hand in hand during the ceremony",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-ceremony-14.jpg",
           "hd": "/media/images/sarra-dino-ceremony-14-hd.jpg",
-          "caption": "Seated together, sharing a laugh"
+          "caption": "Seated together, sharing a laugh",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-ceremony-11.jpg",
           "hd": "/media/images/sarra-dino-ceremony-11-hd.jpg",
-          "caption": "Hands held, with guests looking on"
+          "caption": "Hands held, with guests looking on",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-ceremony-13.jpg",
           "hd": "/media/images/sarra-dino-ceremony-13-hd.jpg",
-          "caption": "Standing before the registrar"
+          "caption": "Standing before the registrar",
+          "ar": 1.499
         },
         {
           "img": "/media/images/sarra-dino-ceremony-07.jpg",
           "hd": "/media/images/sarra-dino-ceremony-07-hd.jpg",
-          "caption": "A tear, quickly wiped away"
+          "caption": "A tear, quickly wiped away",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-ceremony-05.jpg",
           "hd": "/media/images/sarra-dino-ceremony-05-hd.jpg",
-          "caption": "The exchange of rings"
+          "caption": "The exchange of rings",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-ceremony-08.jpg",
           "hd": "/media/images/sarra-dino-ceremony-08-hd.jpg",
-          "caption": "Showing off the rings"
+          "caption": "Showing off the rings",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-ceremony-09.jpg",
           "hd": "/media/images/sarra-dino-ceremony-09-hd.jpg",
-          "caption": "A kiss by the doorway"
+          "caption": "A kiss by the doorway",
+          "ar": 0.667
         },
         {
           "img": "/media/images/sarra-dino-ceremony-03.jpg",
           "hd": "/media/images/sarra-dino-ceremony-03-hd.jpg",
-          "caption": "Signing the register"
+          "caption": "Signing the register",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-ceremony-06.jpg",
           "hd": "/media/images/sarra-dino-ceremony-06-hd.jpg",
-          "caption": "Leaving the ceremony in a shower of confetti"
+          "caption": "Leaving the ceremony in a shower of confetti",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-ceremony-12.jpg",
           "hd": "/media/images/sarra-dino-ceremony-12-hd.jpg",
-          "caption": "Confetti on the steps"
+          "caption": "Confetti on the steps",
+          "ar": 1.501
         }
       ],
       "couple_note": "Portraits of Sarra and Dino together, made around their two celebrations.",
@@ -146,72 +169,86 @@
         {
           "img": "/media/images/sarra-dino-couple-01.jpg",
           "hd": "/media/images/sarra-dino-couple-01-hd.jpg",
-          "caption": "Cheek to cheek, smiling at the camera"
+          "caption": "Cheek to cheek, smiling at the camera",
+          "ar": 0.667
         },
         {
           "img": "/media/images/sarra-dino-couple-02.jpg",
           "hd": "/media/images/sarra-dino-couple-02-hd.jpg",
-          "caption": "Her hand on his cheek, a quiet smile"
+          "caption": "Her hand on his cheek, a quiet smile",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-03.jpg",
           "hd": "/media/images/sarra-dino-couple-03-hd.jpg",
-          "caption": "A kiss under the veil, filmic and grainy"
+          "caption": "A kiss under the veil, filmic and grainy",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-couple-04.jpg",
           "hd": "/media/images/sarra-dino-couple-04-hd.jpg",
-          "caption": "Hand in hand beneath the chandelier"
+          "caption": "Hand in hand beneath the chandelier",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-05.jpg",
           "hd": "/media/images/sarra-dino-couple-05-hd.jpg",
-          "caption": "Laughing together in black and white"
+          "caption": "Laughing together in black and white",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-06.jpg",
           "hd": "/media/images/sarra-dino-couple-06-hd.jpg",
-          "caption": "Held close at the steps, in a filmic grain"
+          "caption": "Held close at the steps, in a filmic grain",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-07.jpg",
           "hd": "/media/images/sarra-dino-couple-07-hd.jpg",
-          "caption": "Dancing in the empty hall"
+          "caption": "Dancing in the empty hall",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-08.jpg",
           "hd": "/media/images/sarra-dino-couple-08-hd.jpg",
-          "caption": "A kiss on the forehead"
+          "caption": "A kiss on the forehead",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-09.jpg",
           "hd": "/media/images/sarra-dino-couple-09-hd.jpg",
-          "caption": "Her ring against the back of his head"
+          "caption": "Her ring against the back of his head",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-10.jpg",
           "hd": "/media/images/sarra-dino-couple-10-hd.jpg",
-          "caption": "Held close at the steps, in full colour"
+          "caption": "Held close at the steps, in full colour",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-11.jpg",
           "hd": "/media/images/sarra-dino-couple-11-hd.jpg",
-          "caption": "Eyes on the camera, her hand on his chest"
+          "caption": "Eyes on the camera, her hand on his chest",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-12.jpg",
           "hd": "/media/images/sarra-dino-couple-12-hd.jpg",
-          "caption": "Her ring on his lapel, in black and white"
+          "caption": "Her ring on his lapel, in black and white",
+          "ar": 0.667
         },
         {
           "img": "/media/images/sarra-dino-couple-13.jpg",
           "hd": "/media/images/sarra-dino-couple-13-hd.jpg",
-          "caption": "Hands gathered over the beadwork"
+          "caption": "Hands gathered over the beadwork",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-couple-14.jpg",
           "hd": "/media/images/sarra-dino-couple-14-hd.jpg",
-          "caption": "Hands, bouquet and lace"
+          "caption": "Hands, bouquet and lace",
+          "ar": 1.501
         }
       ],
       "group_note": "Group portraits with family and friends, gathered together for the celebration.",
@@ -219,32 +256,38 @@
         {
           "img": "/media/images/sarra-dino-group-01.jpg",
           "hd": "/media/images/sarra-dino-group-01-hd.jpg",
-          "caption": "With friends, side by side"
+          "caption": "With friends, side by side",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-group-02.jpg",
           "hd": "/media/images/sarra-dino-group-02-hd.jpg",
-          "caption": "A little guest joins the portrait"
+          "caption": "A little guest joins the portrait",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-group-03.jpg",
           "hd": "/media/images/sarra-dino-group-03-hd.jpg",
-          "caption": "Laughing with loved ones"
+          "caption": "Laughing with loved ones",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-group-04.jpg",
           "hd": "/media/images/sarra-dino-group-04-hd.jpg",
-          "caption": "With family, hand in hand"
+          "caption": "With family, hand in hand",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-group-05.jpg",
           "hd": "/media/images/sarra-dino-group-05-hd.jpg",
-          "caption": "With the little ones"
+          "caption": "With the little ones",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-group-06.jpg",
           "hd": "/media/images/sarra-dino-group-06-hd.jpg",
-          "caption": "Gathered with friends and family"
+          "caption": "Gathered with friends and family",
+          "ar": 1.501
         }
       ],
       "reception_note": "The full celebration. The food, the Zaffe, Sarra’s outfit change into a traditional dress and a room that felt completely their own.",
@@ -252,95 +295,114 @@
         {
           "img": "/media/images/sarra-dino-reception-16.jpg",
           "hd": "/media/images/sarra-dino-reception-16-hd.jpg",
-          "caption": "A little guest, held close"
+          "caption": "A little guest, held close",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-18.jpg",
           "hd": "/media/images/sarra-dino-reception-18-hd.jpg",
-          "caption": "Radiant, waving as the petals fall"
+          "caption": "Radiant, waving as the petals fall",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-02.jpg",
           "hd": "/media/images/sarra-dino-reception-02-hd.jpg",
-          "caption": "Confetti and big smiles"
+          "caption": "Confetti and big smiles",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-01.jpg",
           "hd": "/media/images/sarra-dino-reception-01-hd.jpg",
-          "caption": "Making their entrance, family cheering them on"
+          "caption": "Making their entrance, family cheering them on",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-reception-05.jpg",
           "hd": "/media/images/sarra-dino-reception-05-hd.jpg",
-          "caption": "The groom’s entrance, arms wide"
+          "caption": "The groom’s entrance, arms wide",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-reception-11.jpg",
           "hd": "/media/images/sarra-dino-reception-11-hd.jpg",
-          "caption": "Dancing the bride in"
+          "caption": "Dancing the bride in",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-reception-14.jpg",
           "hd": "/media/images/sarra-dino-reception-14-hd.jpg",
-          "caption": "Sharing a joke on the sofa"
+          "caption": "Sharing a joke on the sofa",
+          "ar": 0.667
         },
         {
           "img": "/media/images/sarra-dino-reception-10.jpg",
           "hd": "/media/images/sarra-dino-reception-10-hd.jpg",
-          "caption": "Cutting the cake together"
+          "caption": "Cutting the cake together",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-07.jpg",
           "hd": "/media/images/sarra-dino-reception-07-hd.jpg",
-          "caption": "A shared toast by the cake"
+          "caption": "A shared toast by the cake",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-reception-13.jpg",
           "hd": "/media/images/sarra-dino-reception-13-hd.jpg",
-          "caption": "The bride with her little ones"
+          "caption": "The bride with her little ones",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-reception-04.jpg",
           "hd": "/media/images/sarra-dino-reception-04-hd.jpg",
-          "caption": "Walking in, hand in hand"
+          "caption": "Walking in, hand in hand",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-15.jpg",
           "hd": "/media/images/sarra-dino-reception-15-hd.jpg",
-          "caption": "Guests capturing the moment"
+          "caption": "Guests capturing the moment",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-reception-06.jpg",
           "hd": "/media/images/sarra-dino-reception-06-hd.jpg",
-          "caption": "A first dance in navy and gold"
+          "caption": "A first dance in navy and gold",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-09.jpg",
           "hd": "/media/images/sarra-dino-reception-09-hd.jpg",
-          "caption": "Looking over the gifts with the boys"
+          "caption": "Looking over the gifts with the boys",
+          "ar": 1.499
         },
         {
           "img": "/media/images/sarra-dino-reception-12.jpg",
           "hd": "/media/images/sarra-dino-reception-12-hd.jpg",
-          "caption": "A spin on the dance floor"
+          "caption": "A spin on the dance floor",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-08.jpg",
           "hd": "/media/images/sarra-dino-reception-08-hd.jpg",
-          "caption": "Dancing with the flower girl"
+          "caption": "Dancing with the flower girl",
+          "ar": 0.666
         },
         {
           "img": "/media/images/sarra-dino-reception-17-v2.jpg",
           "hd": "/media/images/sarra-dino-reception-17-v2-hd.jpg",
-          "caption": "Dancing in the middle of a cheering crowd"
+          "caption": "Dancing in the middle of a cheering crowd",
+          "ar": 1.501
         },
         {
           "img": "/media/images/sarra-dino-reception-03.jpg",
           "hd": "/media/images/sarra-dino-reception-03-hd.jpg",
-          "caption": "Dancing in dusky pink"
+          "caption": "Dancing in dusky pink",
+          "ar": 1.501
         }
       ],
-      "cover_pos": ""
+      "cover_pos": "",
+      "cover_ar": 1.501
     },
     {
       "id": "ayo-taboka",
@@ -364,62 +426,74 @@
         {
           "img": "/media/images/ayo-taboka-prep-06.jpg",
           "hd": "/media/images/ayo-taboka-prep-06-hd.jpg",
-          "caption": "Laughing through makeup"
+          "caption": "Laughing through makeup",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-prep-10.jpg",
           "hd": "/media/images/ayo-taboka-prep-10-hd.jpg",
-          "caption": "Makeup, mid-laugh"
+          "caption": "Makeup, mid-laugh",
+          "ar": 0.667
         },
         {
           "img": "/media/images/ayo-taboka-prep-07.jpg",
           "hd": "/media/images/ayo-taboka-prep-07-hd.jpg",
-          "caption": "The headwrap goes on"
+          "caption": "The headwrap goes on",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-prep-01.jpg",
           "hd": "/media/images/ayo-taboka-prep-01-hd.jpg",
-          "caption": "The bride, hands to her face as her headwrap is set"
+          "caption": "The bride, hands to her face as her headwrap is set",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-prep-11.jpg",
           "hd": "/media/images/ayo-taboka-prep-11-hd.jpg",
-          "caption": "Bridesmaids helping each other with their headwraps"
+          "caption": "Bridesmaids helping each other with their headwraps",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-prep-12.jpg",
           "hd": "/media/images/ayo-taboka-prep-12-hd.jpg",
-          "caption": "A calm moment before the finishing touches"
+          "caption": "A calm moment before the finishing touches",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-prep-04.jpg",
           "hd": "/media/images/ayo-taboka-prep-04-hd.jpg",
-          "caption": "Lacing up the corset"
+          "caption": "Lacing up the corset",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-prep-09.jpg",
           "hd": "/media/images/ayo-taboka-prep-09-hd.jpg",
-          "caption": "A last look in the mirror"
+          "caption": "A last look in the mirror",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-prep-02.jpg",
           "hd": "/media/images/ayo-taboka-prep-02-hd.jpg",
-          "caption": "Bridesmaids gathering in the garden"
+          "caption": "Bridesmaids gathering in the garden",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-prep-03.jpg",
           "hd": "/media/images/ayo-taboka-prep-03-hd.jpg",
-          "caption": "Making tiktoks before the big day"
+          "caption": "Making tiktoks before the big day",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-prep-05.jpg",
           "hd": "/media/images/ayo-taboka-prep-05-hd.jpg",
-          "caption": "Bridesmaids processing through the garden, fans in hand"
+          "caption": "Bridesmaids processing through the garden, fans in hand",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-prep-08.jpg",
           "hd": "/media/images/ayo-taboka-prep-08-hd.jpg",
-          "caption": "Heading in, fans raised"
+          "caption": "Heading in, fans raised",
+          "ar": 1.501
         }
       ],
       "ceremony_note": "The full traditional Nigerian ceremony, including the prayers, speeches and dancing that unfold within it.",
@@ -427,77 +501,92 @@
         {
           "img": "/media/images/ayo-taboka-ceremony-12-v2.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-12-v2-hd.jpg",
-          "caption": "The marriage proposal, read aloud and presented"
+          "caption": "The marriage proposal, read aloud and presented",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-02.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-02-hd.jpg",
-          "caption": "Prostrating before the elders as blessings are given"
+          "caption": "Prostrating before the elders as blessings are given",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-01.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-01-hd.jpg",
-          "caption": "The bridesmaids dance in, fans in hand"
+          "caption": "The bridesmaids dance in, fans in hand",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-08.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-08-hd.jpg",
-          "caption": "The groom, waiting as his bride approaches"
+          "caption": "The groom, waiting as his bride approaches",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-07.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-07-hd.jpg",
-          "caption": "Aunties moving through the hall, hands raised in prayer"
+          "caption": "Aunties moving through the hall, hands raised in prayer",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-09.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-09-hd.jpg",
-          "caption": "An embrace between the bride and her family"
+          "caption": "An embrace between the bride and her family",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-04.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-04-hd.jpg",
-          "caption": "The bride, smiling, with a Bible from the elders"
+          "caption": "The bride, smiling, with a Bible from the elders",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-11.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-11-hd.jpg",
-          "caption": "Family laying hands on the couple in prayer"
+          "caption": "Family laying hands on the couple in prayer",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-14.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-14-hd.jpg",
-          "caption": "Family praying over the couple"
+          "caption": "Family praying over the couple",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-10.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-10-hd.jpg",
-          "caption": "Laughing on the sofa while a speech is made"
+          "caption": "Laughing on the sofa while a speech is made",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-06.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-06-hd.jpg",
-          "caption": "Head to head, a quiet moment"
+          "caption": "Head to head, a quiet moment",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-03.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-03-hd.jpg",
-          "caption": "The bride, laughing as the money rains down"
+          "caption": "The bride, laughing as the money rains down",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-05.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-05-hd.jpg",
-          "caption": "Close up on the money spraying"
+          "caption": "Close up on the money spraying",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-13.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-13-hd.jpg",
-          "caption": "The groomsmen counting money, laughing"
+          "caption": "The groomsmen counting money, laughing",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-ceremony-15.jpg",
           "hd": "/media/images/ayo-taboka-ceremony-15-hd.jpg",
-          "caption": "Friends of the couple, framed through the doorway"
+          "caption": "Friends of the couple, framed through the doorway",
+          "ar": 1.501
         }
       ],
       "couple_note": "Portraits of Ayo and Taboka together during their special day.",
@@ -505,62 +594,74 @@
         {
           "img": "/media/images/ayo-taboka-couple-01.jpg",
           "hd": "/media/images/ayo-taboka-couple-01-hd.jpg",
-          "caption": "Seated together against the blue florals"
+          "caption": "Seated together against the blue florals",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-couple-02.jpg",
           "hd": "/media/images/ayo-taboka-couple-02-hd.jpg",
-          "caption": "Hand in hand, in matching blue"
+          "caption": "Hand in hand, in matching blue",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-couple-04.jpg",
           "hd": "/media/images/ayo-taboka-couple-04-hd.jpg",
-          "caption": "A look up, fan in hand"
+          "caption": "A look up, fan in hand",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-couple-05.jpg",
           "hd": "/media/images/ayo-taboka-couple-05-hd.jpg",
-          "caption": "Laughing on his lap"
+          "caption": "Laughing on his lap",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-couple-07.jpg",
           "hd": "/media/images/ayo-taboka-couple-07-hd.jpg",
-          "caption": "Her smile just behind his steady gaze"
+          "caption": "Her smile just behind his steady gaze",
+          "ar": 0.667
         },
         {
           "img": "/media/images/ayo-taboka-couple-12.jpg",
           "hd": "/media/images/ayo-taboka-couple-12-hd.jpg",
-          "caption": "Seated, with her hands resting on his shoulders"
+          "caption": "Seated, with her hands resting on his shoulders",
+          "ar": 0.626
         },
         {
           "img": "/media/images/ayo-taboka-couple-03.jpg",
           "hd": "/media/images/ayo-taboka-couple-03-hd.jpg",
-          "caption": "Laughing together, in black and white"
+          "caption": "Laughing together, in black and white",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-couple-06.jpg",
           "hd": "/media/images/ayo-taboka-couple-06-hd.jpg",
-          "caption": "Swept off her feet"
+          "caption": "Swept off her feet",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-couple-11.jpg",
           "hd": "/media/images/ayo-taboka-couple-11-hd.jpg",
-          "caption": "A detail of the carry"
+          "caption": "A detail of the carry",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-couple-08.jpg",
           "hd": "/media/images/ayo-taboka-couple-08-hd.jpg",
-          "caption": "A kiss behind the fan"
+          "caption": "A kiss behind the fan",
+          "ar": 0.749
         },
         {
           "img": "/media/images/ayo-taboka-couple-10.jpg",
           "hd": "/media/images/ayo-taboka-couple-10-hd.jpg",
-          "caption": "Cheek to cheek, in black and white"
+          "caption": "Cheek to cheek, in black and white",
+          "ar": 0.666
         },
         {
           "img": "/media/images/ayo-taboka-couple-09.jpg",
           "hd": "/media/images/ayo-taboka-couple-09-hd.jpg",
-          "caption": "An embrace, in black and white"
+          "caption": "An embrace, in black and white",
+          "ar": 0.666
         }
       ],
       "group_note": "Posed portraits with the bridal parties, and group portraits with guests.",
@@ -568,65 +669,78 @@
         {
           "img": "/media/images/ayo-taboka-group-01.jpg",
           "hd": "/media/images/ayo-taboka-group-01-hd.jpg",
-          "caption": "The whole party erupts in celebration"
+          "caption": "The whole party erupts in celebration",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-07.jpg",
           "hd": "/media/images/ayo-taboka-group-07-hd.jpg",
-          "caption": "The groomsmen, with the groom at the centre"
+          "caption": "The groomsmen, with the groom at the centre",
+          "ar": 1.499
         },
         {
           "img": "/media/images/ayo-taboka-group-02.jpg",
           "hd": "/media/images/ayo-taboka-group-02-hd.jpg",
-          "caption": "The bridesmaids on stage with the couple"
+          "caption": "The bridesmaids on stage with the couple",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-09.jpg",
           "hd": "/media/images/ayo-taboka-group-09-hd.jpg",
-          "caption": "The couple with a friend"
+          "caption": "The couple with a friend",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-11.jpg",
           "hd": "/media/images/ayo-taboka-group-11-hd.jpg",
-          "caption": "The full bridal party and groomsmen around the couple"
+          "caption": "The full bridal party and groomsmen around the couple",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-06.jpg",
           "hd": "/media/images/ayo-taboka-group-06-hd.jpg",
-          "caption": "The groom with his groomsmen"
+          "caption": "The groom with his groomsmen",
+          "ar": 0.751
         },
         {
           "img": "/media/images/ayo-taboka-group-03.jpg",
           "hd": "/media/images/ayo-taboka-group-03-hd.jpg",
-          "caption": "The bridesmaids gathered around the couple"
+          "caption": "The bridesmaids gathered around the couple",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-10.jpg",
           "hd": "/media/images/ayo-taboka-group-10-hd.jpg",
-          "caption": "The couple with two friends in red"
+          "caption": "The couple with two friends in red",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-12.jpg",
           "hd": "/media/images/ayo-taboka-group-12-hd.jpg",
-          "caption": "The bridesmaids, with the couple behind"
+          "caption": "The bridesmaids, with the couple behind",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-04-v2.jpg",
           "hd": "/media/images/ayo-taboka-group-04-v2-hd.jpg",
-          "caption": "The groomsmen with the couple"
+          "caption": "The groomsmen with the couple",
+          "ar": 1.501
         },
         {
           "img": "/media/images/ayo-taboka-group-08.jpg",
           "hd": "/media/images/ayo-taboka-group-08-hd.jpg",
-          "caption": "The bride with her bridesmaids"
+          "caption": "The bride with her bridesmaids",
+          "ar": 1.499
         },
         {
           "img": "/media/images/ayo-taboka-group-05.jpg",
           "hd": "/media/images/ayo-taboka-group-05-hd.jpg",
-          "caption": "Bridal party and groomsmen together"
+          "caption": "Bridal party and groomsmen together",
+          "ar": 1.501
         }
       ],
-      "cover_pos": "50% 8%"
+      "cover_pos": "50% 8%",
+      "cover_ar": 1.499
     },
     {
       "id": "clare-eliot",
@@ -649,32 +763,38 @@
         {
           "img": "/media/images/clare-eliot-details-05.jpg",
           "hd": "/media/images/clare-eliot-details-05-hd.jpg",
-          "caption": "Champagne bottles and glasses in front of a board of photos"
+          "caption": "Champagne bottles and glasses in front of a board of photos",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-details-06.jpg",
           "hd": "/media/images/clare-eliot-details-06-hd.jpg",
-          "caption": "Bags of crisps pegged beside photos of the couple"
+          "caption": "Bags of crisps pegged beside photos of the couple",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-details-02.jpg",
           "hd": "/media/images/clare-eliot-details-02-hd.jpg",
-          "caption": "Vinyl record sleeve with Clare and Eliot's faces pasted on, beside Play-Doh pots"
+          "caption": "Vinyl record sleeve with Clare and Eliot's faces pasted on, beside Play-Doh pots",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-details-04.jpg",
           "hd": "/media/images/clare-eliot-details-04-hd.jpg",
-          "caption": "Smoked salmon and dill canapés on a wooden board"
+          "caption": "Smoked salmon and dill canapés on a wooden board",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-details-03.jpg",
           "hd": "/media/images/clare-eliot-details-03-hd.jpg",
-          "caption": "Pies topped with C+E in poppy seeds"
+          "caption": "Pies topped with C+E in poppy seeds",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-details-01.jpg",
           "hd": "/media/images/clare-eliot-details-01-hd.jpg",
-          "caption": "Their wedding cake: a cheese tower with grapes, rosemary and eucalyptus"
+          "caption": "Their wedding cake: a cheese tower with grapes, rosemary and eucalyptus",
+          "ar": 0.667
         }
       ],
       "couple_note": "A few portraits of Clare and Eliot, relaxed and fully themselves.",
@@ -682,42 +802,50 @@
         {
           "img": "/media/images/clare-eliot-couple-01.jpg",
           "hd": "/media/images/clare-eliot-couple-01-hd.jpg",
-          "caption": "A kiss in front of the mural"
+          "caption": "A kiss in front of the mural",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-couple-02.jpg",
           "hd": "/media/images/clare-eliot-couple-02-hd.jpg",
-          "caption": "Laughing out loud on the street, in black and white"
+          "caption": "Laughing out loud on the street, in black and white",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-couple-03.jpg",
           "hd": "/media/images/clare-eliot-couple-03-hd.jpg",
-          "caption": "Heads together, beaming"
+          "caption": "Heads together, beaming",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-couple-04.jpg",
           "hd": "/media/images/clare-eliot-couple-04-hd.jpg",
-          "caption": "Across the pub bench, all smiles"
+          "caption": "Across the pub bench, all smiles",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-couple-05.jpg",
           "hd": "/media/images/clare-eliot-couple-05-hd.jpg",
-          "caption": "Hands together on the bench"
+          "caption": "Hands together on the bench",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-couple-06.jpg",
           "hd": "/media/images/clare-eliot-couple-06-hd.jpg",
-          "caption": "Walking hand in hand"
+          "caption": "Walking hand in hand",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-couple-07.jpg",
           "hd": "/media/images/clare-eliot-couple-07-hd.jpg",
-          "caption": "A kiss on the forehead as they walk"
+          "caption": "A kiss on the forehead as they walk",
+          "ar": 0.667
         },
         {
           "img": "/media/images/clare-eliot-couple-08.jpg",
           "hd": "/media/images/clare-eliot-couple-08-hd.jpg",
-          "caption": "Arm in arm, coat flying, walking away"
+          "caption": "Arm in arm, coat flying, walking away",
+          "ar": 0.667
         }
       ],
       "group_note": "Family and group portraits with the people who came to celebrate them.",
@@ -725,27 +853,32 @@
         {
           "img": "/media/images/clare-eliot-group-01.jpg",
           "hd": "/media/images/clare-eliot-group-01-hd.jpg",
-          "caption": "Everyone together in front of the mural"
+          "caption": "Everyone together in front of the mural",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-group-02.jpg",
           "hd": "/media/images/clare-eliot-group-02-hd.jpg",
-          "caption": "The wedding party, all smiles"
+          "caption": "The wedding party, all smiles",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-group-03.jpg",
           "hd": "/media/images/clare-eliot-group-03-hd.jpg",
-          "caption": "Family around the happy couple in the pub garden"
+          "caption": "Family around the happy couple in the pub garden",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-group-04.jpg",
           "hd": "/media/images/clare-eliot-group-04-hd.jpg",
-          "caption": "The bride with her friends, never one to sit still"
+          "caption": "The bride with her friends, never one to sit still",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-group-05.jpg",
           "hd": "/media/images/clare-eliot-group-05-hd.jpg",
-          "caption": "Family portrait in black and white"
+          "caption": "Family portrait in black and white",
+          "ar": 1.501
         }
       ],
       "reception_note": "The speeches, the laughter and the games, in a relaxed pub setting that reflected everything they love.",
@@ -753,60 +886,72 @@
         {
           "img": "/media/images/clare-eliot-reception-09.jpg",
           "hd": "/media/images/clare-eliot-reception-09-hd.jpg",
-          "caption": "Eliot catching up at the bar"
+          "caption": "Eliot catching up at the bar",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-reception-01.jpg",
           "hd": "/media/images/clare-eliot-reception-01-hd.jpg",
-          "caption": "Waiting for his turn to speak, frog bag in his lap"
+          "caption": "Waiting for his turn to speak, frog bag in his lap",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-reception-02.jpg",
           "hd": "/media/images/clare-eliot-reception-02-hd.jpg",
-          "caption": "Clare gives her speech, notes in hand"
+          "caption": "Clare gives her speech, notes in hand",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-reception-03.jpg",
           "hd": "/media/images/clare-eliot-reception-03-hd.jpg",
-          "caption": "Making a point at the mic"
+          "caption": "Making a point at the mic",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-reception-07.jpg",
           "hd": "/media/images/clare-eliot-reception-07-hd.jpg",
-          "caption": "Speeches against the mural"
+          "caption": "Speeches against the mural",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-reception-08.jpg",
           "hd": "/media/images/clare-eliot-reception-08-hd.jpg",
-          "caption": "Filming the speech on a phone"
+          "caption": "Filming the speech on a phone",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-reception-11.jpg",
           "hd": "/media/images/clare-eliot-reception-11-hd.jpg",
-          "caption": "The crowd in stitches during the speeches"
+          "caption": "The crowd in stitches during the speeches",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-reception-10.jpg",
           "hd": "/media/images/clare-eliot-reception-10-hd.jpg",
-          "caption": "Wide-eyed during the speeches"
+          "caption": "Wide-eyed during the speeches",
+          "ar": 0.667
         },
         {
           "img": "/media/images/clare-eliot-reception-05.jpg",
           "hd": "/media/images/clare-eliot-reception-05-hd.jpg",
-          "caption": "Watching the speeches with a little one on her lap"
+          "caption": "Watching the speeches with a little one on her lap",
+          "ar": 1.501
         },
         {
           "img": "/media/images/clare-eliot-reception-06.jpg",
           "hd": "/media/images/clare-eliot-reception-06-hd.jpg",
-          "caption": "A baby's grin over a friend's shoulder"
+          "caption": "A baby's grin over a friend's shoulder",
+          "ar": 0.666
         },
         {
           "img": "/media/images/clare-eliot-reception-04.jpg",
           "hd": "/media/images/clare-eliot-reception-04-hd.jpg",
-          "caption": "Fully committed to the games"
+          "caption": "Fully committed to the games",
+          "ar": 0.666
         }
       ],
-      "cover_pos": "50% 0%"
+      "cover_pos": "50% 0%",
+      "cover_ar": 1.5
     },
     {
       "id": "goodness-mercy",
@@ -830,90 +975,108 @@
         {
           "img": "/media/images/goodness-mercy-17.jpg",
           "hd": "/media/images/goodness-mercy-17-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-20.jpg",
           "hd": "/media/images/goodness-mercy-20-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-18.jpg",
           "hd": "/media/images/goodness-mercy-18-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-19.jpg",
           "hd": "/media/images/goodness-mercy-19-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 0.667
         },
         {
           "img": "/media/images/goodness-mercy-14.jpg",
           "hd": "/media/images/goodness-mercy-14-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.499
         },
         {
           "img": "/media/images/goodness-mercy-10.jpg",
           "hd": "/media/images/goodness-mercy-10-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 0.667
         },
         {
           "img": "/media/images/goodness-mercy-09.jpg",
           "hd": "/media/images/goodness-mercy-09-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-08.jpg",
           "hd": "/media/images/goodness-mercy-08-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 0.667
         },
         {
           "img": "/media/images/goodness-mercy-02.jpg",
           "hd": "/media/images/goodness-mercy-02-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-12.jpg",
           "hd": "/media/images/goodness-mercy-12-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.499
         },
         {
           "img": "/media/images/goodness-mercy-13.jpg",
           "hd": "/media/images/goodness-mercy-13-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-15.jpg",
           "hd": "/media/images/goodness-mercy-15-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-16.jpg",
           "hd": "/media/images/goodness-mercy-16-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-07.jpg",
           "hd": "/media/images/goodness-mercy-07-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-01.jpg",
           "hd": "/media/images/goodness-mercy-01-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-03.jpg",
           "hd": "/media/images/goodness-mercy-03-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         },
         {
           "img": "/media/images/goodness-mercy-04.jpg",
           "hd": "/media/images/goodness-mercy-04-hd.jpg",
-          "caption": "Guest candid at Goodness and Mercy's wedding"
+          "caption": "Guest candid at Goodness and Mercy's wedding",
+          "ar": 1.501
         }
       ],
-      "cover_pos": "50% 6%"
+      "cover_pos": "50% 6%",
+      "cover_ar": 1.501
     }
   ]
 }

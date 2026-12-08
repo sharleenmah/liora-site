@@ -53,7 +53,7 @@ function drawIndex(){
 }
 
 function probe(w,cb){
- var srcs=[];PARTS.forEach(function(p){photosOf(w,p.k).forEach(function(x){if(!RATIO[x.img])srcs.push(x.img)})});
+ var srcs=[];PARTS.forEach(function(p){photosOf(w,p.k).forEach(function(x){if(x.ar&&!RATIO[x.img])RATIO[x.img]=+x.ar;if(!RATIO[x.img])srcs.push(x.img)})});
  if(!srcs.length)return cb();
  var left=srcs.length,done=false,fin=function(){if(!done){done=true;cb()}};
  setTimeout(fin,4000);
@@ -86,12 +86,14 @@ function story(id){
   else{body='<div class="ph-grid">'+items.map(function(s){n++;lbList.push({w:w,src:s.hd,i:n,l:s.l,ar:AR[s.sz]});return'<button class="fr '+s.sz+'" data-n="'+(lbList.length-1)+'" aria-label="Enlarge '+esc(s.l)+' photo">'+ph(s.src,n,s.l)+'</button>'}).join("")+'</div>'}
   return'<section class="ch" id="'+w.id+"-"+p.k+'"><div class="chs"><span class="sm">'+p.name.toUpperCase()+'</span><h2>'+p.title+'</h2><p>'+esc(w[p.k+"_note"]||p.text)+'</p></div>'+body+'</section>'}).join("");
  $("story").innerHTML='<button class="back sm" id="bk">&#8592; ALL WEDDINGS</button>'+
- '<div class="cover">'+ph(w.cover,i,"","",w.cover_pos)+'<div class="ct"><p class="sm">'+esc(dl(w))+'</p><h1>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h1></div></div>'+
+ '<div class="cover" style="--cr:'+(+w.cover_ar||1.5)+'">'+ph(w.cover,i,"","",w.cover_pos)+'<div class="ct"><p class="sm">'+esc(dl(w))+'</p><h1>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h1></div></div>'+
  '<div class="intro"><p>'+esc(w.story)+'</p><div class="covered"><h3>WHAT I COVERED</h3>'+ribbon(w)+'</div></div>'+chs+
  '<div class="nx"><button class="btn sm" id="bk2">&#8592; ALL WEDDINGS</button><button class="nxw" data-id="'+esc(nx.id)+'"><span class="sm" style="color:var(--yel)">NEXT WEDDING</span><h3>'+esc(nx.name1)+' &amp; '+esc(nx.name2)+' &#8594;</h3></button></div>';
  $("bk").onclick=$("bk2").onclick=function(){location.hash="all"};
  document.querySelector(".nxw").onclick=function(e){location.hash=e.currentTarget.dataset.id};
  fixRib();
+ var cv=document.querySelector(".cover img");if(cv){var sc=function(){if(cv.naturalWidth)cv.parentNode.parentNode.style.setProperty("--cr",(cv.naturalWidth/cv.naturalHeight).toFixed(3))};cv.complete?sc():cv.addEventListener("load",sc)}
+ document.querySelectorAll(".fr").forEach(function(f){var im=f.querySelector("img");if(!im)return;var sr=function(){if(im.naturalWidth)f.style.setProperty("--r",(im.naturalWidth/im.naturalHeight).toFixed(3))};im.complete?sr():im.addEventListener("load",sr)});
  document.querySelectorAll(".seg.lit").forEach(function(s){s.onclick=function(e){e.preventDefault();$(w.id+"-"+s.dataset.go).scrollIntoView()}});
  document.querySelectorAll(".fr").forEach(function(f){f.onclick=function(){openLb(+f.dataset.n)};io.observe(f)});
 }
