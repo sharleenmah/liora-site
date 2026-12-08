@@ -40,7 +40,7 @@
       "date": "September 2026",
       "year": "2026",
       "location": "London",
-      "cover": "",
+      "cover": "/media/images/ayo-taboka-header.jpg",
       "story": "Ayo and Taboka’s wedding was a traditional Nigerian ceremony, and it also served as a send-off before they relocated to Australia, so the day carried a lot of emotion alongside the love and joy. In a traditional Nigerian wedding the ceremony holds the whole day: the prayers, the speeches and, at times, the dancing all happen within it. I photographed it solo, from the preparations and rehearsals to the ceremony itself, and made portraits of the couple, the bridal parties and their guests.",
       "prep": true,
       "ceremony": true,
@@ -114,7 +114,83 @@
           "caption": "A calm moment before the finishing touches"
         }
       ],
-      "ceremony_photos": [],
+      "ceremony_photos": [
+        {
+          "img": "/media/images/ayo-taboka-ceremony-01.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-01-hd.jpg",
+          "caption": "The bridesmaids dance in, fans in hand"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-02.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-02-hd.jpg",
+          "caption": "Prostrating before the elders as blessings are given"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-03.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-03-hd.jpg",
+          "caption": "The bride, laughing as the money rains down"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-04.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-04-hd.jpg",
+          "caption": "The bride, smiling, with a Bible from the elders"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-05.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-05-hd.jpg",
+          "caption": "Close up on the money spraying"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-06.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-06-hd.jpg",
+          "caption": "Head to head, a quiet moment"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-07.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-07-hd.jpg",
+          "caption": "Aunties moving through the hall, hands raised in prayer"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-08.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-08-hd.jpg",
+          "caption": "The groom, waiting as his bride approaches"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-09.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-09-hd.jpg",
+          "caption": "An embrace between the bride and her family"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-10.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-10-hd.jpg",
+          "caption": "Laughing on the sofa while a speech is made"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-11.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-11-hd.jpg",
+          "caption": "Family laying hands on the couple in prayer"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-12.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-12-hd.jpg",
+          "caption": "The marriage proposal, read aloud and presented"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-13.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-13-hd.jpg",
+          "caption": "The groomsmen counting money, laughing"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-14.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-14-hd.jpg",
+          "caption": "Family praying over the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-15.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-15-hd.jpg",
+          "caption": "Friends of the couple, framed through the doorway"
+        }
+      ],
       "couple_photos": [
         {
           "img": "/media/images/ayo-taboka-couple-01.jpg",
@@ -177,7 +253,68 @@
           "caption": "An embrace, in black and white"
         }
       ],
-      "group_photos": [],
+      "group_photos": [
+        {
+          "img": "/media/images/ayo-taboka-group-01.jpg",
+          "hd": "/media/images/ayo-taboka-group-01-hd.jpg",
+          "caption": "The whole party erupts in celebration"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-07.jpg",
+          "hd": "/media/images/ayo-taboka-group-07-hd.jpg",
+          "caption": "The groomsmen, with the groom at the centre"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-02.jpg",
+          "hd": "/media/images/ayo-taboka-group-02-hd.jpg",
+          "caption": "The bridesmaids on stage with the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-09.jpg",
+          "hd": "/media/images/ayo-taboka-group-09-hd.jpg",
+          "caption": "The couple with a friend"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-11.jpg",
+          "hd": "/media/images/ayo-taboka-group-11-hd.jpg",
+          "caption": "The full bridal party and groomsmen around the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-06.jpg",
+          "hd": "/media/images/ayo-taboka-group-06-hd.jpg",
+          "caption": "The groom with his groomsmen"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-03.jpg",
+          "hd": "/media/images/ayo-taboka-group-03-hd.jpg",
+          "caption": "The bridesmaids gathered around the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-10.jpg",
+          "hd": "/media/images/ayo-taboka-group-10-hd.jpg",
+          "caption": "The couple with two friends in red"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-12.jpg",
+          "hd": "/media/images/ayo-taboka-group-12-hd.jpg",
+          "caption": "The bridesmaids, with the couple behind"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-04.jpg",
+          "hd": "/media/images/ayo-taboka-group-04-hd.jpg",
+          "caption": "The groomsmen with the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-08.jpg",
+          "hd": "/media/images/ayo-taboka-group-08-hd.jpg",
+          "caption": "The bride with her bridesmaids"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-05.jpg",
+          "hd": "/media/images/ayo-taboka-group-05-hd.jpg",
+          "caption": "Bridal party and groomsmen together"
+        }
+      ],
       "reception_photos": [],
       "hover": "/media/images/ayo-taboka-hover.jpg",
       "mobile": "/media/images/ayo-taboka-mobile.jpg",
