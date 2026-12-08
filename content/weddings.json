@@ -184,39 +184,14 @@
           "caption": "The whole party erupts in celebration"
         },
         {
-          "img": "/media/images/ayo-taboka-group-02.jpg",
-          "hd": "/media/images/ayo-taboka-group-02-hd.jpg",
-          "caption": "The bridesmaids on stage with the couple"
-        },
-        {
-          "img": "/media/images/ayo-taboka-group-03.jpg",
-          "hd": "/media/images/ayo-taboka-group-03-hd.jpg",
-          "caption": "The bridesmaids gathered around the couple"
-        },
-        {
-          "img": "/media/images/ayo-taboka-group-04.jpg",
-          "hd": "/media/images/ayo-taboka-group-04-hd.jpg",
-          "caption": "The groomsmen with the couple"
-        },
-        {
-          "img": "/media/images/ayo-taboka-group-05.jpg",
-          "hd": "/media/images/ayo-taboka-group-05-hd.jpg",
-          "caption": "Bridal party and groomsmen together"
-        },
-        {
-          "img": "/media/images/ayo-taboka-group-06.jpg",
-          "hd": "/media/images/ayo-taboka-group-06-hd.jpg",
-          "caption": "The groom with his groomsmen"
-        },
-        {
           "img": "/media/images/ayo-taboka-group-07.jpg",
           "hd": "/media/images/ayo-taboka-group-07-hd.jpg",
           "caption": "The groomsmen, with the groom at the centre"
         },
         {
-          "img": "/media/images/ayo-taboka-group-08.jpg",
-          "hd": "/media/images/ayo-taboka-group-08-hd.jpg",
-          "caption": "The bride with her bridesmaids"
+          "img": "/media/images/ayo-taboka-group-02.jpg",
+          "hd": "/media/images/ayo-taboka-group-02-hd.jpg",
+          "caption": "The bridesmaids on stage with the couple"
         },
         {
           "img": "/media/images/ayo-taboka-group-09.jpg",
@@ -224,9 +199,44 @@
           "caption": "The couple with a friend"
         },
         {
+          "img": "/media/images/ayo-taboka-group-11.jpg",
+          "hd": "/media/images/ayo-taboka-group-11-hd.jpg",
+          "caption": "The full bridal party and groomsmen around the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-06.jpg",
+          "hd": "/media/images/ayo-taboka-group-06-hd.jpg",
+          "caption": "The groom with his groomsmen"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-03.jpg",
+          "hd": "/media/images/ayo-taboka-group-03-hd.jpg",
+          "caption": "The bridesmaids gathered around the couple"
+        },
+        {
           "img": "/media/images/ayo-taboka-group-10.jpg",
           "hd": "/media/images/ayo-taboka-group-10-hd.jpg",
           "caption": "The couple with two friends in red"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-12.jpg",
+          "hd": "/media/images/ayo-taboka-group-12-hd.jpg",
+          "caption": "The bridesmaids, with the couple behind"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-04.jpg",
+          "hd": "/media/images/ayo-taboka-group-04-hd.jpg",
+          "caption": "The groomsmen with the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-08.jpg",
+          "hd": "/media/images/ayo-taboka-group-08-hd.jpg",
+          "caption": "The bride with her bridesmaids"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-05.jpg",
+          "hd": "/media/images/ayo-taboka-group-05-hd.jpg",
+          "caption": "Bridal party and groomsmen together"
         }
       ],
       "reception_photos": [],
