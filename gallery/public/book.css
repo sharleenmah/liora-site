@@ -301,3 +301,7 @@
 .cv .shade,.cv .shade2,.cv .rule,.cv .mark{pointer-events:none}
 .cv .ttl{pointer-events:none}
 .cv .ttl b,.cv .ttl i{pointer-events:auto}
+
+/* Safari: percentage heights inside an aspect-ratio box (with container-type) can collapse, squashing the page. Fill the box by position instead. */
+.canvas>.sp2,.canvas>.cv,.si .m>.sp2,.si .m>.cv{position:absolute;inset:0;width:auto;height:auto}
+.si .m{position:relative}
