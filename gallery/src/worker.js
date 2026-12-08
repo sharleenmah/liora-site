@@ -178,11 +178,17 @@ async function emailPhoto(env, meta, pid) {
   if (!x) return null;
   return { src: `${env.GALLERY_URL || ""}/api/e/${meta.id}/${x.id}/${await emailImgSig(env, meta.id, x.id)}`, w: x.w, h: x.h };
 }
-async function orderOffer(env) {
+// The "10% off your next shoot" offer, valid for 3 months from the day the email is sent.
+async function orderOffer(env, kind) {
   const site = await getSite(env);
   const link = `${env.SITE_URL}/contact`;
   if (site.offer && site.offer.text) return { ...site.offer, link };
-  return { text: "10% off your next shoot", details: "A thank-you for ordering. Just mention this email when you get in touch.", button: "Book your next shoot", link };
+  const d = new Date(); d.setUTCMonth(d.getUTCMonth() + 3);
+  return {
+    text: "10% off your next shoot",
+    details: kind === "reminder" ? "A thank-you for choosing me. Just mention this email when you get in touch." : "A thank-you for ordering. Just mention this email when you get in touch.",
+    button: "Book your next shoot", link, expires: d.getTime()
+  };
 }
 async function bookEmailExtras(env, meta, order) {
   try {
@@ -214,7 +220,7 @@ async function buildReminder(env, meta, kind, recipient, now) {
   const ep = await emailPhotos(env, meta, favs);
   return reminderEmail(env, meta, `${env.GALLERY_URL}/g/${meta.id}`, kind, {
     review: site.review,
-    offer: site.offer.text ? { ...site.offer, link: `${env.SITE_URL}/contact` } : null,
+    offer: await orderOffer(env, "reminder"),
     photos: ep, fromFavs: !!ep.fromFavs, photoCount: ep.length,
     stats: { photos: meta.photos.length, favs: favs.length },
     name: isClient ? (meta.client || "").split(/\s+/)[0] : "",
