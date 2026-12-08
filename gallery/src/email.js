@@ -220,7 +220,9 @@ function bookMockBlock(m) {
   const ink = m.style === "ink" || m.color === "spruce" || m.color === "graphite";
   const spine = `<td width="12" style="width:12px;background:#111;background-image:linear-gradient(90deg,#000,#2b2b2d);font-size:0;line-height:0">&nbsp;</td>`;
   let face;
-  if (m.cover && m.style !== "type") { const fw = W - 26, fh = Math.round(fw * ratio), ps = m.pos || {}; face = `<td style="padding:7px;background:${col}">${cropImg(m.cover, fw, fh, ps.x, ps.y, ps.z)}</td>`; }
+  if (m.cover && m.style === "photo") { const fw = W - 12, fh = Math.round(fw * ratio), ps = m.pos || {}; face = `<td style="padding:0;background:#222">${cropImg(m.cover, fw, fh, ps.x, ps.y, ps.z)}</td>`; }
+  else if (m.cover && m.style === "square") { const fw = W - 12, fh = Math.round(fw * ratio), sd = Math.round(Math.min(fw, fh) * 0.7), ps = m.pos || {}; face = `<td align="center" valign="middle" height="${fh}" style="background:${col};padding:0"><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto"><tr><td>${cropImg(m.cover, sd, sd, ps.x, ps.y, ps.z)}</td></tr></table></td>`; }
+  else if (m.cover && m.style !== "type") { const fw = W - 26, fh = Math.round(fw * ratio), ps = m.pos || {}; face = `<td style="padding:7px;background:${col}">${cropImg(m.cover, fw, fh, ps.x, ps.y, ps.z)}</td>`; }
   else face = `<td align="center" valign="middle" height="${Math.round((W - 12) * ratio)}" style="background:${col};padding:20px;font-family:${SERIF};font-size:26px;line-height:1.15;color:${m.style === "ink" ? YEL : ink ? PAPER : CHAR}">${h(m.title || "")}</td>`;
   const cover = `<table role="presentation" align="center" width="${W}" cellpadding="0" cellspacing="0" style="margin:0 auto;box-shadow:0 14px 30px rgba(0,0,0,.5)"><tr>${spine}${face}</tr></table>`;
   let spread = "";
