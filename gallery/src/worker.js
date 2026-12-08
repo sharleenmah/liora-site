@@ -298,6 +298,17 @@ function cleanCanvasItems(list, meta) {
   return { items };
 }
 
+// Delivery details from the order form. Name must be a full name; address needs street, town and a UK-looking postcode.
+function cleanDelivery(b) {
+  const name = clean(b.name, 120);
+  if (name.split(/\s+/).filter(Boolean).length < 2) return { error: "Please enter your full name (first and last)." };
+  const a = b.addr || {};
+  const addr = { l1: clean(a.l1, 120), l2: clean(a.l2, 120), city: clean(a.city, 80), pc: clean(a.pc, 12).toUpperCase().replace(/\s+/g, " ") };
+  if (!addr.l1 || !addr.city) return { error: "Please add your delivery address (street and town or city)." };
+  if (!/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(addr.pc)) return { error: "That postcode doesn't look right. I deliver to UK addresses." };
+  return { name, addr };
+}
+
 const loadBook = (env, gid) => getJSON(env, `g/${gid}/book.json`, { draft: null, order: null });
 const saveBook = (env, gid, v) => putJSON(env, `g/${gid}/book.json`, v);
 
@@ -490,6 +501,8 @@ async function api(req, env, ctx, url, p, m) {
       const b = await body(req);
       const email = clean(b.email, 254).toLowerCase();
       if (!EMAIL_RE.test(email)) return json({ error: "That email doesn't look right" }, 400);
+      const dv = cleanDelivery(b);
+      if (dv.error) return json({ error: dv.error }, 400);
       const c = cleanBook(b.book, meta);
       if (c.error) return json({ error: c.error }, 400);
       const bk0 = c.book, pages = bk0.spreads.length * 2;
@@ -503,7 +516,7 @@ async function api(req, env, ctx, url, p, m) {
       const empty = Math.max(0, Number(b.emptySlots) || 0);
       const bk = await loadBook(env, gid);
       const order = {
-        book: bk0, name: clean(b.name, 120), email, notes: clean(b.notes, 800),
+        book: bk0, name: dv.name, addr: dv.addr, email, notes: clean(b.notes, 800),
         photosUsed: used, emptySlots: Math.min(empty, 999), status: "submitted", submittedAt: Date.now()
       };
       bk.draft = bk0; bk.order = order; bk.updatedAt = Date.now();
@@ -529,12 +542,14 @@ async function api(req, env, ctx, url, p, m) {
       const b = await body(req);
       const email = clean(b.email, 254).toLowerCase();
       if (!EMAIL_RE.test(email)) return json({ error: "That email doesn't look right" }, 400);
+      const dv = cleanDelivery(b);
+      if (dv.error) return json({ error: dv.error }, 400);
       const c = cleanCanvasItems(b.items, meta);
       if (c.error) return json({ error: c.error }, 400);
       const t = canvasTotal(c.items);
       const cv = await loadCanvas(env, gid);
       const order = {
-        items: c.items, total: t.total, lines: t.lines, cost: t.cost, name: clean(b.name, 120), email, notes: clean(b.notes, 800),
+        items: c.items, total: t.total, lines: t.lines, cost: t.cost, name: dv.name, addr: dv.addr, email, notes: clean(b.notes, 800),
         status: "submitted", submittedAt: Date.now()
       };
       cv.order = order;

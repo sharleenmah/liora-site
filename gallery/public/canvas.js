@@ -113,7 +113,7 @@
   $("#smCancel").onclick = function () { $("#sendModal").hidden = true; };
   $("#smGo").onclick = function () {
     var b = $("#smGo"); b.disabled = true; $("#smErr").textContent = "";
-    jpost(API + "/canvas/submit", { name: $("#smName").value, email: $("#smEmail").value, notes: $("#smNotes").value, items: S.items })
+    jpost(API + "/canvas/submit", { name: $("#smName").value, email: $("#smEmail").value, addr: { l1: $("#smA1").value, l2: $("#smA2").value, city: $("#smCity").value, pc: $("#smPC").value }, notes: $("#smNotes").value, items: S.items })
       .then(function () { $("#sendModal").hidden = true; $("#doneModal").hidden = false; })
       .catch(function (e) { $("#smErr").textContent = e.message; b.disabled = false; });
   };

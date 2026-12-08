@@ -963,7 +963,7 @@
       var empty = emptyCount(), b = S.book;
       $("#smSummary").textContent = b.spreads.length * 2 + " pages with " + usedCount() + " photos (" + sizeOf(b).n + ")." + (function () { var p = bookPrice(b); return p ? " Price: " + gbp(p.total) + " with free UK delivery (about 7 working days)." : ""; })();
       $("#smNote").textContent = (empty ? empty + " photo spot" + (empty === 1 ? " is" : "s are") + " still empty. " : "") + (S.set.note ? S.set.note + " " : "") + "Nothing is charged yet: I'll check your design and send you an invoice.";
-      $("#smName").value = $("#smName").value || S.client; $("#smEmail").value = $("#smEmail").value || S.email; $("#smErr").textContent = "";
+      $("#smName").value = $("#smName").value || S.fullName || S.client; $("#smEmail").value = $("#smEmail").value || S.email; $("#smErr").textContent = "";
       modal.hidden = false;
     };
     $("[data-close]", modal).onclick = function () { modal.hidden = true; };
@@ -971,7 +971,7 @@
     $("#smGo").onclick = function () {
       var btn = this; btn.disabled = true; $("#smErr").textContent = "";
       clearTimeout(saveT);
-      jsend(API + "/book/submit", "POST", { book: S.book, name: $("#smName").value, email: $("#smEmail").value, notes: $("#smNotes").value, emptySlots: emptyCount() })
+      jsend(API + "/book/submit", "POST", { book: S.book, name: $("#smName").value, email: $("#smEmail").value, addr: { l1: $("#smA1").value, l2: $("#smA2").value, city: $("#smCity").value, pc: $("#smPC").value }, notes: $("#smNotes").value, emptySlots: emptyCount() })
         .then(function () { modal.hidden = true; S.status = "submitted"; stats(); toast("Sent! I'll email you your invoice soon.", 5000); })
         .catch(function (e) { $("#smErr").textContent = e.message; })
         .then(function () { btn.disabled = false; });
@@ -995,6 +995,7 @@
       "<span>From</span><span>" + esc(o.name) + " &lt;" + esc(o.email) + "&gt;</span>" +
       "<span>Sent</span><span>" + new Date(o.submittedAt).toLocaleString("en-GB") + "</span>" +
       "<span>Size</span><span>" + sizeOf(b).n + " · " + (COVER_TYPES[b.finish] || "Glossy") + " cover · " + b.spreads.length * 2 + " pages · " + o.photosUsed + " photos" + (o.emptySlots ? " · " + o.emptySlots + " empty spots" : "") + "</span>" +
+      (o.addr ? "<span>Deliver to</span><span>" + esc(o.name) + "<br>" + [o.addr.l1, o.addr.l2, o.addr.city, o.addr.pc].filter(Boolean).map(esc).join("<br>") + "</span>" : "") +
       (o.notes ? "<span>Their note</span><span>" + esc(o.notes) + "</span>" : "") +
       "<span>Invoice link</span><span><input id=\"payLink\" placeholder=\"Link to your invoice, if you have one online (https://...)\" value=\"" + esc(o.payLink || "") + "\"><input id=\"payNote\" placeholder=\"Optional note, e.g. price and delivery time\"><button class=\"btn sm pri\" id=\"payGo\">" + (o.invoicedAt ? "Email it again" : "Email payment link to client") + "</button><span class=\"err\" id=\"payErr\"></span></span></div>" +
       '<p class="fine" style="margin:0 0 6px">Use <b>Print view</b> above, then &ldquo;Save as PDF&rdquo; to get a printer-ready file. This table lists which original file goes on each page.</p>' +
