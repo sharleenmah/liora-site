@@ -6,12 +6,8 @@
   },
   {
     "img": "/media/images/img-3623-3.jpg",
-    "featured": false
-  },
-  {
-    "img": "/media/images/img3723-2-1-1.jpg",
-    "featured": true,
-    "year": "2025"
+    "featured": false,
+    "year": "2026"
   },
   {
     "img": "/media/images/img4740-3-1-1.jpg",
@@ -44,22 +40,7 @@
     "year": "2026"
   },
   {
-    "img": "/media/images/img6235-1.jpeg",
-    "featured": false,
-    "year": "2026"
-  },
-  {
-    "img": "/media/images/80.jpeg",
-    "featured": true,
-    "year": "2026"
-  },
-  {
     "img": "/media/images/img6867-2.jpg",
-    "featured": false,
-    "year": "2025"
-  },
-  {
-    "img": "/media/images/69.jpeg",
     "featured": false,
     "year": "2025"
   },
@@ -89,16 +70,6 @@
     "year": "2026"
   },
   {
-    "img": "/media/images/70.jpeg",
-    "featured": false,
-    "year": "2026"
-  },
-  {
-    "img": "/media/images/img1907-2-1.jpg",
-    "featured": false,
-    "year": "2025"
-  },
-  {
     "img": "/media/images/71.jpeg",
     "featured": false,
     "year": "2026"
@@ -124,11 +95,6 @@
     "year": "2024"
   },
   {
-    "img": "/media/images/75.jpeg",
-    "featured": true,
-    "year": "2026"
-  },
-  {
     "img": "/media/images/img6942-2.jpg",
     "featured": true,
     "year": "2025"
@@ -152,16 +118,6 @@
     "img": "/media/images/img5254-3-1.jpg",
     "featured": false,
     "year": "2025"
-  },
-  {
-    "img": "/media/images/83.jpeg",
-    "featured": false,
-    "year": "2026"
-  },
-  {
-    "img": "/media/images/67.jpeg",
-    "featured": false,
-    "year": "2026"
   },
   {
     "img": "/media/images/img6861-5.jpg",
@@ -344,22 +300,12 @@
     "year": "2025"
   },
   {
-    "img": "/media/images/img9311.jpg",
-    "featured": false,
-    "year": "2023"
-  },
-  {
     "img": "/media/images/img6278-1-1-1.jpg",
     "featured": false,
     "year": "2026"
   },
   {
     "img": "/media/images/2-img8564-1.jpg",
-    "featured": false,
-    "year": "2026"
-  },
-  {
-    "img": "/media/images/66.jpeg",
     "featured": false,
     "year": "2026"
   },
@@ -372,10 +318,5 @@
     "img": "/media/images/img69381.jpg",
     "featured": false,
     "caption": "2025"
-  },
-  {
-    "img": "/media/images/85.jpeg",
-    "featured": false,
-    "year": "2026"
   }
 ]
