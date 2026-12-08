@@ -40,7 +40,7 @@
       "date": "September 2026",
       "year": "2026",
       "location": "London",
-      "cover": "",
+      "cover": "/media/images/ayo-taboka-header.jpg",
       "story": "Ayo and Taboka’s wedding was a traditional Nigerian ceremony, and it also served as a send-off before they relocated to Australia, so the day carried a lot of emotion alongside the love and joy. In a traditional Nigerian wedding the ceremony holds the whole day: the prayers, the speeches and, at times, the dancing all happen within it. I photographed it solo, from the preparations and rehearsals to the ceremony itself, and made portraits of the couple, the bridal parties and their guests.",
       "prep": true,
       "ceremony": true,
@@ -177,7 +177,58 @@
           "caption": "An embrace, in black and white"
         }
       ],
-      "group_photos": [],
+      "group_photos": [
+        {
+          "img": "/media/images/ayo-taboka-group-01.jpg",
+          "hd": "/media/images/ayo-taboka-group-01-hd.jpg",
+          "caption": "The whole party erupts in celebration"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-02.jpg",
+          "hd": "/media/images/ayo-taboka-group-02-hd.jpg",
+          "caption": "The bridesmaids on stage with the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-03.jpg",
+          "hd": "/media/images/ayo-taboka-group-03-hd.jpg",
+          "caption": "The bridesmaids gathered around the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-04.jpg",
+          "hd": "/media/images/ayo-taboka-group-04-hd.jpg",
+          "caption": "The groomsmen with the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-05.jpg",
+          "hd": "/media/images/ayo-taboka-group-05-hd.jpg",
+          "caption": "Bridal party and groomsmen together"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-06.jpg",
+          "hd": "/media/images/ayo-taboka-group-06-hd.jpg",
+          "caption": "The groom with his groomsmen"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-07.jpg",
+          "hd": "/media/images/ayo-taboka-group-07-hd.jpg",
+          "caption": "The groomsmen, with the groom at the centre"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-08.jpg",
+          "hd": "/media/images/ayo-taboka-group-08-hd.jpg",
+          "caption": "The bride with her bridesmaids"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-09.jpg",
+          "hd": "/media/images/ayo-taboka-group-09-hd.jpg",
+          "caption": "The couple with a friend"
+        },
+        {
+          "img": "/media/images/ayo-taboka-group-10.jpg",
+          "hd": "/media/images/ayo-taboka-group-10-hd.jpg",
+          "caption": "The couple with two friends in red"
+        }
+      ],
       "reception_photos": [],
       "hover": "/media/images/ayo-taboka-hover.jpg",
       "mobile": "/media/images/ayo-taboka-mobile.jpg",
