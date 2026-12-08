@@ -52,13 +52,135 @@
       "couple_note": "Portraits of Ayo and Taboka together before their move to Australia.",
       "group_note": "Posed portraits with the bridal parties, and group portraits with guests.",
       "reception_note": "",
-      "prep_photos": [],
+      "prep_photos": [
+        {
+          "img": "/media/images/ayo-taboka-prep-01.jpg",
+          "hd": "/media/images/ayo-taboka-prep-01-hd.jpg",
+          "caption": "The bride, hands to her face as her headwrap is set"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-02.jpg",
+          "hd": "/media/images/ayo-taboka-prep-02-hd.jpg",
+          "caption": "Bridesmaids gathering in the garden"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-03.jpg",
+          "hd": "/media/images/ayo-taboka-prep-03-hd.jpg",
+          "caption": "Sharing the moment over a video call"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-04.jpg",
+          "hd": "/media/images/ayo-taboka-prep-04-hd.jpg",
+          "caption": "Lacing up the corset"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-05.jpg",
+          "hd": "/media/images/ayo-taboka-prep-05-hd.jpg",
+          "caption": "Bridesmaids processing through the garden, fans in hand"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-06.jpg",
+          "hd": "/media/images/ayo-taboka-prep-06-hd.jpg",
+          "caption": "Laughing through makeup"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-07.jpg",
+          "hd": "/media/images/ayo-taboka-prep-07-hd.jpg",
+          "caption": "The headwrap goes on"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-08.jpg",
+          "hd": "/media/images/ayo-taboka-prep-08-hd.jpg",
+          "caption": "Heading in, fans raised"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-09.jpg",
+          "hd": "/media/images/ayo-taboka-prep-09-hd.jpg",
+          "caption": "A last look in the mirror"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-10.jpg",
+          "hd": "/media/images/ayo-taboka-prep-10-hd.jpg",
+          "caption": "Makeup, mid-laugh"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-11.jpg",
+          "hd": "/media/images/ayo-taboka-prep-11-hd.jpg",
+          "caption": "Bridesmaids helping each other with their headwraps"
+        },
+        {
+          "img": "/media/images/ayo-taboka-prep-12.jpg",
+          "hd": "/media/images/ayo-taboka-prep-12-hd.jpg",
+          "caption": "A calm moment before the finishing touches"
+        }
+      ],
       "ceremony_photos": [],
-      "couple_photos": [],
+      "couple_photos": [
+        {
+          "img": "/media/images/ayo-taboka-couple-01.jpg",
+          "hd": "/media/images/ayo-taboka-couple-01-hd.jpg",
+          "caption": "Seated together against the blue florals"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-02.jpg",
+          "hd": "/media/images/ayo-taboka-couple-02-hd.jpg",
+          "caption": "Hand in hand, in matching blue"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-03.jpg",
+          "hd": "/media/images/ayo-taboka-couple-03-hd.jpg",
+          "caption": "Laughing together, in black and white"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-04.jpg",
+          "hd": "/media/images/ayo-taboka-couple-04-hd.jpg",
+          "caption": "A look up, fan in hand"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-05.jpg",
+          "hd": "/media/images/ayo-taboka-couple-05-hd.jpg",
+          "caption": "Laughing on his lap"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-06.jpg",
+          "hd": "/media/images/ayo-taboka-couple-06-hd.jpg",
+          "caption": "Swept off her feet"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-07.jpg",
+          "hd": "/media/images/ayo-taboka-couple-07-hd.jpg",
+          "caption": "Her smile just behind his steady gaze"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-08.jpg",
+          "hd": "/media/images/ayo-taboka-couple-08-hd.jpg",
+          "caption": "A kiss behind the fan"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-09.jpg",
+          "hd": "/media/images/ayo-taboka-couple-09-hd.jpg",
+          "caption": "An embrace, in black and white"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-10.jpg",
+          "hd": "/media/images/ayo-taboka-couple-10-hd.jpg",
+          "caption": "Cheek to cheek, in black and white"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-11.jpg",
+          "hd": "/media/images/ayo-taboka-couple-11-hd.jpg",
+          "caption": "A detail of the carry"
+        },
+        {
+          "img": "/media/images/ayo-taboka-couple-12.jpg",
+          "hd": "/media/images/ayo-taboka-couple-12-hd.jpg",
+          "caption": "Seated, with her hands resting on his shoulders"
+        }
+      ],
       "group_photos": [],
       "reception_photos": [],
-      "hover": "",
-      "mobile": "",
+      "hover": "/media/images/ayo-taboka-hover.jpg",
+      "mobile": "/media/images/ayo-taboka-mobile.jpg",
       "times": {
         "prep": [
           12,
