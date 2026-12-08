@@ -15,7 +15,7 @@
       "prep": false,
       "ceremony": true,
       "couple": true,
-      "group": false,
+      "group": true,
       "reception": true,
       "prep_note": "",
       "ceremony_note": "The courthouse ceremony: a small, intimate moment shared with the few guests closest to them.",
@@ -167,7 +167,43 @@
           "caption": "Hands, bouquet and lace"
         }
       ],
-      "group_photos": [],
+      "group_photos": [
+        {
+          "img": "/media/images/sarra-dino-group-01.jpg",
+          "hd": "/media/images/sarra-dino-group-01-hd.jpg",
+          "caption": "With friends, side by side"
+        },
+        {
+          "img": "/media/images/sarra-dino-group-02.jpg",
+          "hd": "/media/images/sarra-dino-group-02-hd.jpg",
+          "caption": "A little guest joins the portrait"
+        },
+        {
+          "img": "/media/images/sarra-dino-group-03.jpg",
+          "hd": "/media/images/sarra-dino-group-03-hd.jpg",
+          "caption": "Laughing with loved ones"
+        },
+        {
+          "img": "/media/images/sarra-dino-group-04.jpg",
+          "hd": "/media/images/sarra-dino-group-04-hd.jpg",
+          "caption": "With family, hand in hand"
+        },
+        {
+          "img": "/media/images/sarra-dino-group-05.jpg",
+          "hd": "/media/images/sarra-dino-group-05-hd.jpg",
+          "caption": "With the little ones"
+        },
+        {
+          "img": "/media/images/sarra-dino-group-06.jpg",
+          "hd": "/media/images/sarra-dino-group-06-hd.jpg",
+          "caption": "Gathered with friends and family"
+        },
+        {
+          "img": "/media/images/sarra-dino-group-07.jpg",
+          "hd": "/media/images/sarra-dino-group-07-hd.jpg",
+          "caption": "With a close friend"
+        }
+      ],
       "reception_photos": [
         {
           "img": "/media/images/sarra-dino-reception-01.jpg",
