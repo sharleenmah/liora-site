@@ -287,7 +287,7 @@ export function bookPayEmail(env, meta, order, link, note, name, o = {}) {
 <div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(name)}, your design looks lovely. Here&rsquo;s the invoice for your photobook (${h(bookFacts(order))}).${note ? `<br><br>${h(note)}` : ""}</div>`) +
     bookMockBlock(o.mock) +
     priceBlock(price && price.total, price && price.list, "Your photobook") +
-    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "View &amp; pay invoice")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll send your book to print and let you know when it&rsquo;s on its way.</div>`) +
+    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "View invoice")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll send your book to print and let you know when it&rsquo;s on its way.</div>`) +
     offerBlock(o.offer) + row(`<div style="height:14px;line-height:14px">&nbsp;</div>`));
   const text = `Hi ${name || "there"},\n\nYour photobook design looks lovely. Here's your invoice (${bookFacts(order)}):\n${link}\n${price ? `\nYour price: ${gbp(price.total)} with free UK delivery.\n` : ""}${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll send it to print.\n${o.offer && o.offer.text ? `\nA thank-you from me: ${o.offer.text}${o.offer.details ? ". " + o.offer.details : ""}${o.offer.expires ? " Valid until " + fmtDate(o.offer.expires) + "." : ""} ${o.offer.link}\n` : ""}\nLIORA Creative Studio`;
   return { subject: `Your photobook invoice: ${meta.title}`, html, text };
@@ -339,7 +339,7 @@ export function canvasPayEmail(env, meta, order, link, note, name, o = {}) {
 <div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(name)}, here&rsquo;s your invoice for your ${h(canvasCount(order))}.${note ? `<br><br>${h(note)}` : ""}</div>`) +
     canvasMockBlock(order, o.items) +
     priceBlock(order.total, 0, canvasCount(order).replace(/^1 canvas$/, "Your canvas")) +
-    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "View &amp; pay invoice")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll order your canvas and let you know when it&rsquo;s on its way.</div>`) +
+    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "View invoice")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll order your canvas and let you know when it&rsquo;s on its way.</div>`) +
     offerBlock(o.offer) + row(`<div style="height:14px;line-height:14px">&nbsp;</div>`));
   const text = `Hi ${name || "there"},\n\nHere's your invoice for your ${canvasCount(order)}:\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)}\n${link}\n${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll order it.\n${o.offer && o.offer.text ? `\nA thank-you from me: ${o.offer.text}${o.offer.details ? ". " + o.offer.details : ""}${o.offer.expires ? " Valid until " + fmtDate(o.offer.expires) + "." : ""} ${o.offer.link}\n` : ""}\nLIORA Creative Studio`;
   return { subject: `Your canvas invoice: ${meta.title}`, html, text };

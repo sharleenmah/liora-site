@@ -174,7 +174,7 @@
         '<p class="sub" style="margin:0 0 12px">In the Colorland editor: remove the logo, then use the crop shown above for each photo. Order each size via its Groupon voucher (canvases can\u2019t share a basket with photobooks).</p>' +
         (o.notes ? '<p class="sub">Note: ' + esc(o.notes) + "</p>" : "") +
         '<div class="row" style="margin-bottom:10px">' + ss.map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-cvst="' + k + '">' + BOOK_STATUS[k] + "</button>"; }).join("") + "</div>" +
-        '<label class="field"><span>Invoice link (Stripe)</span><input id="cvLink" placeholder="https://" value="' + esc(o.payLink || "") + '"></label>' +
+        '<label class="field"><span>Invoice link (optional)</span><input id="cvLink" placeholder="https://" value="' + esc(o.payLink || "") + '"></label>' +
         '<label class="field"><span>Extra note in the email (optional)</span><input id="cvPN" maxlength="400"></label>' +
         '<div class="row"><button class="btn sm pri" id="cvPay">' + (o.status === "invoiced" ? "Resend invoice email" : "Email the invoice") + "</button></div>";
       box.querySelectorAll("[data-cvst]").forEach(function (b) { b.onclick = function () { api("/galleries/" + G.id + "/canvas/status", { json: { status: b.dataset.cvst } }).then(function () { toast("Status updated"); showGallery(G.id); }).catch(fail); }; });
