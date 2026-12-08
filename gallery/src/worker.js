@@ -178,6 +178,12 @@ async function emailPhoto(env, meta, pid) {
   if (!x) return null;
   return { src: `${env.GALLERY_URL || ""}/api/e/${meta.id}/${x.id}/${await emailImgSig(env, meta.id, x.id)}`, w: x.w, h: x.h };
 }
+async function orderOffer(env) {
+  const site = await getSite(env);
+  const link = `${env.SITE_URL}/contact`;
+  if (site.offer && site.offer.text) return { ...site.offer, link };
+  return { text: "10% off your next shoot", details: "A thank-you for ordering. Just mention this email when you get in touch.", button: "Book your next shoot", link };
+}
 async function bookEmailExtras(env, meta, order) {
   try {
     const b = order.book, price = bookPrice(b);
@@ -188,7 +194,7 @@ async function bookEmailExtras(env, meta, order) {
     const want = slots.length >= 8 ? 4 : slots.length >= 2 ? 2 : 0;
     for (let k = 0; k < want; k++) pick.push(slots[Math.floor(((k + 0.5) * slots.length) / want)]);
     const pages = (await Promise.all(pick.map((s) => emailPhoto(env, meta, s.id)))).filter(Boolean);
-    return { price, mock: { cover, color: b.cover.color, style: b.cover.style, title: b.cover.title || meta.title, size: b.size, pages } };
+    return { offer: await orderOffer(env), price, mock: { cover, color: b.cover.color, style: b.cover.style, title: b.cover.title || meta.title, size: b.size, pages } };
   } catch (e) { return {}; }
 }
 async function canvasEmailExtras(env, meta, order) {
@@ -198,7 +204,7 @@ async function canvasEmailExtras(env, meta, order) {
       const z = CANVAS_BY_ID[it.size], port = it.o === "p" && z && z.w !== z.h;
       return p && z ? { p, portrait: port, ratio: port ? z.w / z.h : z.h / z.w, px: it.px, py: it.py, label: cvLabel(it), price: order.lines[i] } : null;
     }))).filter(Boolean);
-    return { items };
+    return { offer: await orderOffer(env), items };
   } catch (e) { return {}; }
 }
 

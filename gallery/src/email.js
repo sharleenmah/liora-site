@@ -272,8 +272,9 @@ export function bookReceivedEmail(env, meta, order, name, o = {}) {
       "I send you a secure payment link. <b style=\"color:" + YEL + ";font-weight:500\">Nothing is charged until then.</b>",
       "Once it&rsquo;s paid, I order your book and it&rsquo;s delivered to your door."
     ]) +
+    offerBlock(o.offer) +
     row(`<div style="font-size:14.5px;line-height:1.7;color:${MUTE};text-align:center;padding:0 0 30px">If you&rsquo;d like to change anything first, just reply to this email.</div>`));
-  const text = `Hi ${name || "there"},\n\nThank you! I've received your photobook design (${bookFacts(order)}).\n${price ? `\nYour price: ${gbp(price.total)} with free UK delivery${price.list >= price.total * 1.1 ? ` (Colorland's own price is ${gbp(price.list)})` : ""}.\n` : ""}\nNext: I'll look over your design, send you a payment link (nothing is charged until then), and order your book once it's paid.\n\nReply to this email if you'd like to change anything.\n\nLIORA Creative Studio`;
+  const text = `Hi ${name || "there"},\n\nThank you! I've received your photobook design (${bookFacts(order)}).\n${price ? `\nYour price: ${gbp(price.total)} with free UK delivery${price.list >= price.total * 1.1 ? ` (Colorland's own price is ${gbp(price.list)})` : ""}.\n` : ""}\nNext: I'll look over your design, send you a payment link (nothing is charged until then), and order your book once it's paid.\n\nReply to this email if you'd like to change anything.\n${o.offer && o.offer.text ? `\nA thank-you from me: ${o.offer.text}${o.offer.details ? ". " + o.offer.details : ""} ${o.offer.link}\n` : ""}\nLIORA Creative Studio`;
   return { subject: `Your photobook request: ${meta.title}`, html, text };
 }
 
@@ -286,8 +287,9 @@ export function bookPayEmail(env, meta, order, link, note, name, o = {}) {
 <div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(name)}, your design looks lovely. Here&rsquo;s the secure payment link for your photobook (${h(bookFacts(order))}).${note ? `<br><br>${h(note)}` : ""}</div>`) +
     bookMockBlock(o.mock) +
     priceBlock(price && price.total, price && price.list, "Your photobook") +
-    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "Pay securely")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll send your book to print and let you know when it&rsquo;s on its way.</div>`));
-  const text = `Hi ${name || "there"},\n\nYour photobook design looks lovely. Here's the secure payment link (${bookFacts(order)}):\n${link}\n${price ? `\nYour price: ${gbp(price.total)} with free UK delivery.\n` : ""}${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll send it to print.\n\nLIORA Creative Studio`;
+    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "Pay securely")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll send your book to print and let you know when it&rsquo;s on its way.</div>`) +
+    offerBlock(o.offer) + row(`<div style="height:14px;line-height:14px">&nbsp;</div>`));
+  const text = `Hi ${name || "there"},\n\nYour photobook design looks lovely. Here's the secure payment link (${bookFacts(order)}):\n${link}\n${price ? `\nYour price: ${gbp(price.total)} with free UK delivery.\n` : ""}${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll send it to print.\n${o.offer && o.offer.text ? `\nA thank-you from me: ${o.offer.text}${o.offer.details ? ". " + o.offer.details : ""} ${o.offer.link}\n` : ""}\nLIORA Creative Studio`;
   return { subject: `Your photobook invoice: ${meta.title}`, html, text };
 }
 
@@ -325,8 +327,9 @@ export function canvasReceivedEmail(env, meta, order, name, o = {}) {
       "I send you a secure payment link. <b style=\"color:" + YEL + ";font-weight:500\">Nothing is charged until then.</b>",
       "Once it&rsquo;s paid, I order your canvas and it&rsquo;s delivered to your door."
     ]) +
+    offerBlock(o.offer) +
     row(`<div style="font-size:14.5px;line-height:1.7;color:${MUTE};text-align:center;padding:0 0 30px">If you&rsquo;d like to change anything first, just reply to this email.</div>`));
-  const text = `Hi ${name || "there"},\n\nThank you! I've received your canvas request:\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)} incl. free UK delivery.\n\nNext: I'll check the crops, send you a payment link (nothing is charged until then), and order your canvas once it's paid.\n\nLIORA Creative Studio`;
+  const text = `Hi ${name || "there"},\n\nThank you! I've received your canvas request:\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)} incl. free UK delivery.\n\nNext: I'll check the crops, send you a payment link (nothing is charged until then), and order your canvas once it's paid.\n${o.offer && o.offer.text ? `\nA thank-you from me: ${o.offer.text}${o.offer.details ? ". " + o.offer.details : ""} ${o.offer.link}\n` : ""}\nLIORA Creative Studio`;
   return { subject: `Your canvas request: ${meta.title}`, html, text };
 }
 
@@ -336,7 +339,8 @@ export function canvasPayEmail(env, meta, order, link, note, name, o = {}) {
 <div style="font-size:16px;line-height:1.7;font-weight:400;color:${PAPER};text-align:center;padding-bottom:22px">Hi ${greeting(name)}, here&rsquo;s the secure payment link for your ${h(canvasCount(order))}.${note ? `<br><br>${h(note)}` : ""}</div>`) +
     canvasMockBlock(order, o.items) +
     priceBlock(order.total, 0, canvasCount(order).replace(/^1 canvas$/, "Your canvas")) +
-    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "Pay securely")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll order your canvas and let you know when it&rsquo;s on its way.</div>`));
-  const text = `Hi ${name || "there"},\n\nHere's the secure payment link for your ${canvasCount(order)}:\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)}\n${link}\n${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll order it.\n\nLIORA Creative Studio`;
+    row(`<div style="text-align:center;padding:4px 0 14px">${button(link, "Pay securely")}</div><div style="font-size:14px;line-height:1.7;color:${MUTE};text-align:center;padding:12px 0 30px">Once payment comes through I&rsquo;ll order your canvas and let you know when it&rsquo;s on its way.</div>`) +
+    offerBlock(o.offer) + row(`<div style="height:14px;line-height:14px">&nbsp;</div>`));
+  const text = `Hi ${name || "there"},\n\nHere's the secure payment link for your ${canvasCount(order)}:\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)}\n${link}\n${note ? "\n" + note + "\n" : ""}\nOnce payment comes through I'll order it.\n${o.offer && o.offer.text ? `\nA thank-you from me: ${o.offer.text}${o.offer.details ? ". " + o.offer.details : ""} ${o.offer.link}\n` : ""}\nLIORA Creative Studio`;
   return { subject: `Your canvas invoice: ${meta.title}`, html, text };
 }
