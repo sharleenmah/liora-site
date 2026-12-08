@@ -21,13 +21,13 @@ var byK=function(k){return PARTS.filter(function(p){return p.k==k})[0]};
 var W=[],lbList=[],lbI=0,io,RATIO={};
 
 function tone(i){var a=["#5b4a2a","#6a5a48","#4d3b33","#3e4048"][i%4];return"linear-gradient(140deg,"+a+" 10%,#1f1e22 75%)"}
-function ph(src,i,label,alt){
- if(src)return'<span class="ph" style="--g:#1f1e22"><img src="'+esc(src)+'" alt="'+esc(alt||label||"")+'" loading="lazy" decoding="async"></span>';
+function ph(src,i,label,alt,pos){
+ if(src)return'<span class="ph" style="--g:#1f1e22"><img src="'+esc(src)+'" alt="'+esc(alt||label||"")+'" loading="lazy" decoding="async"'+(pos?' style="object-position:'+esc(pos)+'"':"")+'></span>';
  return'<span class="ph empty" style="--g:'+tone(i)+'" data-l="'+esc(label||"")+'">'+CAM+'</span>';
 }
 function dl(w){return((w.date||"")+(w.location?" · "+w.location:"")).toUpperCase()}
 function parts(w){return PARTS.filter(function(p){return w[p.k]})}
-function chips(w){var p=parts(w);return'<div class="chips">'+(p.length==PARTS.length?'<span class="chip">Full day</span>':p.map(function(x){return'<span class="chip">'+x.name+'</span>'}).join(""))+'</div>'}
+function chips(w){var all=PARTS.filter(function(p){return!p.nr}),p=parts(w).filter(function(x){return!x.nr});return'<div class="chips">'+(p.length==all.length?'<span class="chip">Full day</span>':p.map(function(x){return'<span class="chip">'+x.name+'</span>'}).join(""))+'</div>'}
 function photosOf(w,k){return(w[k+"_photos"]||[]).filter(function(p){return p&&p.img})}
 
 function ribbon(w){
@@ -61,13 +61,20 @@ function probe(w,cb){
 }
 function fixRib(){
  document.querySelectorAll(".rib").forEach(function(r){
-  var sp=[].slice.call(r.querySelectorAll(".seg span")),rows=[-1e9,-1e9],two=false;
-  sp.forEach(function(x){x.parentNode.classList.remove("lo")});
-  sp.forEach(function(x){var l=x.parentNode.offsetLeft,rt=l+x.offsetWidth,row=0;
-   if(l<rows[0]+12){row=1;two=true;if(l<rows[1]+12)row=0}
+  var sp=[].slice.call(r.querySelectorAll(".seg span")),G=14,W=r.clientWidth,two=false;
+  sp.sort(function(a,b){return a.parentNode.offsetLeft-b.parentNode.offsetLeft});
+  sp.forEach(function(x){x.style.left="";x.parentNode.classList.remove("lo")});
+  r.classList.remove("two");
+  if(!sp.length||getComputedStyle(sp[0]).display=="none")return;
+  var L=sp.map(function(x){return x.parentNode.offsetLeft}),w=sp.map(function(x){return x.offsetWidth}),i;
+  for(i=1;i<sp.length;i++)if(L[i]<L[i-1]+w[i-1]+G)L[i]=L[i-1]+w[i-1]+G;
+  if(sp.length&&L[sp.length-1]+w[sp.length-1]>W){L[sp.length-1]=W-w[sp.length-1];for(i=sp.length-2;i>=0;i--)if(L[i]+w[i]+G>L[i+1])L[i]=L[i+1]-w[i]-G}
+  if(L[0]<0){two=true}
+  if(!two){sp.forEach(function(x,j){x.style.left=(L[j]-x.parentNode.offsetLeft)+"px"})}
+  else{var rows=[-1e9,-1e9];sp.forEach(function(x){var l=x.parentNode.offsetLeft,rt=l+x.offsetWidth,row=0;
+   if(l<rows[0]+12){row=1;if(l<rows[1]+12)row=0}
    if(row==1)x.parentNode.classList.add("lo");
-   rows[row]=rt});
-  r.classList.toggle("two",two)})}
+   rows[row]=rt});r.classList.add("two")}})}
 window.addEventListener("resize",fixRib);
 function story(id){
  var i=0;W.forEach(function(w,j){if(w.id==id)i=j});
@@ -79,7 +86,7 @@ function story(id){
   else{body='<div class="ph-grid">'+items.map(function(s){n++;lbList.push({w:w,src:s.hd,i:n,l:s.l,ar:AR[s.sz]});return'<button class="fr '+s.sz+'" data-n="'+(lbList.length-1)+'" aria-label="Enlarge '+esc(s.l)+' photo">'+ph(s.src,n,s.l)+'</button>'}).join("")+'</div>'}
   return'<section class="ch" id="'+w.id+"-"+p.k+'"><div class="chs"><span class="sm">'+p.name.toUpperCase()+'</span><h2>'+p.title+'</h2><p>'+esc(w[p.k+"_note"]||p.text)+'</p></div>'+body+'</section>'}).join("");
  $("story").innerHTML='<button class="back sm" id="bk">&#8592; ALL WEDDINGS</button>'+
- '<div class="cover">'+ph(w.cover,i,"")+'<div class="ct"><p class="sm">'+esc(dl(w))+'</p><h1>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h1></div></div>'+
+ '<div class="cover">'+ph(w.cover,i,"","",w.cover_pos)+'<div class="ct"><p class="sm">'+esc(dl(w))+'</p><h1>'+esc(w.name1)+' <em>&amp;</em> '+esc(w.name2)+'</h1></div></div>'+
  '<div class="intro"><p>'+esc(w.story)+'</p><div class="covered"><h3>WHAT I COVERED</h3>'+ribbon(w)+'</div></div>'+chs+
  '<div class="nx"><button class="btn sm" id="bk2">&#8592; ALL WEDDINGS</button><button class="nxw" data-id="'+esc(nx.id)+'"><span class="sm" style="color:var(--yel)">NEXT WEDDING</span><h3>'+esc(nx.name1)+' &amp; '+esc(nx.name2)+' &#8594;</h3></button></div>';
  $("bk").onclick=$("bk2").onclick=function(){location.hash="all"};

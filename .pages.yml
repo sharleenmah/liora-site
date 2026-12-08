@@ -326,6 +326,9 @@ content:
             options:
               media: images
               extensions: [jpg, jpeg, png, webp]
+          - name: cover_pos
+            type: string
+            label: "Header focus (optional, e.g. 50% 10% keeps heads in view on wide screens)"
           - name: hover
             type: image
             label: "Hover photo (desktop list)"
