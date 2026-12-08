@@ -24,10 +24,81 @@
       "reception_note": "The full celebration. The food, the Zaffe, Sarra’s outfit change into a traditional dress and a room that felt completely their own.",
       "prep_photos": [],
       "ceremony_photos": [],
-      "couple_photos": [],
+      "couple_photos": [
+        {
+          "img": "/media/images/sarra-dino-couple-01.jpg",
+          "hd": "/media/images/sarra-dino-couple-01-hd.jpg",
+          "caption": "Cheek to cheek, smiling at the camera"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-02.jpg",
+          "hd": "/media/images/sarra-dino-couple-02-hd.jpg",
+          "caption": "Her hand on his cheek, a quiet smile"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-03.jpg",
+          "hd": "/media/images/sarra-dino-couple-03-hd.jpg",
+          "caption": "A kiss under the veil, filmic and grainy"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-04.jpg",
+          "hd": "/media/images/sarra-dino-couple-04-hd.jpg",
+          "caption": "Hand in hand beneath the chandelier"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-05.jpg",
+          "hd": "/media/images/sarra-dino-couple-05-hd.jpg",
+          "caption": "Laughing together in black and white"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-06.jpg",
+          "hd": "/media/images/sarra-dino-couple-06-hd.jpg",
+          "caption": "Held close at the steps, in a filmic grain"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-07.jpg",
+          "hd": "/media/images/sarra-dino-couple-07-hd.jpg",
+          "caption": "Dancing in the empty hall"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-08.jpg",
+          "hd": "/media/images/sarra-dino-couple-08-hd.jpg",
+          "caption": "A kiss on the forehead"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-09.jpg",
+          "hd": "/media/images/sarra-dino-couple-09-hd.jpg",
+          "caption": "Her ring against the back of his head"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-10.jpg",
+          "hd": "/media/images/sarra-dino-couple-10-hd.jpg",
+          "caption": "Held close at the steps, in full colour"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-11.jpg",
+          "hd": "/media/images/sarra-dino-couple-11-hd.jpg",
+          "caption": "Eyes on the camera, her hand on his chest"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-12.jpg",
+          "hd": "/media/images/sarra-dino-couple-12-hd.jpg",
+          "caption": "Her ring on his lapel, in black and white"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-13.jpg",
+          "hd": "/media/images/sarra-dino-couple-13-hd.jpg",
+          "caption": "Hands gathered over the beadwork"
+        },
+        {
+          "img": "/media/images/sarra-dino-couple-14.jpg",
+          "hd": "/media/images/sarra-dino-couple-14-hd.jpg",
+          "caption": "Hands, bouquet and lace"
+        }
+      ],
       "group_photos": [],
       "reception_photos": [],
-      "hover": "",
+      "hover": "/media/images/sarra-dino-hover.jpg",
       "mobile": "",
       "details": true,
       "details_note": "The finishing touches that set the scene: the welcome sign, the cake and the beautifully laid out gifts.",
@@ -61,6 +132,11 @@
           "img": "/media/images/sarra-dino-details-06.jpg",
           "hd": "/media/images/sarra-dino-details-06-hd.jpg",
           "caption": "Kunafa served with ice cream"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-06b.jpg",
+          "hd": "/media/images/sarra-dino-details-06b-hd.jpg",
+          "caption": "Platters of rice and grilled meats, ready to serve"
         },
         {
           "img": "/media/images/sarra-dino-details-07.jpg",
