@@ -2,6 +2,8 @@
 
 import { DAY, sign, verify, encryptPw, decryptPw, safeEq, getCookie, setCookie, rid, json, slug, fmtDate, londonHour } from "./util.js";
 import { planZip, streamZip } from "./zip.js";
+import { bookPrice } from "./bookprice.js";
+import { canvasLabel as cvLabel } from "./canvas.js";
 import { sendMail, readyEmail, reminderEmail, bookOwnerEmail, bookReceivedEmail, bookPayEmail, canvasOwnerEmail, canvasReceivedEmail, canvasPayEmail } from "./email.js";
 import { CANVAS_SIZES, CANVAS_BY_ID, CANVAS_PRICING, canvasTotal } from "./canvas.js";
 
@@ -169,13 +171,56 @@ async function emailPhotos(env, meta, favs) {
   return out;
 }
 
+
+// Photos and price for the order emails (signed small-photo links, like the reminder emails)
+async function emailPhoto(env, meta, pid) {
+  const x = meta.photos.find((p) => p.id === pid);
+  if (!x) return null;
+  return { src: `${env.GALLERY_URL || ""}/api/e/${meta.id}/${x.id}/${await emailImgSig(env, meta.id, x.id)}`, w: x.w, h: x.h };
+}
+// The "10% off your next shoot" offer, valid for 3 months from the day the email is sent.
+async function orderOffer(env, kind) {
+  const site = await getSite(env);
+  const link = `${env.SITE_URL}/contact`;
+  if (site.offer && site.offer.text) return { ...site.offer, link };
+  const d = new Date(); d.setUTCMonth(d.getUTCMonth() + 3);
+  return {
+    text: "10% off your next shoot",
+    details: kind === "reminder" ? "A thank-you for choosing me. Just mention this email when you get in touch." : "A thank-you for ordering. Just mention this email when you get in touch.",
+    button: "Book your next shoot", link, expires: d.getTime()
+  };
+}
+async function bookEmailExtras(env, meta, order) {
+  try {
+    const b = order.book, price = bookPrice(b);
+    const cover = b.cover.photo && b.cover.style !== "type" ? await emailPhoto(env, meta, b.cover.photo) : null;
+    const slots = [];
+    b.spreads.forEach((sp, i) => sp.slots.forEach((id) => { if (id) slots.push({ id, i }); }));
+    const pick = [];
+    const want = slots.length >= 8 ? 4 : slots.length >= 2 ? 2 : 0;
+    for (let k = 0; k < want; k++) pick.push(slots[Math.floor(((k + 0.5) * slots.length) / want)]);
+    const pages = (await Promise.all(pick.map((s) => emailPhoto(env, meta, s.id)))).filter(Boolean);
+    return { offer: await orderOffer(env), price, mock: { cover, color: b.cover.color, style: b.cover.style, title: b.cover.title || meta.title, size: b.size, pages } };
+  } catch (e) { return {}; }
+}
+async function canvasEmailExtras(env, meta, order) {
+  try {
+    const items = (await Promise.all(order.items.slice(0, 4).map(async (it, i) => {
+      const p = await emailPhoto(env, meta, it.photo);
+      const z = CANVAS_BY_ID[it.size], port = it.o === "p" && z && z.w !== z.h;
+      return p && z ? { p, portrait: port, ratio: port ? z.w / z.h : z.h / z.w, px: it.px, py: it.py, label: cvLabel(it), price: order.lines[i] } : null;
+    }))).filter(Boolean);
+    return { offer: await orderOffer(env), items };
+  } catch (e) { return {}; }
+}
+
 async function buildReminder(env, meta, kind, recipient, now) {
   const [site, favs] = await Promise.all([getSite(env), getJSON(env, `g/${meta.id}/favs.json`, [])]);
   const isClient = recipient && recipient === meta.clientEmail;
   const ep = await emailPhotos(env, meta, favs);
   return reminderEmail(env, meta, `${env.GALLERY_URL}/g/${meta.id}`, kind, {
     review: site.review,
-    offer: site.offer.text ? { ...site.offer, link: `${env.SITE_URL}/contact` } : null,
+    offer: await orderOffer(env, "reminder"),
     photos: ep, fromFavs: !!ep.fromFavs, photoCount: ep.length,
     stats: { photos: meta.photos.length, favs: favs.length },
     name: isClient ? (meta.client || "").split(/\s+/)[0] : "",
@@ -453,7 +498,7 @@ async function api(req, env, ctx, url, p, m) {
       const first = (order.name || meta.client || "").split(/\s+/)[0];
       const owner = env.OWNER_EMAIL || env.REPLY_TO;
       const link = `${env.GALLERY_URL || new URL(req.url).origin}/admin#/g/${gid}`;
-      const sends = [sendMail(env, { to: email, ...bookReceivedEmail(env, meta, order, first) })];
+      const sends = [sendMail(env, { to: email, ...bookReceivedEmail(env, meta, order, first, await bookEmailExtras(env, meta, order)) })];
       if (owner) sends.push(sendMail(env, { to: owner, ...bookOwnerEmail(env, meta, order, link) }));
       ctx.waitUntil(Promise.all(sends));
       return json({ ok: true });
@@ -484,7 +529,7 @@ async function api(req, env, ctx, url, p, m) {
       const first = (order.name || meta.client || "").split(/\s+/)[0];
       const owner = env.OWNER_EMAIL || env.REPLY_TO;
       const link = `${env.GALLERY_URL || new URL(req.url).origin}/admin#/g/${gid}`;
-      const sends = [sendMail(env, { to: email, ...canvasReceivedEmail(env, meta, order, first) })];
+      const sends = [sendMail(env, { to: email, ...canvasReceivedEmail(env, meta, order, first, await canvasEmailExtras(env, meta, order)) })];
       if (owner) sends.push(sendMail(env, { to: owner, ...canvasOwnerEmail(env, meta, order, link) }));
       ctx.waitUntil(Promise.all(sends));
       return json({ ok: true, total: t.total });
@@ -726,11 +771,11 @@ async function adminApi(req, env, ctx, url, p, m) {
     if (sub === "/book/pay" && m === "POST") {
       const b = await body(req);
       const link = clean(b.link, 600);
-      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full payment link (it should start with https://)" }, 400);
+      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full invoice link (it should start with https://)" }, 400);
       const bk = await loadBook(env, gid);
       if (!bk.order) return json({ error: "No order yet" }, 400);
       const o = bk.order;
-      const mail = bookPayEmail(env, meta, o, link, clean(b.note, 400), (o.name || meta.client || "").split(/\s+/)[0]);
+      const mail = bookPayEmail(env, meta, o, link, clean(b.note, 400), (o.name || meta.client || "").split(/\s+/)[0], await bookEmailExtras(env, meta, o));
       const r = await sendMail(env, { to: o.email, ...mail });
       if (!r.ok) return json({ error: r.error }, 502);
       o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = link;
@@ -765,11 +810,11 @@ async function adminApi(req, env, ctx, url, p, m) {
     if (sub === "/canvas/pay" && m === "POST") {
       const b = await body(req);
       const link = clean(b.link, 600);
-      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full payment link (it should start with https://)" }, 400);
+      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full invoice link (it should start with https://)" }, 400);
       const cv = await loadCanvas(env, gid);
       if (!cv.order) return json({ error: "No order yet" }, 400);
       const o = cv.order;
-      const mail = canvasPayEmail(env, meta, o, link, clean(b.note, 400), (o.name || meta.client || "").split(/\s+/)[0]);
+      const mail = canvasPayEmail(env, meta, o, link, clean(b.note, 400), (o.name || meta.client || "").split(/\s+/)[0], await canvasEmailExtras(env, meta, o));
       const r = await sendMail(env, { to: o.email, ...mail });
       if (!r.ok) return json({ error: r.error }, 502);
       o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = link;

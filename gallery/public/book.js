@@ -967,7 +967,7 @@
       "<span>Sent</span><span>" + new Date(o.submittedAt).toLocaleString("en-GB") + "</span>" +
       "<span>Size</span><span>" + sizeOf(b).n + " · " + (COVER_TYPES[b.finish] || "Glossy") + " cover · " + b.spreads.length * 2 + " pages · " + o.photosUsed + " photos" + (o.emptySlots ? " · " + o.emptySlots + " empty spots" : "") + "</span>" +
       (o.notes ? "<span>Their note</span><span>" + esc(o.notes) + "</span>" : "") +
-      "<span>Payment link</span><span><input id=\"payLink\" placeholder=\"Paste your Stripe payment link (https://buy.stripe.com/...)\" value=\"" + esc(o.payLink || "") + "\"><input id=\"payNote\" placeholder=\"Optional note, e.g. price and delivery time\"><button class=\"btn sm pri\" id=\"payGo\">" + (o.invoicedAt ? "Email it again" : "Email payment link to client") + "</button><span class=\"err\" id=\"payErr\"></span></span></div>" +
+      "<span>Invoice link</span><span><input id=\"payLink\" placeholder=\"Link to your invoice, if you have one online (https://...)\" value=\"" + esc(o.payLink || "") + "\"><input id=\"payNote\" placeholder=\"Optional note, e.g. price and delivery time\"><button class=\"btn sm pri\" id=\"payGo\">" + (o.invoicedAt ? "Email it again" : "Email payment link to client") + "</button><span class=\"err\" id=\"payErr\"></span></span></div>" +
       '<p class="fine" style="margin:0 0 6px">Use <b>Print view</b> above, then &ldquo;Save as PDF&rdquo; to get a printer-ready file. This table lists which original file goes on each page.</p>' +
       "<table><tr><th>Where</th><th>Photo file(s)</th><th>Layout</th></tr>" + rows.join("") + "</table>" +
       '<p class="fine">The gallery (and these originals) is deleted on its expiry date, so extend it from the gallery page until the book has been printed.</p>';
@@ -975,7 +975,7 @@
     $("#payGo").onclick = function () {
       var btn = this; btn.disabled = true; $("#payErr").textContent = "";
       jsend(API + "/book/pay", "POST", { link: $("#payLink").value, note: $("#payNote").value })
-        .then(function () { o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = $("#payLink").value; adminPanel(o, d); toast("Payment link emailed to " + o.email); })
+        .then(function () { o.status = "invoiced"; o.invoicedAt = Date.now(); o.payLink = $("#payLink").value; adminPanel(o, d); toast("Invoice emailed to " + o.email); })
         .catch(function (e) { $("#payErr").textContent = e.message; btn.disabled = false; });
     };
   }
