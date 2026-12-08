@@ -187,6 +187,7 @@
 .cv.full-center .shade2{position:absolute;inset:0;background:rgba(0,0,0,.36)}
 .cv.full-center .ttl{top:50%;transform:translateY(-50%)}
 .cv.full-center .ttl b{font-size:calc(8.4cqw*var(--ts,1))}
+.cv.photo{background:#222;color:#f3f1ea}
 .cv.line{background:#222;color:#f3f1ea}
 .cv.line .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0) 45%)}
 .cv.line .rule{position:absolute;inset:4.5%;border:1px solid rgba(243,241,234,.8);pointer-events:none}

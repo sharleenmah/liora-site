@@ -65,11 +65,13 @@
   function pageParts(sp) { var m = /^pg:(\w+):(\w+)$/.exec(sp.layout || ""); return m ? [m[1], m[2]] : null; }
   var COVERS = [
     { id: "full", n: "Full photo, title at bottom" }, { id: "full-center", n: "Full photo, centred title" }, { id: "line", n: "Full photo with fine border" },
+    { id: "photo", n: "Full page photo, no text" }, { id: "square", n: "Centred square photo, no text" },
     { id: "framed", n: "Framed photo on colour" }, { id: "split", n: "Photo above, colour band below" }, { id: "small", n: "Small photo on colour" },
     { id: "type", n: "Title only (no photo)" }, { id: "ink", n: "Charcoal & gold" }
   ];
   var PALETTE = { ivory: ["#ebe5cf", "#2b2b2d", "Cream eco-leather"], white: ["#ececec", "#2b2b2d", "White fabric with glitter"], greyvelvet: ["#c4c4c4", "#2b2b2d", "Light grey velvet"], greylinen: ["#b5b8b3", "#2b2b2d", "Grey-green linen"], pink: ["#dccfd3", "#2b2b2d", "Pale pink"], blue: ["#8fbfd4", "#2b2b2d", "Pale blue"], beige: ["#b3a698", "#2b2b2d", "Linen beige"], spruce: ["#1d4a36", "#f3f1ea", "Spruce green"], graphite: ["#45464a", "#f3f1ea", "Graphite faux leather"] }; // colours match Colorland fabric covers
-  var COLOR_STYLES = { framed: 1, split: 1, small: 1, type: 1 };
+  var COLOR_STYLES = { framed: 1, split: 1, small: 1, type: 1, square: 1 };
+  var NO_TEXT = { photo: 1, square: 1 };
   var noPhotoCover = function () { return S.book.cover.style === "type"; };
   // Sizes, page bundles and Colorland print prices (standard coated paper, glossy/matte hardcover). Prices checked on colorland.com/uk/pricing.
   // Fabric cover = +£8 (not offered on A5). A5 prices include the hardcover upgrade (+£2); the A5 140-page price is the 100-page price + 40 extra pages at £0.75.
@@ -250,13 +252,15 @@
     el.innerHTML = '<div class="blogo"><i class="m"></i><i class="s"></i></div>';
     return el;
   }
-  var COVER_BOX = { full: [0, 0, 100, 100], "full-center": [0, 0, 100, 100], line: [0, 0, 100, 100], framed: [9, 8, 82, 64], split: [0, 0, 100, 62], small: [26, 13, 48, 48], ink: [20, 17, 60, 46] };
+  var COVER_BOX = { photo: [0, 0, 100, 100], full: [0, 0, 100, 100], "full-center": [0, 0, 100, 100], line: [0, 0, 100, 100], framed: [9, 8, 82, 64], split: [0, 0, 100, 62], small: [26, 13, 48, 48], ink: [20, 17, 60, 46] };
+  // a physically square photo, centred on the cover whatever the book's shape
+  function squareBox() { var a = pageAR(), w = 70 * Math.min(1, 1 / a), h = 70 * Math.min(a, 1); return [(100 - w) / 2, (100 - h) / 2, w, h]; }
   function renderCover(opts) {
     opts = opts || {};
     var c = S.book.cover, el = document.createElement("div"), st = c.style, pal = PALETTE[c.color] || PALETTE.ivory;
     el.className = "cv " + st;
     if (COLOR_STYLES[st]) { el.style.background = pal[0]; el.style.color = pal[1]; }
-    var box = COVER_BOX[st];
+    var box = st === "square" ? squareBox() : COVER_BOX[st];
     if (box) {
       var kind = opts.kind === "auto" ? "p" : (opts.kind || "p");
       var slot = document.createElement("div");
@@ -274,7 +278,7 @@
     if (st === "line") el.insertAdjacentHTML("beforeend", '<div class="shade"></div><div class="rule"></div>');
     if (st === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
     var ct = coverTS(c, "t"), cs = coverTS(c, "s");
-    el.insertAdjacentHTML("beforeend", '<div class="ttl"><b style="' + tstyle(ct) + (ct.tc ? "color:" + ct.tc + ";" : "") + '">' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? '<i style="' + tstyle(cs) + (cs.tc ? "color:" + cs.tc + ";" : "") + '">' + esc(c.subtitle) + "</i>" : "") + "</div>");
+    if (!NO_TEXT[st]) el.insertAdjacentHTML("beforeend", '<div class="ttl"><b style="' + tstyle(ct) + (ct.tc ? "color:" + ct.tc + ";" : "") + '">' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? '<i style="' + tstyle(cs) + (cs.tc ? "color:" + cs.tc + ";" : "") + '">' + esc(c.subtitle) + "</i>" : "") + "</div>");
     renderFree(el, c.free, opts);
     if (opts.edit) el.classList.add("edit");
     return el;
@@ -303,7 +307,7 @@
     if (!ADMIN) {
       $("#coverTools").hidden = S.sel >= 0;
       $("#spreadTools").hidden = S.sel < 0;
-      if (S.sel < 0) { $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; drawSwatches(); }
+      if (S.sel < 0) { $("#covTitle").closest(".field").hidden = $("#covSub").closest(".field").hidden = !!NO_TEXT[b.cover.style]; $("#covStyle").value = b.cover.style; $("#covTitle").value = b.cover.title; $("#covSub").value = b.cover.subtitle; drawSwatches(); }
       else drawLayoutPicker();
       drawTxtBar();
     }
@@ -776,7 +780,7 @@
     function pageContent(kind, i, side) {
       var wrap = document.createElement("div"); wrap.className = "pc side" + side;
       var layers = '<div class="tex"></div><div class="sheen"></div>';
-      if (kind === "cover") { var c = renderCover({ kind: "p" }); c.style.width = "100%"; c.style.position = "absolute"; c.style.left = "0"; wrap.className = "pc"; wrap.appendChild(c); wrap.insertAdjacentHTML("beforeend", '<div class="tex' + (/^(full|full-center|line)$/.test(S.book.cover.style) ? "" : " cloth") + '"></div><div class="sheen"></div>'); return wrap; }
+      if (kind === "cover") { var c = renderCover({ kind: "p" }); c.style.width = "100%"; c.style.position = "absolute"; c.style.left = "0"; wrap.className = "pc"; wrap.appendChild(c); wrap.insertAdjacentHTML("beforeend", '<div class="tex' + (/^(full|full-center|line|photo)$/.test(S.book.cover.style) ? "" : " cloth") + '"></div><div class="sheen"></div>'); return wrap; }
       var sp = S.book.spreads[i];
       if (!sp) { wrap.style.background = "#eeeade"; wrap.insertAdjacentHTML("beforeend", layers); return wrap; }
       wrap.appendChild(renderSpread(sp, { kind: "p" }));
@@ -967,7 +971,7 @@
     if (!o) { p.innerHTML = "<h2>No order yet</h2><p>The client hasn&rsquo;t sent this design. You&rsquo;re seeing their latest draft.</p>"; return; }
     var rows = [], b = o.book, n = 1;
     var nm = function (id) { return S.by[id] ? esc(S.by[id].name) : "<em>(photo removed)</em>"; };
-    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + fontNote(coverTS(b.cover, "t")) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) + fontNote(coverTS(b.cover, "s")) : "") + (b.cover.free || []).filter(function (f) { return f.text; }).map(function (f) { return "<br>&ldquo;" + esc(f.text) + "&rdquo; (text box)" + fontNote(f); }).join("") + "</td></tr>");
+    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type|square)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + (NO_TEXT[b.cover.style] ? "" : " · " + esc(b.cover.title) + fontNote(coverTS(b.cover, "t"))) + (!NO_TEXT[b.cover.style] && b.cover.subtitle ? " / " + esc(b.cover.subtitle) + fontNote(coverTS(b.cover, "s")) : "") + (b.cover.free || []).filter(function (f) { return f.text; }).map(function (f) { return "<br>&ldquo;" + esc(f.text) + "&rdquo; (text box)" + fontNote(f); }).join("") + "</td></tr>");
     b.spreads.forEach(function (s) {
       var R = rects(s), names = s.slots.map(function (id) { return id ? nm(id) : "<em>empty</em>"; }).join("<br>");
       rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc(LAY(s.layout).n) + (s.flip ? " (flipped)" : "") + " · " + s.bg + spreadTexts(s) + "</td></tr>"); n += 2;
