@@ -32,7 +32,7 @@ export async function sendMail(env, { to, subject, html, text }) {
   }
 }
 
-const YEL = "#F4C430", CHAR = "#2B2B2D", PAPER = "#FAF8F2", MUTE = "#d8d5cc", DARK = "#1d1d1f";
+const YEL = "#F4C430", CHAR = "#2B2B2D", PAPER = "#FAF8F2", MUTE = "#ece9e0", DARK = "#1d1d1f";
 const SERIF = "'Bodoni Moda',Didot,'Bodoni 72',Georgia,'Times New Roman',serif";
 const SANS = "'Jost','Helvetica Neue',Helvetica,Arial,sans-serif";
 const FONTS = "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap";
@@ -56,7 +56,7 @@ const row = (html, pad = "0 36px") => `<tr><td style="padding:${pad}">${html}</t
 function button(href, label, style = "solid") {
   const solid = style === "solid";
   const bg = solid ? YEL : "transparent", fg = solid ? CHAR : YEL;
-  return `<a href="${h(href)}" style="display:inline-block;background:${bg};color:${fg};border:1px solid ${YEL};padding:15px 32px;text-decoration:none;${CAPS}font-weight:bold;letter-spacing:2.5px">${h(label)}</a>`;
+  return `<a href="${h(href)}" style="display:inline-block;background:${bg};${solid ? `background-image:linear-gradient(${YEL},${YEL});` : ""}color:${fg};border:1px solid ${YEL};padding:15px 32px;text-decoration:none;${CAPS}font-weight:bold;letter-spacing:2.5px">${h(label)}</a>`;
 }
 
 const frame = (p, extra = "") => `<a href="${h(p.href)}"><img src="${h(p.src)}" alt="" width="100%" style="display:block;width:100%;height:auto;border:0${extra}"></a>`;
@@ -112,12 +112,12 @@ ${button(review.link, (review.button || "Leave a Google review") + " ↗︎", "o
 function offerBlock(offer) {
   if (!offer || !offer.text) return "";
   const details = offer.details ? `<div style="font-size:14.5px;line-height:1.6;color:${CHAR};padding:0 0 20px;max-width:380px">${h(offer.details)}</div>` : `<div style="height:20px;line-height:20px">&nbsp;</div>`;
-  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${YEL}" style="background:${YEL}"><tr><td align="center" style="padding:34px 24px 36px">
+  return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${YEL}" style="background:${YEL};background-image:linear-gradient(${YEL},${YEL})"><tr><td align="center" bgcolor="${YEL}" style="background:${YEL};background-image:linear-gradient(${YEL},${YEL});padding:34px 24px 36px">
 <div style="${CAPS}color:${CHAR};padding-bottom:10px;font-weight:bold">A thank-you from me</div>
 <div style="font-family:${SERIF};font-size:34px;line-height:1.12;color:${CHAR};padding-bottom:12px">${h(offer.text)}</div>
 ${details}
-<a href="${h(offer.link)}" style="display:inline-block;background:${CHAR};color:${YEL};padding:15px 32px;text-decoration:none;${CAPS}font-weight:bold;letter-spacing:2.5px">${h(offer.button || "Book your next shoot")}</a>
-${offer.expires ? `<div style="font-size:12px;line-height:1.5;color:${CHAR};opacity:.75;padding-top:16px">Valid until ${h(fmtDate(offer.expires))}</div>` : ""}
+<a href="${h(offer.link)}" style="display:inline-block;background:${CHAR};background-image:linear-gradient(${CHAR},${CHAR});color:${YEL};padding:15px 32px;text-decoration:none;${CAPS}font-weight:bold;letter-spacing:2.5px">${h(offer.button || "Book your next shoot")}</a>
+${offer.expires ? `<div style="font-size:12px;line-height:1.5;color:#4a3d05;padding-top:16px">Valid until ${h(fmtDate(offer.expires))}</div>` : ""}
 </td></tr></table>`, "6px 36px 26px");
 }
 
@@ -208,7 +208,7 @@ function bookMockBlock(m) {
   const ink = m.style === "ink" || m.color === "spruce" || m.color === "graphite";
   const spine = `<td width="12" style="width:12px;background:#111;background-image:linear-gradient(90deg,#000,#2b2b2d);font-size:0;line-height:0">&nbsp;</td>`;
   let face;
-  if (m.cover && m.style !== "type") face = `<td style="padding:7px;background:${col}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="${Math.round((W - 26) * ratio)}" style="height:${Math.round((W - 26) * ratio)}px;background:#222 url(${h(m.cover.src)}) center/cover no-repeat;font-size:0;line-height:0">&nbsp;</td></tr></table></td>`;
+  if (m.cover && m.style !== "type") face = `<td style="padding:7px;background:${col}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="${Math.round((W - 26) * ratio)}" style="height:${Math.round((W - 26) * ratio)}px;background:#222 url(${h(m.cover.src)}) center/cover no-repeat;font-size:0;line-height:0">&nbsp;<!--[if mso]><img src="${h(m.cover.src)}" width="${W - 26}" alt="" style="display:block;width:${W - 26}px;height:auto"><![endif]--></td></tr></table></td>`;
   else face = `<td align="center" valign="middle" height="${Math.round((W - 12) * ratio)}" style="background:${col};padding:20px;font-family:${SERIF};font-size:26px;line-height:1.15;color:${m.style === "ink" ? YEL : ink ? PAPER : CHAR}">${h(m.title || "")}</td>`;
   const cover = `<table role="presentation" align="center" width="${W}" cellpadding="0" cellspacing="0" style="margin:0 auto;box-shadow:0 14px 30px rgba(0,0,0,.5)"><tr>${spine}${face}</tr></table>`;
   let spread = "";
@@ -230,7 +230,7 @@ function canvasMockBlock(order, items) {
   const cards = items.slice(0, 4).map((it) => {
     const maxW = it.portrait ? 240 : 400, wpx = it.portrait ? 240 : 400, hpx = Math.round(wpx * (it.ratio || 0.75));
     const pos = `${Math.round(it.px == null ? 50 : it.px)}% ${Math.round(it.py == null ? 50 : it.py)}%`;
-    return `<tr><td align="center" style="padding:0 0 22px"><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;width:${wpx}px;max-width:100%;box-shadow:12px 14px 22px rgba(0,0,0,.5)"><tr><td style="padding:0;background:#fff;border-right:6px solid #d9d4c6;border-bottom:6px solid #bdb7a6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="${hpx}" style="height:${hpx}px;background:#222 url(${h(it.p.src)}) ${pos}/cover no-repeat;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr></table>
+    return `<tr><td align="center" style="padding:0 0 22px"><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;width:${wpx}px;max-width:100%;box-shadow:12px 14px 22px rgba(0,0,0,.5)"><tr><td style="padding:0;background:#fff;border-right:6px solid #d9d4c6;border-bottom:6px solid #bdb7a6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="${hpx}" style="height:${hpx}px;background:#222 url(${h(it.p.src)}) ${pos}/cover no-repeat;font-size:0;line-height:0">&nbsp;<!--[if mso]><img src="${h(it.p.src)}" width="${wpx}" alt="" style="display:block;width:${wpx}px;height:auto"><![endif]--></td></tr></table></td></tr></table>
 <div style="${CAPS}font-size:10px;color:${MUTE};padding-top:14px">${h(it.label)} &middot; <span style="color:${PAPER}">${h(gbp(it.price))}</span></div></td></tr>`;
   }).join("");
   const more = items.length > 4 ? `<div style="font-family:${SERIF};font-style:italic;font-size:16px;color:${MUTE};text-align:center;padding:0 0 8px">+ ${items.length - 4} more</div>` : "";
