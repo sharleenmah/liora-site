@@ -455,6 +455,20 @@ async function api(req, env, ctx, url, p, m) {
       return json({ ok: true }, 200, { "set-cookie": setCookie(req, "le_" + gid, tok, maxAge) });
     }
 
+    // The browser tells us when a photo's real shape differs from the size stored at upload (e.g. a rotated phone photo).
+    if (sub === "/dims" && m === "POST") {
+      const b = await body(req), d = b && typeof b.d === "object" && b.d ? b.d : {};
+      let n = 0;
+      for (const x of meta.photos) {
+        const v = d[x.id]; if (!Array.isArray(v)) continue;
+        const w = Math.round(Number(v[0])), h = Math.round(Number(v[1]));
+        if (!(w >= 1 && h >= 1 && w <= 30000 && h <= 30000)) continue;
+        if (Math.abs(w / h - x.w / x.h) / (x.w / x.h) > 0.03) { x.w = w; x.h = h; n++; }
+      }
+      if (n) await saveMeta(env, meta);
+      return json({ ok: true, fixed: n });
+    }
+
     if (sub === "/book" && m === "GET") {
       const bk = await loadBook(env, gid);
       return json({ settings: bookSettings(meta), draft: bk.draft, status: bk.order ? bk.order.status : "", submittedAt: bk.order ? bk.order.submittedAt : 0 });

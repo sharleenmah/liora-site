@@ -133,10 +133,24 @@
   function src(id, kind) { return IMG + kind + "/" + id; }
 
   /* ---------- photo placement inside a frame: position (x,y in %) and zoom ---------- */
+  // If the stored size of a photo doesn't match the real image (rotated phone photos can be recorded sideways), use the real one so it isn't squashed, and tell the server.
+  var dimFix = {}, dimT = 0;
+  function checkDims(id, im) {
+    var p = S.by[id], nw = im.naturalWidth, nh = im.naturalHeight; if (!p || !nw || !nh) return;
+    if (Math.abs(nw / nh - p.w / p.h) / (p.w / p.h) <= 0.03) return;
+    var r = nw / nh; // keep the stored scale, correct the shape
+    p.w = nw; p.h = nh; dimFix[id] = [nw, nh];
+    clearTimeout(dimT); dimT = setTimeout(function () {
+      var d = dimFix; dimFix = {};
+      if (!ADMIN) jsend(API + "/dims", "POST", { d: d }).catch(function () {});
+      drawCanvas(); drawStrip(); drawTray();
+    }, 500);
+  }
   function fitImg(id, sar, pos, kind) {
     var p = S.by[id], ar = p.w / p.h, z = (pos && pos.z) || 1, x = pos && pos.x != null ? pos.x : 50, y = pos && pos.y != null ? pos.y : 50;
     var wp = Math.max(1, ar / sar) * z * 100, hp = wp * sar / ar;
     var im = document.createElement("img"); im.alt = ""; im.draggable = false; im.src = src(id, kind);
+    im.onload = function () { checkDims(id, im); };
     im.style.cssText = "position:absolute;max-width:none;width:" + wp + "%;height:" + hp + "%;left:" + (-(wp - 100) * x / 100) + "%;top:" + (-(hp - 100) * y / 100) + "%";
     return im;
   }
