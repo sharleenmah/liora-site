@@ -160,6 +160,25 @@
   function slotButtons(key, filled) {
     return '<button class="rm" data-rm="' + key + '" aria-label="Remove photo">&times;</button><button class="adj" data-adj="' + key + '" aria-label="Move and zoom photo" title="Move / zoom photo">&#10021;</button>';
   }
+  // Free text boxes (drag, resize, own font/size/colour). Used on spreads and on the front cover.
+  function renderFree(el, list, opts) {
+    (list || []).forEach(function (f, j) {
+      var d = document.createElement("div");
+      d.className = "txt md free" + (f.align === "c" ? " c" : "");
+      d.style.cssText = "left:" + f.x + "%;top:" + f.y + "%;width:" + f.w + "%;height:" + f.h + "%;" + tstyle(f);
+      if (opts.edit) {
+        if (S.tsel && S.tsel.k === "f" && S.tsel.j === j) d.classList.add("tsel");
+        var ta = document.createElement("textarea");
+        ta.value = f.text || ""; ta.dataset.f = j; ta.placeholder = "Type here"; ta.rows = 1; d.appendChild(ta);
+        d.insertAdjacentHTML("beforeend", '<i class="fmv" data-fa="mv" title="Drag to move">&#10021;</i><i class="frs" data-fa="rs" title="Drag to resize">&#8690;</i><i class="frm" data-fa="rm" title="Delete text box">&times;</i>');
+      } else if (f.text) { d.innerHTML = '<div class="t">' + esc(f.text) + "</div>"; }
+      else return;
+      el.appendChild(d);
+    });
+  }
+  // The thing that owns the free text boxes on the page being edited: the cover or the current spread.
+  function host() { return S.sel < 0 ? S.book.cover : S.book.spreads[S.sel]; }
+  function hostFree() { var o = host(); o.free = o.free || []; return o.free; }
   function renderSpread(sp, opts) {
     opts = opts || {};
     var R = rects(sp), el = document.createElement("div"), ar = specAR();
@@ -193,19 +212,7 @@
       } else if (v) { d.innerHTML = '<div class="t">' + esc(v) + "</div>"; }
       el.appendChild(d);
     });
-    (sp.free || []).forEach(function (f, j) {
-      var d = document.createElement("div");
-      d.className = "txt md free" + (f.align === "c" ? " c" : "");
-      d.style.cssText = "left:" + f.x + "%;top:" + f.y + "%;width:" + f.w + "%;height:" + f.h + "%;" + tstyle(f);
-      if (opts.edit) {
-        if (S.tsel && S.tsel.k === "f" && S.tsel.j === j) d.classList.add("tsel");
-        var ta = document.createElement("textarea");
-        ta.value = f.text || ""; ta.dataset.f = j; ta.placeholder = "Type here"; ta.rows = 1; d.appendChild(ta);
-        d.insertAdjacentHTML("beforeend", '<i class="fmv" data-fa="mv" title="Drag to move">&#10021;</i><i class="frs" data-fa="rs" title="Drag to resize">&#8690;</i><i class="frm" data-fa="rm" title="Delete text box">&times;</i>');
-      } else if (f.text) { d.innerHTML = '<div class="t">' + esc(f.text) + "</div>"; }
-      else return;
-      el.appendChild(d);
-    });
+    renderFree(el, sp.free, opts);
     return el;
   }
 
@@ -268,6 +275,7 @@
     if (st === "ink") el.insertAdjacentHTML("beforeend", '<div class="mark" style="top:5%"></div>');
     var ct = coverTS(c, "t"), cs = coverTS(c, "s");
     el.insertAdjacentHTML("beforeend", '<div class="ttl"><b style="' + tstyle(ct) + (ct.tc ? "color:" + ct.tc + ";" : "") + '">' + esc(c.title || "Your title") + "</b>" + (c.subtitle ? '<i style="' + tstyle(cs) + (cs.tc ? "color:" + cs.tc + ";" : "") + '">' + esc(c.subtitle) + "</i>" : "") + "</div>");
+    renderFree(el, c.free, opts);
     if (opts.edit) el.classList.add("edit");
     return el;
   }
@@ -304,7 +312,11 @@
   // ---- per-text style bar: every text (cover title, subtitle, layout text, free text box) has its own font, size and colour ----
   function tsTarget() {
     var t = S.tsel, b = S.book;
-    if (S.sel < 0) { if (!t || (t.k !== "cT" && t.k !== "cS")) t = S.tsel = { k: "cT" }; return t; }
+    if (S.sel < 0) {
+      if (t && t.k === "f" && hostFree()[t.j]) return t;
+      if (!t || (t.k !== "cT" && t.k !== "cS")) t = S.tsel = { k: "cT" };
+      return t;
+    }
     var sp = b.spreads[S.sel];
     if (!t || (t.k !== "t" && t.k !== "f") || (t.k === "t" && t.j >= sp.texts.length) || (t.k === "f" && !sp.free[t.j])) return (S.tsel = null);
     return t;
@@ -312,13 +324,13 @@
   function tsGet(t) {
     var b = S.book, sp = S.sel >= 0 ? b.spreads[S.sel] : null;
     if (t.k === "cT") return coverTS(b.cover, "t"); if (t.k === "cS") return coverTS(b.cover, "s");
-    return t.k === "f" ? sp.free[t.j] : tsOf(sp, t.j);
+    return t.k === "f" ? hostFree()[t.j] : tsOf(sp, t.j);
   }
   function tsPatch(p) {
     var t = tsTarget(); if (!t) return;
     var b = S.book, sp = S.sel >= 0 ? b.spreads[S.sel] : null, o;
     if (t.k === "cT" || t.k === "cS") { b.cover.ts = b.cover.ts || {}; var w = t.k === "cT" ? "t" : "s"; o = b.cover.ts[w] = b.cover.ts[w] || {}; }
-    else if (t.k === "f") o = sp.free[t.j];
+    else if (t.k === "f") o = hostFree()[t.j];
     else { sp.ts = sp.ts || []; o = sp.ts[t.j] = sp.ts[t.j] || {}; }
     Object.assign(o, p); drawCanvas(); refreshStripItem(); queueSave();
   }
@@ -327,7 +339,7 @@
     var t = tsTarget(), bar = $("#txtBar");
     bar.hidden = !t; $("#tbHint").hidden = !!t || S.sel < 0;
     if (!t) return;
-    var s = tsGet(t), pages = S.sel >= 0;
+    var s = tsGet(t), pages = S.sel >= 0 || t.k === "f";
     $("#tbWhat").textContent = "Text style: " + (t.k === "cT" ? "cover title" : t.k === "cS" ? "cover subtitle" : t.k === "f" ? "text box" : "page text") + " (only this text changes)";
     $("#tbFont").value = s.font || "";
     $("#tbSize").value = Math.round((s.sz || 1) * 100); $("#tbSizeV").textContent = Math.round((s.sz || 1) * 100) + "%";
@@ -518,12 +530,11 @@
     });
     canvas.addEventListener("input", function (e) {
       var ta = e.target.closest("textarea"); if (!ta) return;
-      var sp = S.book.spreads[S.sel];
-      if (ta.dataset.f !== undefined) sp.free[+ta.dataset.f].text = ta.value; else sp.texts[+ta.dataset.j] = ta.value;
+      if (ta.dataset.f !== undefined) hostFree()[+ta.dataset.f].text = ta.value; else S.book.spreads[S.sel].texts[+ta.dataset.j] = ta.value;
       refreshStripItem(); queueSave();
     });
     canvas.addEventListener("focusin", function (e) {
-      var ta = e.target.closest && e.target.closest("textarea"); if (!ta || S.sel < 0) return;
+      var ta = e.target.closest && e.target.closest("textarea"); if (!ta || (S.sel < 0 && ta.dataset.f === undefined)) return;
       S.tsel = ta.dataset.f !== undefined ? { k: "f", j: +ta.dataset.f } : { k: "t", j: +ta.dataset.j };
       $$("#canvas .txt").forEach(function (t) { t.classList.remove("tsel"); }); ta.parentNode.classList.add("tsel");
       drawTxtBar();
@@ -531,8 +542,8 @@
     var fdrag = null;
     canvas.addEventListener("pointerdown", function (e) {
       var h = e.target.closest("[data-fa]"); if (!h) return;
-      var box = h.parentNode, sp = S.book.spreads[S.sel], ta = box.querySelector("textarea"), j = +ta.dataset.f, f = sp.free[j];
-      if (h.dataset.fa === "rm") { sp.free.splice(j, 1); S.tsel = null; changed(); return; }
+      var box = h.parentNode, fl = hostFree(), ta = box.querySelector("textarea"), j = +ta.dataset.f, f = fl[j];
+      if (h.dataset.fa === "rm") { fl.splice(j, 1); S.tsel = null; changed(); return; }
       e.preventDefault(); h.setPointerCapture(e.pointerId);
       S.tsel = { k: "f", j: j };
       fdrag = { a: h.dataset.fa, j: j, f: f, r: box.parentNode.getBoundingClientRect(), x: e.clientX, y: e.clientY, ox: f.x, oy: f.y, ow: f.w, oh: f.h, box: box };
@@ -632,7 +643,7 @@
     $("#tbHex").oninput = function () { tsPatch({ tc: this.value.toLowerCase() }); $("#tbHexT").value = this.value.toLowerCase(); drawTc($("#tbTc"), this.value.toLowerCase(), true); };
     $("#tbHexT").oninput = function () { var v = this.value.trim(); if (v && v[0] !== "#") v = "#" + v; if (/^#[0-9a-f]{6}$/i.test(v)) { $("#tbHex").value = v; tsPatch({ tc: v.toLowerCase() }); drawTc($("#tbTc"), v.toLowerCase(), true); } };
     $("#tbReset").onclick = function () { var t = tsTarget(); if (!t) return; tsPatch({ font: "", tc: "", sz: 1 }); drawTxtBar(); };
-    $("#tbDel").onclick = function () { var t = tsTarget(); if (!t || t.k !== "f") return; S.book.spreads[S.sel].free.splice(t.j, 1); S.tsel = null; changed(); };
+    $("#tbDel").onclick = function () { var t = tsTarget(); if (!t || t.k !== "f") return; hostFree().splice(t.j, 1); S.tsel = null; changed(); };
     $("#bUndo").onclick = function () { histGo(-1); };
     $("#bRedo").onclick = function () { histGo(1); };
     $("#bAll").onclick = function () { drawAllPages(); $("#allP").hidden = false; };
@@ -649,10 +660,10 @@
         e.preventDefault(); histGo(e.shiftKey ? 1 : -1);
       }
     });
-    $("#bText").onclick = function () {
-      var sp = S.book.spreads[S.sel]; if (sp.free.length >= 6) return toast("That's the maximum of 6 text boxes on a spread.");
-      sp.free.push({ x: 30, y: 42, w: 40, h: 14, text: "", font: "", tc: "", sz: 1 }); S.tsel = { k: "f", j: sp.free.length - 1 }; changed();
-      setTimeout(function () { var ta = $('#canvas textarea[data-f="' + (sp.free.length - 1) + '"]'); if (ta) ta.focus(); }, 30);
+    $("#bText").onclick = $("#bCText").onclick = function () {
+      var fl = hostFree(); if (fl.length >= 6) return toast("That's the maximum of 6 text boxes on " + (S.sel < 0 ? "the cover." : "a spread."));
+      fl.push({ x: 30, y: S.sel < 0 ? 12 : 42, w: 40, h: 14, text: "", font: "", tc: "", sz: 1 }); S.tsel = { k: "f", j: fl.length - 1 }; changed();
+      setTimeout(function () { var ta = $('#canvas textarea[data-f="' + (fl.length - 1) + '"]'); if (ta) ta.focus(); }, 30);
     };
     $("#covTitle").onfocus = function () { S.tsel = { k: "cT" }; drawTxtBar(); };
     $("#covSub").onfocus = function () { S.tsel = { k: "cS" }; drawTxtBar(); };
@@ -956,7 +967,7 @@
     if (!o) { p.innerHTML = "<h2>No order yet</h2><p>The client hasn&rsquo;t sent this design. You&rsquo;re seeing their latest draft.</p>"; return; }
     var rows = [], b = o.book, n = 1;
     var nm = function (id) { return S.by[id] ? esc(S.by[id].name) : "<em>(photo removed)</em>"; };
-    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + fontNote(coverTS(b.cover, "t")) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) + fontNote(coverTS(b.cover, "s")) : "") + "</td></tr>");
+    rows.push("<tr><td>Cover</td><td>" + (b.cover.style === "type" ? "<em>no photo</em>" : b.cover.photo ? nm(b.cover.photo) : "<em>empty</em>") + "</td><td>" + (COVERS.filter(function (c) { return c.id === b.cover.style; })[0] || {n: b.cover.style}).n + (/^(framed|split|small|type)$/.test(b.cover.style) ? " (" + ((PALETTE[b.cover.color] || [])[2] || b.cover.color) + ")" : "") + " · " + esc(b.cover.title) + fontNote(coverTS(b.cover, "t")) + (b.cover.subtitle ? " / " + esc(b.cover.subtitle) + fontNote(coverTS(b.cover, "s")) : "") + (b.cover.free || []).filter(function (f) { return f.text; }).map(function (f) { return "<br>&ldquo;" + esc(f.text) + "&rdquo; (text box)" + fontNote(f); }).join("") + "</td></tr>");
     b.spreads.forEach(function (s) {
       var R = rects(s), names = s.slots.map(function (id) { return id ? nm(id) : "<em>empty</em>"; }).join("<br>");
       rows.push("<tr><td>Pages " + n + "&ndash;" + (n + 1) + "</td><td>" + names + "</td><td>" + esc(LAY(s.layout).n) + (s.flip ? " (flipped)" : "") + " · " + s.bg + spreadTexts(s) + "</td></tr>"); n += 2;
