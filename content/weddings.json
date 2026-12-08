@@ -10,12 +10,12 @@
       "date": "November 2026",
       "year": "2026",
       "location": "London",
-      "cover": "",
+      "cover": "/media/images/sarra-dino-header.jpg",
       "story": "Sarra and Dino’s wedding came in two parts: a quiet courthouse ceremony with a handful of their nearest and dearest, and then a full celebration with friends and family. Their Lebanese and Algerian heritage ran through every part of the evening, from the food to the traditional Lebanese Zaffe dance to Sarra’s change into a traditional dress. I photographed both parts of the day on my own, from the first vows to the party.",
       "prep": false,
       "ceremony": true,
       "couple": true,
-      "group": true,
+      "group": false,
       "reception": true,
       "prep_note": "",
       "ceremony_note": "The courthouse ceremony: a small, intimate moment shared with the few guests closest to them.",
@@ -23,7 +23,78 @@
       "group_note": "Group portraits with family and friends, gathered together for the celebration.",
       "reception_note": "The full celebration. The food, the Zaffe, Sarra’s outfit change into a traditional dress and a room that felt completely their own.",
       "prep_photos": [],
-      "ceremony_photos": [],
+      "ceremony_photos": [
+        {
+          "img": "/media/images/sarra-dino-ceremony-01.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-01-hd.jpg",
+          "caption": "Walking down the aisle, arm in arm"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-02.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-02-hd.jpg",
+          "caption": "Watching the ceremony, framed in the mirror"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-03.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-03-hd.jpg",
+          "caption": "Signing the register"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-04.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-04-hd.jpg",
+          "caption": "The flower girl, basket in hand"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-05.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-05-hd.jpg",
+          "caption": "The exchange of rings"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-06.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-06-hd.jpg",
+          "caption": "Leaving the ceremony in a shower of confetti"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-07.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-07-hd.jpg",
+          "caption": "A tear, quickly wiped away"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-08.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-08-hd.jpg",
+          "caption": "Showing off the rings"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-09.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-09-hd.jpg",
+          "caption": "A kiss by the doorway"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-10.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-10-hd.jpg",
+          "caption": "Hand in hand during the ceremony"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-11.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-11-hd.jpg",
+          "caption": "Hands held, with guests looking on"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-14.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-14-hd.jpg",
+          "caption": "Seated together, sharing a laugh"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-12.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-12-hd.jpg",
+          "caption": "Confetti on the steps"
+        },
+        {
+          "img": "/media/images/sarra-dino-ceremony-13.jpg",
+          "hd": "/media/images/sarra-dino-ceremony-13-hd.jpg",
+          "caption": "Standing before the registrar"
+        }
+      ],
       "couple_photos": [
         {
           "img": "/media/images/sarra-dino-couple-01.jpg",
@@ -97,9 +168,100 @@
         }
       ],
       "group_photos": [],
-      "reception_photos": [],
+      "reception_photos": [
+        {
+          "img": "/media/images/sarra-dino-reception-01.jpg",
+          "hd": "/media/images/sarra-dino-reception-01-hd.jpg",
+          "caption": "Making their entrance, family cheering them on"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-02.jpg",
+          "hd": "/media/images/sarra-dino-reception-02-hd.jpg",
+          "caption": "Confetti and big smiles"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-03.jpg",
+          "hd": "/media/images/sarra-dino-reception-03-hd.jpg",
+          "caption": "Dancing in dusky pink"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-04.jpg",
+          "hd": "/media/images/sarra-dino-reception-04-hd.jpg",
+          "caption": "Walking in, hand in hand"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-05.jpg",
+          "hd": "/media/images/sarra-dino-reception-05-hd.jpg",
+          "caption": "The groom’s entrance, arms wide"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-06.jpg",
+          "hd": "/media/images/sarra-dino-reception-06-hd.jpg",
+          "caption": "A first dance in navy and gold"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-07.jpg",
+          "hd": "/media/images/sarra-dino-reception-07-hd.jpg",
+          "caption": "A shared toast by the cake"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-08.jpg",
+          "hd": "/media/images/sarra-dino-reception-08-hd.jpg",
+          "caption": "Dancing with the flower girl"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-09.jpg",
+          "hd": "/media/images/sarra-dino-reception-09-hd.jpg",
+          "caption": "Looking over the gifts with the boys"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-10.jpg",
+          "hd": "/media/images/sarra-dino-reception-10-hd.jpg",
+          "caption": "Cutting the cake together"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-11.jpg",
+          "hd": "/media/images/sarra-dino-reception-11-hd.jpg",
+          "caption": "Dancing the bride in"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-12.jpg",
+          "hd": "/media/images/sarra-dino-reception-12-hd.jpg",
+          "caption": "A spin on the dance floor"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-13.jpg",
+          "hd": "/media/images/sarra-dino-reception-13-hd.jpg",
+          "caption": "The bride with her little ones"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-14.jpg",
+          "hd": "/media/images/sarra-dino-reception-14-hd.jpg",
+          "caption": "Sharing a joke on the sofa"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-15.jpg",
+          "hd": "/media/images/sarra-dino-reception-15-hd.jpg",
+          "caption": "Guests capturing the moment"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-16.jpg",
+          "hd": "/media/images/sarra-dino-reception-16-hd.jpg",
+          "caption": "A little guest, held close"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-17.jpg",
+          "hd": "/media/images/sarra-dino-reception-17-hd.jpg",
+          "caption": "Dancing in the middle of a cheering crowd"
+        },
+        {
+          "img": "/media/images/sarra-dino-reception-18.jpg",
+          "hd": "/media/images/sarra-dino-reception-18-hd.jpg",
+          "caption": "Radiant, waving as the petals fall"
+        }
+      ],
       "hover": "/media/images/sarra-dino-hover.jpg",
-      "mobile": "",
+      "mobile": "/media/images/sarra-dino-mobile.jpg",
       "details": true,
       "details_note": "The finishing touches that set the scene: the welcome sign, the cake and the beautifully laid out gifts.",
       "details_photos": [
@@ -117,6 +279,11 @@
           "img": "/media/images/sarra-dino-details-03.jpg",
           "hd": "/media/images/sarra-dino-details-03-hd.jpg",
           "caption": "Gold jewellery and name necklaces, laid out in red boxes"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-rings.jpg",
+          "hd": "/media/images/sarra-dino-details-rings-hd.jpg",
+          "caption": "The rings, presented on a floral tray"
         },
         {
           "img": "/media/images/sarra-dino-details-04.jpg",
