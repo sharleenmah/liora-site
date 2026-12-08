@@ -11,18 +11,64 @@
       "year": "2026",
       "location": "London",
       "cover": "/media/images/sarra-dino-header.jpg",
+      "hover": "/media/images/sarra-dino-hover.jpg",
+      "mobile": "/media/images/sarra-dino-mobile.jpg",
       "story": "Sarra and Dino’s wedding came in two parts: a quiet courthouse ceremony with a handful of their nearest and dearest, and then a full celebration with friends and family. Their Lebanese and Algerian heritage ran through every part of the evening, from the food to the traditional Lebanese Zaffe dance to Sarra’s change into a traditional dress. I photographed both parts of the day on my own, from the first vows to the party.",
       "prep": false,
+      "details": true,
       "ceremony": true,
       "couple": true,
       "group": true,
       "reception": true,
-      "prep_note": "",
+      "details_note": "The finishing touches that set the scene: the welcome sign, the cake and the beautifully laid out gifts.",
+      "details_photos": [
+        {
+          "img": "/media/images/sarra-dino-details-01.jpg",
+          "hd": "/media/images/sarra-dino-details-01-hd.jpg",
+          "caption": "The welcome sign for Dino & Sarra, in gold"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-02.jpg",
+          "hd": "/media/images/sarra-dino-details-02-hd.jpg",
+          "caption": "Their three-tier wedding cake, pearls and white roses"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-03.jpg",
+          "hd": "/media/images/sarra-dino-details-03-hd.jpg",
+          "caption": "Gold jewellery and other wedding gifts, laid out in red boxes"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-rings.jpg",
+          "hd": "/media/images/sarra-dino-details-rings-hd.jpg",
+          "caption": "The rings, presented on a floral tray"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-04.jpg",
+          "hd": "/media/images/sarra-dino-details-04-hd.jpg",
+          "caption": "Red roses and eucalyptus beside the cards box"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-05.jpg",
+          "hd": "/media/images/sarra-dino-details-05-hd.jpg",
+          "caption": "Saint Laurent gifts displayed among white blooms"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-06.jpg",
+          "hd": "/media/images/sarra-dino-details-06-hd.jpg",
+          "caption": "Kunafa served with ice cream"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-06b.jpg",
+          "hd": "/media/images/sarra-dino-details-06b-hd.jpg",
+          "caption": "Platters of rice and grilled meats, ready to serve"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-07.jpg",
+          "hd": "/media/images/sarra-dino-details-07-hd.jpg",
+          "caption": "The cake and two glasses, with the bouquet beside them"
+        }
+      ],
       "ceremony_note": "The courthouse ceremony: a small, intimate moment shared with the few guests closest to them.",
-      "couple_note": "Portraits of Sarra and Dino together, made around their two celebrations.",
-      "group_note": "Group portraits with family and friends, gathered together for the celebration.",
-      "reception_note": "The full celebration. The food, the Zaffe, Sarra’s outfit change into a traditional dress and a room that felt completely their own.",
-      "prep_photos": [],
       "ceremony_photos": [
         {
           "img": "/media/images/sarra-dino-ceremony-01.jpg",
@@ -95,6 +141,7 @@
           "caption": "Standing before the registrar"
         }
       ],
+      "couple_note": "Portraits of Sarra and Dino together, made around their two celebrations.",
       "couple_photos": [
         {
           "img": "/media/images/sarra-dino-couple-01.jpg",
@@ -167,6 +214,7 @@
           "caption": "Hands, bouquet and lace"
         }
       ],
+      "group_note": "Group portraits with family and friends, gathered together for the celebration.",
       "group_photos": [
         {
           "img": "/media/images/sarra-dino-group-01.jpg",
@@ -199,6 +247,7 @@
           "caption": "Gathered with friends and family"
         }
       ],
+      "reception_note": "The full celebration. The food, the Zaffe, Sarra’s outfit change into a traditional dress and a room that felt completely their own.",
       "reception_photos": [
         {
           "img": "/media/images/sarra-dino-reception-01.jpg",
@@ -290,57 +339,6 @@
           "hd": "/media/images/sarra-dino-reception-18-hd.jpg",
           "caption": "Radiant, waving as the petals fall"
         }
-      ],
-      "hover": "/media/images/sarra-dino-hover.jpg",
-      "mobile": "/media/images/sarra-dino-mobile.jpg",
-      "details": true,
-      "details_note": "The finishing touches that set the scene: the welcome sign, the cake and the beautifully laid out gifts.",
-      "details_photos": [
-        {
-          "img": "/media/images/sarra-dino-details-01.jpg",
-          "hd": "/media/images/sarra-dino-details-01-hd.jpg",
-          "caption": "The welcome sign for Dino & Sarra, in gold"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-02.jpg",
-          "hd": "/media/images/sarra-dino-details-02-hd.jpg",
-          "caption": "Their three-tier wedding cake, pearls and white roses"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-03.jpg",
-          "hd": "/media/images/sarra-dino-details-03-hd.jpg",
-          "caption": "Gold jewellery and name necklaces, laid out in red boxes"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-rings.jpg",
-          "hd": "/media/images/sarra-dino-details-rings-hd.jpg",
-          "caption": "The rings, presented on a floral tray"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-04.jpg",
-          "hd": "/media/images/sarra-dino-details-04-hd.jpg",
-          "caption": "Red roses and eucalyptus beside the cards box"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-05.jpg",
-          "hd": "/media/images/sarra-dino-details-05-hd.jpg",
-          "caption": "Saint Laurent gifts displayed among white blooms"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-06.jpg",
-          "hd": "/media/images/sarra-dino-details-06-hd.jpg",
-          "caption": "Kunafa served with ice cream"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-06b.jpg",
-          "hd": "/media/images/sarra-dino-details-06b-hd.jpg",
-          "caption": "Platters of rice and grilled meats, ready to serve"
-        },
-        {
-          "img": "/media/images/sarra-dino-details-07.jpg",
-          "hd": "/media/images/sarra-dino-details-07-hd.jpg",
-          "caption": "The cake and two glasses, with the bouquet beside them"
-        }
       ]
     },
     {
@@ -351,17 +349,16 @@
       "year": "2026",
       "location": "London",
       "cover": "/media/images/ayo-taboka-header.jpg",
+      "hover": "/media/images/ayo-taboka-hover-2.jpg",
+      "mobile": "/media/images/ayo-taboka-mobile.jpg",
       "story": "Ayo and Taboka’s wedding was a traditional Nigerian ceremony, and it also served as a send-off before they relocated to Australia, so the day carried a lot of emotion alongside the love and joy. In a traditional Nigerian wedding the ceremony holds the whole day: the prayers, the speeches and, at times, the dancing all happen within it. I photographed it solo, from the preparations and rehearsals to the ceremony itself, and made portraits of the couple, the bridal parties and their guests.",
       "prep": true,
+      "details": false,
       "ceremony": true,
       "couple": true,
       "group": true,
       "reception": false,
       "prep_note": "Getting ready, rehearsals and the vibes building as the day came together.",
-      "ceremony_note": "The full traditional Nigerian ceremony, including the prayers, speeches and dancing that unfold within it.",
-      "couple_note": "Portraits of Ayo and Taboka together before their move to Australia.",
-      "group_note": "Posed portraits with the bridal parties, and group portraits with guests.",
-      "reception_note": "",
       "prep_photos": [
         {
           "img": "/media/images/ayo-taboka-prep-01.jpg",
@@ -376,7 +373,7 @@
         {
           "img": "/media/images/ayo-taboka-prep-03.jpg",
           "hd": "/media/images/ayo-taboka-prep-03-hd.jpg",
-          "caption": "Sharing the moment over a video call"
+          "caption": "Making tiktoks before the big day"
         },
         {
           "img": "/media/images/ayo-taboka-prep-04.jpg",
@@ -424,6 +421,7 @@
           "caption": "A calm moment before the finishing touches"
         }
       ],
+      "ceremony_note": "The full traditional Nigerian ceremony, including the prayers, speeches and dancing that unfold within it.",
       "ceremony_photos": [
         {
           "img": "/media/images/ayo-taboka-ceremony-01.jpg",
@@ -501,6 +499,7 @@
           "caption": "Friends of the couple, framed through the doorway"
         }
       ],
+      "couple_note": "Portraits of Ayo and Taboka together during their special day.",
       "couple_photos": [
         {
           "img": "/media/images/ayo-taboka-couple-01.jpg",
@@ -563,6 +562,7 @@
           "caption": "An embrace, in black and white"
         }
       ],
+      "group_note": "Posed portraits with the bridal parties, and group portraits with guests.",
       "group_photos": [
         {
           "img": "/media/images/ayo-taboka-group-01.jpg",
@@ -624,31 +624,7 @@
           "hd": "/media/images/ayo-taboka-group-05-hd.jpg",
           "caption": "Bridal party and groomsmen together"
         }
-      ],
-      "reception_photos": [],
-      "hover": "/media/images/ayo-taboka-hover-2.jpg",
-      "mobile": "/media/images/ayo-taboka-mobile.jpg",
-      "times": {
-        "prep": [
-          12,
-          15.5
-        ],
-        "ceremony": [
-          17,
-          21.5
-        ],
-        "group": [
-          21.7,
-          22.6
-        ],
-        "couple": [
-          22.8,
-          23.7
-        ]
-      },
-      "details": false,
-      "details_note": "",
-      "details_photos": []
+      ]
     },
     {
       "id": "clare-eliot",
@@ -658,19 +634,48 @@
       "year": "2026",
       "location": "Bristol",
       "cover": "/media/images/clare-eliot-header.jpg",
+      "hover": "/media/images/clare-eliot-hover-2.jpg",
       "story": "Clare and Eliot had already shared an intimate ceremony, so this was the wedding party: an afternoon at a pub celebrating their union with friends and family. They’re a laid-back couple, and the day was boutique, tasteful and full of their favourite things. I photographed it solo, capturing the speeches, the laughter and the games, along with group portraits and a few of the two of them.",
       "prep": false,
+      "details": true,
       "ceremony": false,
       "couple": true,
       "group": true,
       "reception": true,
-      "prep_note": "",
-      "ceremony_note": "",
+      "details_note": "The small, thoughtful touches that made the day theirs: a cheeseboard wedding cake, pies marked with their initials and photos of the two of them through the years.",
+      "details_photos": [
+        {
+          "img": "/media/images/clare-eliot-details-01.jpg",
+          "hd": "/media/images/clare-eliot-details-01-hd.jpg",
+          "caption": "Their wedding cake: a cheese tower with grapes, rosemary and eucalyptus"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-02.jpg",
+          "hd": "/media/images/clare-eliot-details-02-hd.jpg",
+          "caption": "Vinyl record sleeve with Clare and Eliot's faces pasted on, beside Play-Doh pots"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-03.jpg",
+          "hd": "/media/images/clare-eliot-details-03-hd.jpg",
+          "caption": "Pies topped with C+E in poppy seeds"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-04.jpg",
+          "hd": "/media/images/clare-eliot-details-04-hd.jpg",
+          "caption": "Smoked salmon and dill canapés on a wooden board"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-05.jpg",
+          "hd": "/media/images/clare-eliot-details-05-hd.jpg",
+          "caption": "Champagne bottles and glasses in front of a board of photos"
+        },
+        {
+          "img": "/media/images/clare-eliot-details-06.jpg",
+          "hd": "/media/images/clare-eliot-details-06-hd.jpg",
+          "caption": "Bags of crisps pegged beside photos of the couple"
+        }
+      ],
       "couple_note": "A few portraits of Clare and Eliot, relaxed and fully themselves.",
-      "group_note": "Family and group portraits with the people who came to celebrate them.",
-      "reception_note": "The speeches, the laughter and the games, in a relaxed pub setting that reflected everything they love.",
-      "prep_photos": [],
-      "ceremony_photos": [],
       "couple_photos": [
         {
           "img": "/media/images/clare-eliot-couple-01.jpg",
@@ -700,7 +705,7 @@
         {
           "img": "/media/images/clare-eliot-couple-06.jpg",
           "hd": "/media/images/clare-eliot-couple-06-hd.jpg",
-          "caption": "Walking hand in hand in the evening light"
+          "caption": "Walking hand in hand"
         },
         {
           "img": "/media/images/clare-eliot-couple-07.jpg",
@@ -713,6 +718,7 @@
           "caption": "Arm in arm, coat flying, walking away"
         }
       ],
+      "group_note": "Family and group portraits with the people who came to celebrate them.",
       "group_photos": [
         {
           "img": "/media/images/clare-eliot-group-01.jpg",
@@ -740,6 +746,7 @@
           "caption": "Family portrait in black and white"
         }
       ],
+      "reception_note": "The speeches, the laughter and the games, in a relaxed pub setting that reflected everything they love.",
       "reception_photos": [
         {
           "img": "/media/images/clare-eliot-reception-01.jpg",
@@ -796,57 +803,7 @@
           "hd": "/media/images/clare-eliot-reception-11-hd.jpg",
           "caption": "Waiting for his turn to speak, frog bag in his lap"
         }
-      ],
-      "hover": "/media/images/clare-eliot-hover-2.jpg",
-      "mobile": "",
-      "details": true,
-      "details_note": "The small, thoughtful touches that made the day theirs: a tower of cheese as their wedding cake, pies marked C+E and photos of the two of them through the years.",
-      "details_photos": [
-        {
-          "img": "/media/images/clare-eliot-details-01.jpg",
-          "hd": "/media/images/clare-eliot-details-01-hd.jpg",
-          "caption": "Their wedding cake: a cheese tower with grapes, rosemary and eucalyptus"
-        },
-        {
-          "img": "/media/images/clare-eliot-details-02.jpg",
-          "hd": "/media/images/clare-eliot-details-02-hd.jpg",
-          "caption": "Vinyl record sleeve with Clare and Eliot's faces pasted on, beside Play-Doh pots"
-        },
-        {
-          "img": "/media/images/clare-eliot-details-03.jpg",
-          "hd": "/media/images/clare-eliot-details-03-hd.jpg",
-          "caption": "Pies topped with C+E in poppy seeds"
-        },
-        {
-          "img": "/media/images/clare-eliot-details-04.jpg",
-          "hd": "/media/images/clare-eliot-details-04-hd.jpg",
-          "caption": "Smoked salmon and dill canapés on a wooden board"
-        },
-        {
-          "img": "/media/images/clare-eliot-details-05.jpg",
-          "hd": "/media/images/clare-eliot-details-05-hd.jpg",
-          "caption": "Champagne bottles and glasses in front of a board of photos"
-        },
-        {
-          "img": "/media/images/clare-eliot-details-06.jpg",
-          "hd": "/media/images/clare-eliot-details-06-hd.jpg",
-          "caption": "Bags of crisps pegged beside photos of the couple"
-        }
-      ],
-      "times": {
-        "group": [
-          14.6,
-          15.5
-        ],
-        "couple": [
-          15.7,
-          16.4
-        ],
-        "reception": [
-          16.8,
-          23.5
-        ]
-      }
+      ]
     },
     {
       "id": "goodness-mercy",
@@ -856,21 +813,16 @@
       "year": "2025",
       "location": "London",
       "cover": "/media/images/goodness-mercy-header-stage.jpg",
+      "hover": "/media/images/goodness-mercy-hover.jpg",
+      "mobile": "/media/images/goodness-mercy-mobile.jpg",
       "story": "Goodness and Mercy wanted to make sure their guests were honoured as part of their day, so I was brought in as a third photographer for exactly that. While the other photographers focused on the couple and the wedding party, I was tasked with capturing candid moments of the guests: their joy, their reactions and their experience of witnessing the love between the two. The result is the day as it was felt from the room, one glimpse at a time.",
       "prep": false,
+      "details": false,
       "ceremony": false,
       "couple": false,
       "group": false,
       "reception": true,
-      "prep_note": "",
-      "ceremony_note": "",
-      "couple_note": "",
-      "group_note": "",
       "reception_note": "Candid moments of the guests, showing their joy and their experience as they witnessed the love between Goodness and Mercy.",
-      "prep_photos": [],
-      "ceremony_photos": [],
-      "couple_photos": [],
-      "group_photos": [],
       "reception_photos": [
         {
           "img": "/media/images/goodness-mercy-17.jpg",
@@ -957,12 +909,7 @@
           "hd": "/media/images/goodness-mercy-16-hd.jpg",
           "caption": "Guest candid at Goodness and Mercy's wedding"
         }
-      ],
-      "hover": "/media/images/goodness-mercy-hover.jpg",
-      "mobile": "/media/images/goodness-mercy-mobile.jpg",
-      "details": false,
-      "details_note": "",
-      "details_photos": []
+      ]
     }
   ]
 }
