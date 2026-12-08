@@ -114,7 +114,83 @@
           "caption": "A calm moment before the finishing touches"
         }
       ],
-      "ceremony_photos": [],
+      "ceremony_photos": [
+        {
+          "img": "/media/images/ayo-taboka-ceremony-01.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-01-hd.jpg",
+          "caption": "The bridesmaids dance in, fans in hand"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-02.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-02-hd.jpg",
+          "caption": "Prostrating before the elders, with blessings from their hands"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-03.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-03-hd.jpg",
+          "caption": "The bride, laughing as the money rains down"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-04.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-04-hd.jpg",
+          "caption": "The bride, smiling, with a Bible from the elders"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-05.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-05-hd.jpg",
+          "caption": "Close up on the money spraying"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-06.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-06-hd.jpg",
+          "caption": "Head to head, a quiet moment"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-07.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-07-hd.jpg",
+          "caption": "Aunties moving through the hall, hands raised in prayer"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-08.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-08-hd.jpg",
+          "caption": "The groom, waiting as his bride approaches"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-09.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-09-hd.jpg",
+          "caption": "An embrace between the bride and her family, in blue and gold"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-10.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-10-hd.jpg",
+          "caption": "Laughing on the sofa while a speech is made"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-11.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-11-hd.jpg",
+          "caption": "Family laying hands on the couple in prayer"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-12.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-12-hd.jpg",
+          "caption": "The marriage proposal, read aloud and presented"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-13.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-13-hd.jpg",
+          "caption": "The groomsmen counting money, laughing"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-14.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-14-hd.jpg",
+          "caption": "Family praying over the couple"
+        },
+        {
+          "img": "/media/images/ayo-taboka-ceremony-15.jpg",
+          "hd": "/media/images/ayo-taboka-ceremony-15-hd.jpg",
+          "caption": "Friends of the couple, framed through the doorway"
+        }
+      ],
       "couple_photos": [
         {
           "img": "/media/images/ayo-taboka-couple-01.jpg",
