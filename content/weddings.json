@@ -29,9 +29,45 @@
       "reception_photos": [],
       "hover": "",
       "mobile": "",
-      "details": false,
-      "details_note": "",
-      "details_photos": []
+      "details": true,
+      "details_note": "The finishing touches that set the scene: the welcome sign, the cake and the beautifully laid out gifts.",
+      "details_photos": [
+        {
+          "img": "/media/images/sarra-dino-details-01.jpg",
+          "hd": "/media/images/sarra-dino-details-01-hd.jpg",
+          "caption": "The welcome sign for Dino & Sarra, in gold"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-02.jpg",
+          "hd": "/media/images/sarra-dino-details-02-hd.jpg",
+          "caption": "Their three-tier wedding cake, pearls and white roses"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-03.jpg",
+          "hd": "/media/images/sarra-dino-details-03-hd.jpg",
+          "caption": "Gold jewellery and name necklaces, laid out in red boxes"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-04.jpg",
+          "hd": "/media/images/sarra-dino-details-04-hd.jpg",
+          "caption": "Red roses and eucalyptus beside the cards box"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-05.jpg",
+          "hd": "/media/images/sarra-dino-details-05-hd.jpg",
+          "caption": "Saint Laurent gifts displayed among white blooms"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-06.jpg",
+          "hd": "/media/images/sarra-dino-details-06-hd.jpg",
+          "caption": "Kunafa served with ice cream"
+        },
+        {
+          "img": "/media/images/sarra-dino-details-07.jpg",
+          "hd": "/media/images/sarra-dino-details-07-hd.jpg",
+          "caption": "The cake and two glasses, with the bouquet beside them"
+        }
+      ]
     },
     {
       "id": "ayo-taboka",
