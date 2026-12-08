@@ -1,7 +1,7 @@
 
 /* Swap these two hex values for your exact charcoal and yellow */
 :root{--char:#2B2B2D;--yel:#F4C430;--paper:#F3F1EA;--mute:#F3F1EA;--mark:url(/assets/mark.png);--sub:url(/assets/sub.png);--icon:url(/assets/icon.png);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:5rem;scroll-behavior:smooth}
+html{scroll-padding-top:5rem;scroll-behavior:smooth;overflow-x:hidden}
 *{box-sizing:border-box;margin:0}
 body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.58'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.3 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.2'/%3E%3C/svg%3E"),var(--char);color:var(--paper);font:300 1.08rem/1.7 "Jost",system-ui,sans-serif;overflow-x:hidden;transition:background .6s}
 body.lock{overflow:hidden}

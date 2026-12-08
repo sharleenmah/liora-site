@@ -1,6 +1,6 @@
 :root{--char:#2B2B2D;--yel:#F4C430;--paper:#F3F1EA;--line:#4a4a4c;--mark:url(/assets/mark.png);--icon:url(/assets/icon.png);color-scheme:dark}
 *{box-sizing:border-box;margin:0;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:hidden}
 body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.58'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E"),var(--char);color:var(--paper);font:300 1.05rem/1.7 "Jost",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}
 h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
@@ -87,7 +87,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;paddi
  .wr .mp .ph{filter:grayscale(1) brightness(.75);clip-path:inset(0 round 3px);transition:filter .8s,clip-path .7s cubic-bezier(.2,.7,.2,1)}
  .wr.act .mp{border-color:var(--yel)}.wr.act .mp .ph{filter:none;clip-path:inset(10px round 2px)}
  .wr{grid-template-columns:1fr;gap:.7rem;padding:1.7rem .6rem}.wr .when{order:-1;color:var(--yel)}.wr:hover .when{color:inherit}.wr h2{font-size:2.4rem}
- .cover{height:auto;aspect-ratio:4/5;max-height:72vh;margin-bottom:2rem}.ct h1{font-size:clamp(2.4rem,11vw,3.4rem)}
+ .cover{height:auto;width:100%;box-sizing:border-box;aspect-ratio:var(--cr,1.5);min-height:15rem;max-height:72vh;margin-bottom:2rem}.ct h1{font-size:clamp(2.4rem,11vw,3.4rem)}
  .mb{display:grid!important}
  .ch{grid-template-columns:1fr}.chs{position:static}
  .w4,.w3{grid-column:span 6}.w2{grid-column:span 3}.seg span{display:none}
@@ -104,8 +104,8 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;paddi
 .ph-grid.just::after{content:"";flex:1000000 1 0;height:0}
 
 /* LIORA logo (sunburst + wordmark, no "creative studio") centred near the bottom of gallery photos only */
-.ph-grid.just .fr{position:relative;container-type:size}
-.ph-grid.just .fr::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5cqh;width:max(38px,12cqmax);aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;pointer-events:none}
+.ph-grid.just .fr{position:relative;container-type:inline-size}
+.ph-grid.just .fr::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:max(38px,13cqw);aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;pointer-events:none}
 .lbph.real{position:relative}
 .lbph.real::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:max(60px,16%);max-width:140px;aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;pointer-events:none}
 .rib.two{height:84px}.seg.lo span{top:42px}
