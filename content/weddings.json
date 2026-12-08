@@ -339,7 +339,8 @@
           "hd": "/media/images/sarra-dino-reception-03-hd.jpg",
           "caption": "Dancing in dusky pink"
         }
-      ]
+      ],
+      "cover_pos": ""
     },
     {
       "id": "ayo-taboka",
@@ -624,7 +625,8 @@
           "hd": "/media/images/ayo-taboka-group-05-hd.jpg",
           "caption": "Bridal party and groomsmen together"
         }
-      ]
+      ],
+      "cover_pos": "50% 8%"
     },
     {
       "id": "clare-eliot",
@@ -803,7 +805,8 @@
           "hd": "/media/images/clare-eliot-reception-04-hd.jpg",
           "caption": "Fully committed to the games"
         }
-      ]
+      ],
+      "cover_pos": "50% 0%"
     },
     {
       "id": "goodness-mercy",
@@ -909,7 +912,8 @@
           "hd": "/media/images/goodness-mercy-04-hd.jpg",
           "caption": "Guest candid at Goodness and Mercy's wedding"
         }
-      ]
+      ],
+      "cover_pos": "50% 6%"
     }
   ]
 }
