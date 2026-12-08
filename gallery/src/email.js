@@ -259,14 +259,16 @@ function bookFacts(order) {
   return `${b.spreads.length * 2} pages · ${order.photosUsed} photos · ${bookSizeLabel(b.size)} · ${b.finish === "matte" ? "matte" : b.finish === "fabric" ? "fabric" : "glossy"} cover`;
 }
 
+const addrLines = (o) => (o.addr ? [o.name, o.addr.l1, o.addr.l2, o.addr.city, o.addr.pc].filter(Boolean) : []);
+const addrHtml = (o) => (o.addr ? `<div style="margin-top:18px;padding:14px 16px;border:1px solid #d9d3c3;font-size:15px;line-height:1.6;color:${TXT}"><span style="${CAPS}font-size:10px;color:${SUB}">Deliver to</span><br>${addrLines(o).map(h).join("<br>")}</div>` : "");
 export function bookOwnerEmail(env, meta, order, adminLink) {
   const html = layout(env, `New photobook request from ${order.name || meta.client || "a client"}`,
     row(`<div style="${CAPS}color:${ACC};text-align:center;padding:22px 0 10px">New photobook request</div>
 <div style="font-family:${SERIF};font-size:34px;line-height:1.12;color:${TXT};text-align:center;padding-bottom:18px">${h(order.book.cover.title || meta.title)}</div>
 <div style="font-size:16px;line-height:1.7;color:${TXT};text-align:center"><b style="font-weight:500">${h(order.name || meta.client || "A client")}</b> (${h(order.email)}) has designed a photobook from <b style="font-weight:500">${h(meta.title)}</b>.<br>${h(bookFacts(order))}${order.emptySlots ? `<br><span style="color:${ACC}">${order.emptySlots} photo spot${order.emptySlots === 1 ? "" : "s"} left empty</span>` : ""}</div>
-${order.notes ? `<div style="margin-top:18px;padding:14px 16px;border:1px solid #d9d3c3;font-size:15px;line-height:1.6;color:${TXT}"><span style="${CAPS}font-size:10px;color:${SUB}">Their note</span><br>${h(order.notes)}</div>` : ""}`) +
+${addrHtml(order)}${order.notes ? `<div style="margin-top:18px;padding:14px 16px;border:1px solid #d9d3c3;font-size:15px;line-height:1.6;color:${TXT}"><span style="${CAPS}font-size:10px;color:${SUB}">Their note</span><br>${h(order.notes)}</div>` : ""}`) +
     row(`<div style="text-align:center;padding:26px 0 34px">${button(adminLink, "Open the order")}</div>`));
-  const text = `New photobook request from ${order.name || meta.client} (${order.email}) for "${meta.title}".\n${bookFacts(order)}\n${order.notes ? "Note: " + order.notes + "\n" : ""}\nOpen it: ${adminLink}`;
+  const text = `New photobook request from ${order.name || meta.client} (${order.email}) for "${meta.title}".\n${bookFacts(order)}\n${order.addr ? "Deliver to:\n" + addrLines(order).join("\n") + "\n" : ""}${order.notes ? "Note: " + order.notes + "\n" : ""}\nOpen it: ${adminLink}`;
   return { subject: `Photobook request: ${meta.title}`, html, text };
 }
 
@@ -322,9 +324,9 @@ export function canvasOwnerEmail(env, meta, order, adminLink) {
     row(`<div style="${CAPS}color:${ACC};text-align:center;padding:22px 0 10px">New canvas request</div>
 <div style="font-size:16px;line-height:1.7;color:${TXT};text-align:center;padding-bottom:14px"><b style="font-weight:500">${h(order.name || meta.client || "A client")}</b> (${h(order.email)}) has chosen ${h(canvasCount(order))} from <b style="font-weight:500">${h(meta.title)}</b>.</div>
 <div style="font-size:15px;line-height:1.6;color:${TXT};text-align:center">${canvasListHtml(order)}<div style="color:${SUB};font-size:13px;padding-top:8px">Your cost about ${h(gbp(order.cost))} (Groupon + logo removal + shipping)</div></div>
-${order.notes ? `<div style="margin-top:18px;padding:14px 16px;border:1px solid #d9d3c3;font-size:15px;line-height:1.6;color:${TXT}"><span style="${CAPS}font-size:10px;color:${SUB}">Their note</span><br>${h(order.notes)}</div>` : ""}`) +
+${addrHtml(order)}${order.notes ? `<div style="margin-top:18px;padding:14px 16px;border:1px solid #d9d3c3;font-size:15px;line-height:1.6;color:${TXT}"><span style="${CAPS}font-size:10px;color:${SUB}">Their note</span><br>${h(order.notes)}</div>` : ""}`) +
     row(`<div style="text-align:center;padding:26px 0 34px">${button(adminLink, "Open the order")}</div>`));
-  const text = `New canvas request from ${order.name || meta.client} (${order.email}) for "${meta.title}".\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)} (your cost about ${gbp(order.cost)})\n${order.notes ? "Note: " + order.notes + "\n" : ""}\nOpen it: ${adminLink}`;
+  const text = `New canvas request from ${order.name || meta.client} (${order.email}) for "${meta.title}".\n${canvasLines(order).join("\n")}\nTotal ${gbp(order.total)} (your cost about ${gbp(order.cost)})\n${order.addr ? "Deliver to:\n" + addrLines(order).join("\n") + "\n" : ""}${order.notes ? "Note: " + order.notes + "\n" : ""}\nOpen it: ${adminLink}`;
   return { subject: `Canvas request: ${meta.title}`, html, text };
 }
 

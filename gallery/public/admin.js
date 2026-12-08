@@ -172,6 +172,7 @@
         }).join("") + "</div>" +
         '<p class="sub" style="margin:12px 0 4px">Total <b>\u00a3' + o.total.toFixed(2) + "</b> \u00b7 your cost about \u00a3" + o.cost.toFixed(2) + " \u00b7 profit about \u00a3" + (o.total - o.cost).toFixed(2) + "</p>" +
         '<p class="sub" style="margin:0 0 12px">In the Colorland editor: remove the logo, then use the crop shown above for each photo. Order each size via its Groupon voucher (canvases can\u2019t share a basket with photobooks).</p>' +
+        (o.addr ? '<p class="sub"><b>Deliver to</b><br>' + esc(o.name) + "<br>" + [o.addr.l1, o.addr.l2, o.addr.city, o.addr.pc].filter(Boolean).map(esc).join("<br>") + "</p>" : "") +
         (o.notes ? '<p class="sub">Note: ' + esc(o.notes) + "</p>" : "") +
         '<div class="row" style="margin-bottom:10px">' + ss.map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-cvst="' + k + '">' + BOOK_STATUS[k] + "</button>"; }).join("") + "</div>" +
         '<label class="field"><span>Invoice link (optional)</span><input id="cvLink" placeholder="https://" value="' + esc(o.payLink || "") + '"></label>' +
