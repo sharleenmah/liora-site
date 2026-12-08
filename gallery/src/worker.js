@@ -765,7 +765,7 @@ async function adminApi(req, env, ctx, url, p, m) {
     if (sub === "/book/pay" && m === "POST") {
       const b = await body(req);
       const link = clean(b.link, 600);
-      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full payment link (it should start with https://)" }, 400);
+      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full invoice link (it should start with https://)" }, 400);
       const bk = await loadBook(env, gid);
       if (!bk.order) return json({ error: "No order yet" }, 400);
       const o = bk.order;
@@ -804,7 +804,7 @@ async function adminApi(req, env, ctx, url, p, m) {
     if (sub === "/canvas/pay" && m === "POST") {
       const b = await body(req);
       const link = clean(b.link, 600);
-      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full payment link (it should start with https://)" }, 400);
+      if (!/^https:\/\/[^\s]+$/.test(link)) return json({ error: "Paste the full invoice link (it should start with https://)" }, 400);
       const cv = await loadCanvas(env, gid);
       if (!cv.order) return json({ error: "No order yet" }, 400);
       const o = cv.order;

@@ -138,7 +138,7 @@
     var b = Object.assign({ enabled: false, minPages: 28, maxPages: 100, maxPhotos: 60, note: "" }, g.book || {});
     var inp = 'style="width:100%;padding:.6rem .8rem;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--paper)"';
     return '<div class="card panel"><div class="row sp"><b>Photobook</b>' + (g.bookStatus ? '<span class="tag warn">' + BOOK_STATUS[g.bookStatus] + "</span>" : "") + "</div>" +
-      '<p class="sub" style="margin:6px 0 12px">Let this client design a photobook from their gallery photos. They see a page designer and a 3D preview, then send it to you. You review it and email them a payment link.</p>' +
+      '<p class="sub" style="margin:6px 0 12px">Let this client design a photobook from their gallery photos. They see a page designer and a 3D preview, then send it to you. You review it and email them a invoice link.</p>' +
       '<label style="display:block;margin:0 0 12px;font-size:.95rem"><input type="checkbox" id="bkOn"' + (b.enabled ? " checked" : "") + "> Offer a photobook to this client</label>" +
       '<div class="form" style="padding:0;box-shadow:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">' +
       '<label class="field"><span>Min pages</span><input id="bkMin" type="number" min="2" step="2" value="' + b.minPages + '"></label>' +
@@ -152,7 +152,7 @@
   function canvasPanel(g) {
     var c = Object.assign({ enabled: false, note: "" }, g.canvas || {});
     return '<div class="card panel"><div class="row sp"><b>Canvas</b>' + (g.canvasStatus ? '<span class="tag warn">' + BOOK_STATUS[g.canvasStatus] + "</span>" : "") + "</div>" +
-      '<p class="sub" style="margin:6px 0 12px">Let this client order photo canvases (9 sizes, Colorland via Groupon). They pick a photo and size and frame it; you get an email, then send a payment link. Prices already include your \u00a310 minimum profit.</p>' +
+      '<p class="sub" style="margin:6px 0 12px">Let this client order photo canvases (9 sizes, Colorland via Groupon). They pick a photo and size and frame it; you get an email, then send a invoice link. Prices already include your \u00a310 minimum profit.</p>' +
       '<label style="display:block;margin:0 0 12px;font-size:.95rem"><input type="checkbox" id="cvOn"' + (c.enabled ? " checked" : "") + "> Offer canvases to this client</label>" +
       '<label class="field"><span>Note shown to the client (optional)</span><input id="cvNote" maxlength="300" value="' + esc(c.note) + '"></label>' +
       '<div class="row"><button class="btn sm pri" data-act="canvasSave">Save canvas settings</button></div><div id="cvOrder"></div></div>';
@@ -174,9 +174,9 @@
         '<p class="sub" style="margin:0 0 12px">In the Colorland editor: remove the logo, then use the crop shown above for each photo. Order each size via its Groupon voucher (canvases can\u2019t share a basket with photobooks).</p>' +
         (o.notes ? '<p class="sub">Note: ' + esc(o.notes) + "</p>" : "") +
         '<div class="row" style="margin-bottom:10px">' + ss.map(function (k) { return '<button class="btn sm' + (o.status === k ? " on" : "") + '" data-cvst="' + k + '">' + BOOK_STATUS[k] + "</button>"; }).join("") + "</div>" +
-        '<label class="field"><span>Payment link (Stripe)</span><input id="cvLink" placeholder="https://" value="' + esc(o.payLink || "") + '"></label>' +
+        '<label class="field"><span>Invoice link (Stripe)</span><input id="cvLink" placeholder="https://" value="' + esc(o.payLink || "") + '"></label>' +
         '<label class="field"><span>Extra note in the email (optional)</span><input id="cvPN" maxlength="400"></label>' +
-        '<div class="row"><button class="btn sm pri" id="cvPay">' + (o.status === "invoiced" ? "Resend invoice email" : "Email the payment link") + "</button></div>";
+        '<div class="row"><button class="btn sm pri" id="cvPay">' + (o.status === "invoiced" ? "Resend invoice email" : "Email the invoice") + "</button></div>";
       box.querySelectorAll("[data-cvst]").forEach(function (b) { b.onclick = function () { api("/galleries/" + G.id + "/canvas/status", { json: { status: b.dataset.cvst } }).then(function () { toast("Status updated"); showGallery(G.id); }).catch(fail); }; });
       $("#cvPay").onclick = function () { var btn = this; btn.disabled = true; api("/galleries/" + G.id + "/canvas/pay", { json: { link: $("#cvLink").value.trim(), note: $("#cvPN").value } }).then(function () { toast("Payment link emailed"); showGallery(G.id); }).catch(function (e) { btn.disabled = false; fail(e); }); };
     }).catch(function () {});
