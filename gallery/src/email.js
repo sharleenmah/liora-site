@@ -203,6 +203,15 @@ function stepsBlock(steps) {
   return row(`<div style="${CAPS}color:${ACC};text-align:center;padding:4px 0 10px">What happens next</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cells}</table>`, "6px 36px 24px");
 }
 
+// A cropped photo that survives Gmail/Apple Mail/Outlook: a fixed-size box with overflow hidden and the <img> sized and offset
+// inside it (no CSS background shorthand, no object-fit, no position, all of which some mail apps drop). Outlook desktop gets a plain image.
+function cropImg(p, W, H, px, py, z) {
+  const pw = p.w || 3, ph = p.h || 2, k = Math.max(W / pw, H / ph) * (z || 1);
+  const iw = Math.round(pw * k), ih = Math.round(ph * k);
+  const l = -Math.round((iw - W) * (px == null ? 50 : px) / 100), t = -Math.round((ih - H) * (py == null ? 50 : py) / 100);
+  return `<!--[if mso]><img src="${h(p.src)}" width="${W}" alt="" style="display:block;width:${W}px;height:auto;border:0"><![endif]--><!--[if !mso]><!--><div style="width:${W}px;height:${H}px;overflow:hidden;background:#222;font-size:0;line-height:0"><img src="${h(p.src)}" alt="" width="${iw}" height="${ih}" style="display:block;border:0;width:${iw}px;height:${ih}px;max-width:none;margin:${t}px 0 0 ${l}px"></div><!--<![endif]-->`;
+}
+
 // Book mockup from the client's own design: cover on a spine, then a cream page spread. m: { cover, color, style, title, size, pages:[{src,w,h}] }
 function bookMockBlock(m) {
   if (!m) return "";
@@ -211,7 +220,7 @@ function bookMockBlock(m) {
   const ink = m.style === "ink" || m.color === "spruce" || m.color === "graphite";
   const spine = `<td width="12" style="width:12px;background:#111;background-image:linear-gradient(90deg,#000,#2b2b2d);font-size:0;line-height:0">&nbsp;</td>`;
   let face;
-  if (m.cover && m.style !== "type") face = `<td style="padding:7px;background:${col}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="${Math.round((W - 26) * ratio)}" style="height:${Math.round((W - 26) * ratio)}px;background:#222 url(${h(m.cover.src)}) center/cover no-repeat;font-size:0;line-height:0">&nbsp;<!--[if mso]><img src="${h(m.cover.src)}" width="${W - 26}" alt="" style="display:block;width:${W - 26}px;height:auto"><![endif]--></td></tr></table></td>`;
+  if (m.cover && m.style !== "type") { const fw = W - 26, fh = Math.round(fw * ratio), ps = m.pos || {}; face = `<td style="padding:7px;background:${col}">${cropImg(m.cover, fw, fh, ps.x, ps.y, ps.z)}</td>`; }
   else face = `<td align="center" valign="middle" height="${Math.round((W - 12) * ratio)}" style="background:${col};padding:20px;font-family:${SERIF};font-size:26px;line-height:1.15;color:${m.style === "ink" ? YEL : ink ? PAPER : CHAR}">${h(m.title || "")}</td>`;
   const cover = `<table role="presentation" align="center" width="${W}" cellpadding="0" cellspacing="0" style="margin:0 auto;box-shadow:0 14px 30px rgba(0,0,0,.5)"><tr>${spine}${face}</tr></table>`;
   let spread = "";
@@ -231,9 +240,8 @@ function bookMockBlock(m) {
 function canvasMockBlock(order, items) {
   if (!items || !items.length) return "";
   const cards = items.slice(0, 4).map((it) => {
-    const maxW = it.portrait ? 240 : 400, wpx = it.portrait ? 240 : 400, hpx = Math.round(wpx * (it.ratio || 0.75));
-    const pos = `${Math.round(it.px == null ? 50 : it.px)}% ${Math.round(it.py == null ? 50 : it.py)}%`;
-    return `<tr><td align="center" style="padding:0 0 22px"><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;width:${wpx}px;max-width:100%;box-shadow:12px 14px 22px rgba(0,0,0,.5)"><tr><td style="padding:0;background:#fff;border-right:6px solid #d9d4c6;border-bottom:6px solid #bdb7a6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="${hpx}" style="height:${hpx}px;background:#222 url(${h(it.p.src)}) ${pos}/cover no-repeat;font-size:0;line-height:0">&nbsp;<!--[if mso]><img src="${h(it.p.src)}" width="${wpx}" alt="" style="display:block;width:${wpx}px;height:auto"><![endif]--></td></tr></table></td></tr></table>
+    const wpx = it.portrait ? 220 : 280, hpx = Math.round(wpx * (it.ratio || 0.75));
+    return `<tr><td align="center" style="padding:0 0 22px"><table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;width:${wpx}px;max-width:100%;box-shadow:12px 14px 22px rgba(0,0,0,.5)"><tr><td style="padding:0;background:#fff;border-right:6px solid #d9d4c6;border-bottom:6px solid #bdb7a6">${cropImg(it.p, wpx, hpx, it.px, it.py, (it.z || 100) / 100)}</td></tr></table>
 <div style="${CAPS}font-size:10px;color:${SUB};padding-top:14px">${h(it.label)} &middot; <span style="color:${TXT}">${h(gbp(it.price))}</span></div></td></tr>`;
   }).join("");
   const more = items.length > 4 ? `<div style="font-family:${SERIF};font-style:italic;font-size:16px;color:${SUB};text-align:center;padding:0 0 8px">+ ${items.length - 4} more</div>` : "";

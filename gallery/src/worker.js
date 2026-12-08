@@ -200,7 +200,7 @@ async function bookEmailExtras(env, meta, order) {
     const want = slots.length >= 8 ? 4 : slots.length >= 2 ? 2 : 0;
     for (let k = 0; k < want; k++) pick.push(slots[Math.floor(((k + 0.5) * slots.length) / want)]);
     const pages = (await Promise.all(pick.map((s) => emailPhoto(env, meta, s.id)))).filter(Boolean);
-    return { offer: await orderOffer(env), price, mock: { cover, color: b.cover.color, style: b.cover.style, title: b.cover.title || meta.title, size: b.size, pages } };
+    return { offer: await orderOffer(env), price, mock: { cover, color: b.cover.color, style: b.cover.style, title: b.cover.title || meta.title, size: b.size, pos: b.cover.pos, pages } };
   } catch (e) { return {}; }
 }
 async function canvasEmailExtras(env, meta, order) {
@@ -208,7 +208,7 @@ async function canvasEmailExtras(env, meta, order) {
     const items = (await Promise.all(order.items.slice(0, 4).map(async (it, i) => {
       const p = await emailPhoto(env, meta, it.photo);
       const z = CANVAS_BY_ID[it.size], port = it.o === "p" && z && z.w !== z.h;
-      return p && z ? { p, portrait: port, ratio: port ? z.w / z.h : z.h / z.w, px: it.px, py: it.py, label: cvLabel(it), price: order.lines[i] } : null;
+      return p && z ? { p, portrait: port, ratio: port ? z.w / z.h : z.h / z.w, px: it.px, py: it.py, z: it.z, label: cvLabel(it), price: order.lines[i] } : null;
     }))).filter(Boolean);
     return { offer: await orderOffer(env), items };
   } catch (e) { return {}; }
@@ -259,6 +259,7 @@ function cleanBook(b, meta) {
       title: clean(b.cover && b.cover.title, 80),
       subtitle: clean(b.cover && b.cover.subtitle, 80),
       ts: { t: pts(b.cover && b.cover.ts && b.cover.ts.t, false), s: pts(b.cover && b.cover.ts && b.cover.ts.s, false) },
+      free: (Array.isArray(b.cover && b.cover.free) ? b.cover.free.slice(0, 6) : []).map((f) => ({ x: num(f && f.x, 0, 100, 30), y: num(f && f.y, 0, 100, 12), w: num(f && f.w, 8, 100, 40), h: num(f && f.h, 4, 100, 14), text: clean(f && f.text, 240), ...pts(f, true) })),
       photo: pid(b.cover && b.cover.photo),
       pos: cpos(b.cover && b.cover.pos)
     },
