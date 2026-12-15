@@ -1,0 +1,18 @@
+[
+  {
+    "title": "LIORA Creative Studio",
+    "subtitle": "My own portfolio website",
+    "type": "Personal",
+    "img": "/media/images/web-liora-cover.jpg",
+    "url": "https://lioracreativestudio.com",
+    "desc": "The website you're on right now. I designed and built it as the home for everything LIORA does: portrait, event and wedding photography, graphic design and web design, all under one roof.\n\nIt's built to be fast and easy to run. Every photo, price, FAQ and wedding gallery is edited through a simple content manager, so I can update the site myself without touching any code. A private client gallery lets clients view and download their photos and design their own photobook, and the site opens with a hover effect that pops up black-and-white photos as you move around.\n\nIt's hosted on Cloudflare, so pages load quickly wherever you are, and it's designed to look good on any phone, tablet or laptop.",
+    "details": "ROLE: Designer & developer\nTIMELINE: 2026\nTOOLS: HTML, CSS, JavaScript, Cloudflare, Pages CMS\nFEATURES: Editable content, wedding galleries, pricing and FAQs, client gallery",
+    "images": [
+      "/media/images/web-liora-home.jpg",
+      "/media/images/web-liora-wedding.jpg",
+      "/media/images/web-liora-portfolio.jpg",
+      "/media/images/web-liora-pricing.jpg",
+      "/media/images/web-liora-mobile.jpg"
+    ]
+  }
+]

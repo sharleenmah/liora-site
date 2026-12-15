@@ -207,6 +207,16 @@ content:
       - name: design_tagline
         type: string
         label: "Graphic design page – slogan"
+      - name: web_intro
+        type: text
+        label: "Web design page – intro"
+        description: "Leave a blank line between paragraphs."
+      - name: web_tagline
+        type: string
+        label: "Web design page – slogan"
+      - name: web_client_empty
+        type: text
+        label: "Web design page – message shown while there are no client projects yet"
       - name: pricing_intro
         type: text
         label: "Pricing page – intro"
@@ -524,6 +534,49 @@ content:
                 type: boolean
                 label: "Show in the landing page hover effect"
                 description: "Tick to include this photo in the black-and-white photos that pop up when people move over the home page."
+  - name: web_projects
+    label: "Web design – projects (client and personal websites)"
+    type: file
+    path: content/web-projects.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        type: string
+        label: "Website name"
+      - name: subtitle
+        type: string
+        label: "Short line under the name (e.g. Website for a Bristol hair salon)"
+      - name: type
+        type: select
+        label: "Client or personal project?"
+        description: "Decides which section it appears in on the Web Design page."
+        options:
+          values: [Client, Personal]
+      - name: img
+        type: image
+        label: "Cover image (a portrait-shaped screenshot or mockup works best)"
+        options:
+          media: images
+          extensions: [jpg, jpeg, png, webp]
+      - name: url
+        type: string
+        label: "Live website address (optional, e.g. https://example.com)"
+      - name: desc
+        type: text
+        label: "Description"
+        description: "Leave a blank line between paragraphs."
+      - name: details
+        type: text
+        label: "Details"
+        description: "One per line, like  Role: Designer & developer. Good ones: Role, Timeline, Tools, Features."
+      - name: images
+        type: image
+        label: "Screenshots and mockups (first one is shown large)"
+        options:
+          media: images
+          extensions: [jpg, jpeg, png, webp]
+          multiple: true
   - name: projects
     label: "Graphic design – projects"
     type: file
