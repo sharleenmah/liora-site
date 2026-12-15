@@ -5,8 +5,10 @@ var CONTENT={};
 function weave(ph,vd){var b=ph.concat(vd);if(!b.length)return E(6);var isV=function(m){return/\.(mp4|mov|webm|m4v)$/i.test(m)},rp=[],rv=[];b.forEach(function(m,i){if(i!=0&&i!=3)(isV(m)?rv:rp).push(m)});
   var n=rp.length+rv.length,vs=rv.length,vp={},rest=[],pi=0,vi=0,k;for(k=0;k<vs;k++)vp[Math.floor((k+.5)*n/vs)]=1;for(k=0;k<n;k++)rest.push(vp[k]?rv[vi++]:rp[pi++]);
   return b.map(function(m,i){return(i==0||i==3)?m:rest.shift()})}
+/* Wedding photos ticked "Show in the landing-page hover effect" in the CMS */
+function wedLanding(W){var o=[];((W&&W.weddings)||[]).forEach(function(w){["prep","details","ceremony","couple","group","reception"].forEach(function(k){A(w[k+"_photos"],[]).forEach(function(p){if(p&&p.landing&&p.img)o.push(p.img)})})});return o}
 function foc(v){v=parseFloat(v);return isNaN(v)?"50%":Math.min(100,Math.max(0,v))+"%"}
-var names=["site","categories","reviews","pages","portrait-photos","event-photos","posters","commissions","design-projects","trips","services","instagram-posts","tiktok-posts","terms","pricing","faqs","booking","bundles"];
+var names=["site","categories","reviews","pages","portrait-photos","event-photos","posters","commissions","design-projects","trips","services","instagram-posts","tiktok-posts","terms","pricing","faqs","booking","bundles","weddings"];
 function J(n){return fetch("/content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
 function A(x,d){return Array.isArray(x)&&x.length?x:d}
 function E(n){var a=[];for(var i=0;i<n;i++)a.push("");return a}
@@ -39,7 +41,7 @@ function build(D){
   CONTENT.portrait={img:site.my_photo||""};
   var ptr=pho(D["portrait-photos"],"Portrait",9),evt=pho(D["event-photos"],"Event",9);
   var rp=A(site.random_photos,null);
-  var seen={};CONTENT.photos=[].concat(rp||[],ptr.map(function(p){return p.img}),evt.map(function(p){return p.img}),A(D.posters,[]).map(function(p){return p.img}),A(D.commissions,[]).map(function(p){return p.img})).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true}).map(function(x){return{img:x}});
+  var seen={};CONTENT.photos=[].concat(rp||[],ptr.map(function(p){return p.img}),evt.map(function(p){return p.img}),A(D.posters,[]).map(function(p){return p.img}),A(D.commissions,[]).map(function(p){return p.img}),wedLanding(D.weddings)).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true}).map(function(x){return{img:x}});
   if(!CONTENT.photos.length)CONTENT.photos=E(11).map(function(){return{img:""}});
   var KNOWN={"/portrait-photography":1,"/event-photography":1,"/graphic-design":1,"/trip-planning":1,"/wedding-photography":1};
   function catTo(c){var t=(c.to||"").trim();if(KNOWN[t])return t;var n=(c.name||"").toLowerCase();return/portrait/.test(n)?"/portrait-photography":/event/.test(n)?"/event-photography":/wedding/.test(n)?"/wedding-photography":/design/.test(n)?"/graphic-design":/trip|travel|itiner/.test(n)?"/trip-planning":"/portfolio"}

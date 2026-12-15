@@ -385,6 +385,10 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+              - name: landing
+                type: boolean
+                label: "Show in the landing page hover effect"
+                description: "Tick to include this photo in the black-and-white photos that pop up when people move over the home page."
           - name: details_note
             type: text
             label: "Details – short note (optional, replaces the default line)"
@@ -408,6 +412,10 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+              - name: landing
+                type: boolean
+                label: "Show in the landing page hover effect"
+                description: "Tick to include this photo in the black-and-white photos that pop up when people move over the home page."
           - name: ceremony_note
             type: text
             label: "Ceremony – short note (optional, replaces the default line)"
@@ -431,6 +439,10 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+              - name: landing
+                type: boolean
+                label: "Show in the landing page hover effect"
+                description: "Tick to include this photo in the black-and-white photos that pop up when people move over the home page."
           - name: couple_note
             type: text
             label: "Couple portraits – short note (optional, replaces the default line)"
@@ -454,6 +466,10 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+              - name: landing
+                type: boolean
+                label: "Show in the landing page hover effect"
+                description: "Tick to include this photo in the black-and-white photos that pop up when people move over the home page."
           - name: group_note
             type: text
             label: "Group portraits – short note (optional, replaces the default line)"
@@ -477,6 +493,10 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+              - name: landing
+                type: boolean
+                label: "Show in the landing page hover effect"
+                description: "Tick to include this photo in the black-and-white photos that pop up when people move over the home page."
           - name: reception_note
             type: text
             label: "Reception – short note (optional, replaces the default line)"
@@ -500,6 +520,10 @@ content:
               - name: caption
                 type: string
                 label: "Caption (optional)"
+              - name: landing
+                type: boolean
+                label: "Show in the landing page hover effect"
+                description: "Tick to include this photo in the black-and-white photos that pop up when people move over the home page."
   - name: projects
     label: "Graphic design – projects"
     type: file
