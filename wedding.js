@@ -100,7 +100,7 @@ function story(id){
 
 function openLb(n){lbI=n;drawLb();$("lb").classList.add("on");$("lbx").focus()}
 function drawLb(){var x=lbList[lbI],b=$("lbph");
- if(x.src){b.className="lbph real";b.style.removeProperty("--ar");b.innerHTML='<img src="'+esc(x.src)+'" alt="'+esc(x.l)+'">'}
+ if(x.src){b.className="lbph real";b.style.removeProperty("--ar");b.innerHTML='<img src="'+esc(x.src)+'" alt="'+esc(x.l)+'">';var li=b.querySelector("img"),pt=function(){b.classList.toggle("pt",li.naturalHeight>li.naturalWidth*1.1)};li.complete?pt():li.addEventListener("load",pt)}
  else{b.className="lbph";b.style.setProperty("--ar",x.ar);b.innerHTML=ph("",x.i,x.l)}
  $("lbc").textContent=x.w.year||""}
 function step(d){lbI=(lbI+d+lbList.length)%lbList.length;drawLb()}

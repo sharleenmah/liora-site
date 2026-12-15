@@ -401,3 +401,7 @@ button.btn{font:400 .78rem "Jost",sans-serif;letter-spacing:.22em}
 @media print{.mq.thin,.pbn{display:none!important}.rvx{opacity:1!important;transform:none!important}}
 .slides figure.long blockquote{font-size:clamp(1.1rem,1.9vw,1.5rem)}
 @media (max-width:800px){.slides figure.long blockquote{font-size:.95rem}}
+
+/* wedding photos keep the LIORA logo when they pop up */
+.rp.wl::after,.it.wl::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:max(22px,13%);aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:url(/assets/mark.png) center/contain no-repeat;mask:url(/assets/mark.png) center/contain no-repeat;pointer-events:none}
+.rp.wl.pt::after,.it.wl.pt::after{width:max(26px,16%)}
