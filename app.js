@@ -41,9 +41,12 @@ function build(D){
   CONTENT.portrait={img:site.my_photo||""};
   var ptr=pho(D["portrait-photos"],"Portrait",9),evt=pho(D["event-photos"],"Event",9);
   var rp=A(site.random_photos,null);
-  var seen={},all=[],add=function(g,l){l.forEach(function(x,k){var im=typeof x=="string"?x:x&&x.img;if(!im||seen[im])return;seen[im]=1;all.push(typeof x=="object"?x:{img:im,g:g,ord:k})})};
+  var seen={},all=[],yr={};ptr.concat(evt).forEach(function(p){if(p.img)yr[p.img]=p.year});
+  /* camera file numbers (IMG_4875) in the file name: close numbers = same shoot, wherever the photo sits in the lists */
+  var cam=function(im){var m=/img[-_ ]?(\d{3,5})/i.exec(String(im).split("/").pop());return m?+m[1]:null};
+  var add=function(g,l){l.forEach(function(x,k){var im=typeof x=="string"?x:x&&x.img;if(!im||seen[im])return;seen[im]=1;all.push(typeof x=="object"?x:{img:im,g:g,ord:k,n:cam(im),y:yr[im]||""})})};
   add("rp",rp||[]);add("ptr",ptr.map(function(p){return p.img}));add("evt",evt.map(function(p){return p.img}));add("pst",A(D.posters,[]).map(function(p){return p.img}));add("cm",A(D.commissions,[]).map(function(p){return p.img}));add("",wedLanding(D.weddings));
-  CONTENT.photos=all.map(function(x){return x.g==null?{img:x.img}:x});
+  CONTENT.photos=all;
   if(!CONTENT.photos.length)CONTENT.photos=E(11).map(function(){return{img:""}});
   var KNOWN={"/portrait-photography":1,"/event-photography":1,"/graphic-design":1,"/trip-planning":1,"/wedding-photography":1};
   function catTo(c){var t=(c.to||"").trim();if(KNOWN[t])return t;var n=(c.name||"").toLowerCase();return/portrait/.test(n)?"/portrait-photography":/event/.test(n)?"/event-photography":/wedding/.test(n)?"/wedding-photography":/design/.test(n)?"/graphic-design":/trip|travel|itiner/.test(n)?"/trip-planning":"/portfolio"}
@@ -79,7 +82,7 @@ function bg(o,i){return o.img?"url('"+String(o.img).replace(/'/g,"%27")+"') cent
 function $(i){return document.getElementById(i)}
 /* random photos on every load */
 /* Shuffle with variety: photos next to each other in the same list are usually from the same shoot, so keep those apart (and spread the sources) */
-function near(a,b){return a.g&&a.g===b.g&&Math.abs(a.ord-b.ord)<=4}
+function near(a,b){return(a.g&&a.g===b.g&&Math.abs(a.ord-b.ord)<=4)||(a.n!=null&&b.n!=null&&Math.abs(a.n-b.n)<=120&&(!a.y||!b.y||a.y===b.y))}
 function mix(list){var l=list.slice().sort(function(){return Math.random()-.5}),ok=[],rest=[],bySrc={};
   l.forEach(function(o){var bad=ok.some(function(c){return near(c.p,o.p)});(bad?rest:ok).push(o)});
   /* interleave sources so the first photos are a mix of portrait / event / weddings / design, not a run of one kind */
