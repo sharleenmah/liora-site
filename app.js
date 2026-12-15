@@ -5,8 +5,8 @@ var CONTENT={};
 function weave(ph,vd){var b=ph.concat(vd);if(!b.length)return E(6);var isV=function(m){return/\.(mp4|mov|webm|m4v)$/i.test(m)},rp=[],rv=[];b.forEach(function(m,i){if(i!=0&&i!=3)(isV(m)?rv:rp).push(m)});
   var n=rp.length+rv.length,vs=rv.length,vp={},rest=[],pi=0,vi=0,k;for(k=0;k<vs;k++)vp[Math.floor((k+.5)*n/vs)]=1;for(k=0;k<n;k++)rest.push(vp[k]?rv[vi++]:rp[pi++]);
   return b.map(function(m,i){return(i==0||i==3)?m:rest.shift()})}
-/* Wedding photos ticked "Show in the landing-page hover effect" in the CMS */
-function wedLanding(W){var o=[];((W&&W.weddings)||[]).forEach(function(w){["prep","details","ceremony","couple","group","reception"].forEach(function(k){A(w[k+"_photos"],[]).forEach(function(p){if(p&&p.landing&&p.img)o.push(p.img)})})});return o}
+/* Wedding photos ticked "Show in the landing-page hover effect" in the CMS (they keep the LIORA logo) */
+function wedLanding(W){var o=[];((W&&W.weddings)||[]).forEach(function(w){var n=0;["prep","details","ceremony","couple","group","reception"].forEach(function(k){A(w[k+"_photos"],[]).forEach(function(p){n++;if(p&&p.landing&&p.img)o.push({img:p.img,wed:1,g:"w:"+w.id,ord:n})})})});return o}
 function foc(v){v=parseFloat(v);return isNaN(v)?"50%":Math.min(100,Math.max(0,v))+"%"}
 var names=["site","categories","reviews","pages","portrait-photos","event-photos","posters","commissions","design-projects","trips","services","instagram-posts","tiktok-posts","terms","pricing","faqs","booking","bundles","weddings"];
 function J(n){return fetch("/content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
@@ -41,7 +41,9 @@ function build(D){
   CONTENT.portrait={img:site.my_photo||""};
   var ptr=pho(D["portrait-photos"],"Portrait",9),evt=pho(D["event-photos"],"Event",9);
   var rp=A(site.random_photos,null);
-  var seen={};CONTENT.photos=[].concat(rp||[],ptr.map(function(p){return p.img}),evt.map(function(p){return p.img}),A(D.posters,[]).map(function(p){return p.img}),A(D.commissions,[]).map(function(p){return p.img}),wedLanding(D.weddings)).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true}).map(function(x){return{img:x}});
+  var seen={},all=[],add=function(g,l){l.forEach(function(x,k){var im=typeof x=="string"?x:x&&x.img;if(!im||seen[im])return;seen[im]=1;all.push(typeof x=="object"?x:{img:im,g:g,ord:k})})};
+  add("rp",rp||[]);add("ptr",ptr.map(function(p){return p.img}));add("evt",evt.map(function(p){return p.img}));add("pst",A(D.posters,[]).map(function(p){return p.img}));add("cm",A(D.commissions,[]).map(function(p){return p.img}));add("",wedLanding(D.weddings));
+  CONTENT.photos=all.map(function(x){return x.g==null?{img:x.img}:x});
   if(!CONTENT.photos.length)CONTENT.photos=E(11).map(function(){return{img:""}});
   var KNOWN={"/portrait-photography":1,"/event-photography":1,"/graphic-design":1,"/trip-planning":1,"/wedding-photography":1};
   function catTo(c){var t=(c.to||"").trim();if(KNOWN[t])return t;var n=(c.name||"").toLowerCase();return/portrait/.test(n)?"/portrait-photography":/event/.test(n)?"/event-photography":/wedding/.test(n)?"/wedding-photography":/design/.test(n)?"/graphic-design":/trip|travel|itiner/.test(n)?"/trip-planning":"/portfolio"}
@@ -76,14 +78,23 @@ function start(){
 function bg(o,i){return o.img?"url('"+String(o.img).replace(/'/g,"%27")+"') center/cover":(o.grad||"linear-gradient("+((i*47)%360)+"deg,hsl(45 "+(30+(i*13)%60)+"% "+(22+(i*9)%30)+"%),#2B2B2D)")}
 function $(i){return document.getElementById(i)}
 /* random photos on every load */
-var pool=CONTENT.photos.map(function(p,i){return{p:p,i:i}}).sort(function(){return Math.random()-.5});
-document.querySelectorAll(".it").forEach(function(t,k){var o=pool[k%pool.length];t.style.background=bg(o.p,o.i);t.dataset.k=k%pool.length;t.dataset.ix=k;itPlace(t,k,.75)});
+/* Shuffle with variety: photos next to each other in the same list are usually from the same shoot, so keep those apart (and spread the sources) */
+function near(a,b){return a.g&&a.g===b.g&&Math.abs(a.ord-b.ord)<=4}
+function mix(list){var l=list.slice().sort(function(){return Math.random()-.5}),ok=[],rest=[],bySrc={};
+  l.forEach(function(o){var bad=ok.some(function(c){return near(c.p,o.p)});(bad?rest:ok).push(o)});
+  /* interleave sources so the first photos are a mix of portrait / event / weddings / design, not a run of one kind */
+  var q={},ks=[];ok.forEach(function(o){var g=(o.p.g||"x").split(":")[0];(q[g]=q[g]||[]).push(o);if(ks.indexOf(g)<0)ks.push(g)});
+  var out=[],more=true;while(more){more=false;ks.sort(function(){return Math.random()-.5}).forEach(function(g){if(q[g].length){out.push(q[g].shift());more=true}})}
+  return out.concat(rest)}
+var pool=mix(CONTENT.photos.map(function(p,i){return{p:p,i:i}})),bag=[];
+function nextO(){if(!bag.length)bag=mix(pool).reverse();return bag.pop()}
+document.querySelectorAll(".it").forEach(function(t,k){var o=pool[k%pool.length];t.style.background=bg(o.p,o.i);t.classList.toggle("wl",!!o.p.wed);t.dataset.k=k%pool.length;t.dataset.ix=k;itPlace(t,k,.75)});
 /* phones: six cells (3 above the logo, 3 below) so photos are big and never overlap */
 function itPlace(t,k,r){if(innerWidth>800)return;var CELL=[[4,4,40,24],[52,10,42,20],[2,38,20,22],[78,40,20,22],[6,69,38,24],[52,72,42,20]],W=innerWidth,H=innerHeight,c=CELL[k%6],cw=W*c[2]/100,ch=H*c[3]/100,cx=W*c[0]/100,cy=H*c[1]/100,w=Math.min(cw,ch*r),h=w/r;
  t.style.width=w+"px";t.style.left=(cx+(cw-w)/2)+"px";t.style.top=(cy+(ch-h)/2)+"px";t.style.aspectRatio=r}
 /* keep each photo's true shape (no cropping) */
 var ITN=document.querySelectorAll(".it").length;
-pool.forEach(function(o,k){if(k>=ITN||!o.p.img)return;var im=new Image();im.onload=function(){if(!im.naturalHeight)return;o.r=im.naturalWidth/im.naturalHeight;document.querySelectorAll('.it[data-k="'+k+'"]').forEach(function(t){t.style.aspectRatio=o.r;if(innerWidth<=800)itPlace(t,+t.dataset.ix,o.r)})};im.src=o.p.img});
+pool.forEach(function(o,k){if(k>=ITN||!o.p.img)return;var im=new Image();im.onload=function(){if(!im.naturalHeight)return;o.r=im.naturalWidth/im.naturalHeight;document.querySelectorAll('.it[data-k="'+k+'"]').forEach(function(t){t.style.aspectRatio=o.r;t.classList.toggle("pt",o.r<.9);if(innerWidth<=800)itPlace(t,+t.dataset.ix,o.r)})};im.src=o.p.img});
 if(CONTENT.portrait.img){var meF=$("me").parentNode;meF.classList.add("real");meF.innerHTML=pic(CONTENT.portrait.img,"Sharleen Mahembe",1)}
 /* portfolio list */
 var cats=$("cats"),rev=document.createElement("div");rev.className="reveal";cats.appendChild(rev);
@@ -148,14 +159,14 @@ function fly(){
   setTimeout(function(){hl.style.visibility="visible";$("intro").remove();document.body.classList.remove("lock");document.body.classList.add("go")},1200)}
 /* black-and-white cursor reveal */
 var TOUCH=matchMedia("(hover:none)").matches,rv=$("rv"),lx=-999,ly=-999,lastP=0,vis=false;
-function spawn(x,y,o){o=o||pool[Math.floor(Math.random()*pool.length)];
+function spawn(x,y,o){o=o||nextO();
   if(!o.r&&o.p.img){var li=new Image();li.onload=function(){if(li.naturalHeight){o.r=li.naturalWidth/li.naturalHeight;spawn(x,y,o)}};li.src=o.p.img;return}
   var w=TOUCH?68+Math.random()*62:110+Math.random()*150,r=o.r||[.75,.8,1,1.33][Math.floor(Math.random()*4)],d=document.createElement("div");
   if(TOUCH){var B=rv.getBoundingClientRect(),T=rv.querySelector(".rvt"),Q=T?T.getBoundingClientRect():null,h=w/r,ok=false;
    for(var n=0;n<14&&!ok;n++){x=w/2+8+Math.random()*(B.width-w-16);y=h/2+8+Math.random()*(B.height-h-16);
     ok=!Q||(x+w/2<Q.left-B.left-10||x-w/2>Q.right-B.left+10||y+h/2<Q.top-B.top-10||y-h/2>Q.bottom-B.top+10)}
    if(!ok)return}
-  d.className="rp";d.style.cssText="width:"+w+"px;height:"+w/r+"px;left:"+(x-w/2)+"px;top:"+(y-w/r/2)+"px;background:"+bg(o.p,o.i);
+  d.className="rp"+(o.p.wed?" wl"+(r<.9?" pt":""):"");d.style.cssText="width:"+w+"px;height:"+w/r+"px;left:"+(x-w/2)+"px;top:"+(y-w/r/2)+"px;background:"+bg(o.p,o.i);
   rv.appendChild(d);requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on")})});
   setTimeout(function(){d.classList.add("off")},TOUCH?1500:1700);setTimeout(function(){d.remove()},TOUCH?2100:2400)}
 rv.addEventListener("pointermove",function(e){var b=rv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;lastP=Date.now();
