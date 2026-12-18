@@ -85,7 +85,7 @@ button.fr{padding:0;background:none;cursor:pointer;width:100%;font:inherit;color
 .gi{display:grid;grid-template-columns:1.1fr .9fr;gap:5vw;align-items:center;margin:.4rem 0 9vh}.gi p{margin-bottom:1rem;max-width:58ch}.gi>div>p:last-child{margin-bottom:0}.gi.one{display:block;max-width:60ch}
 .gi .tag{font:500 clamp(1.8rem,3.4vw,2.8rem)/1.2 "Bodoni Moda",serif;color:var(--yel);margin:0;max-width:18ch;justify-self:center;text-align:left}
 .hs{position:relative}
-.hsv{position:sticky;top:0;height:100vh;overflow:hidden}
+.hsv{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .hst{position:relative;display:flex;align-items:center;height:100%;gap:2.6vw;padding:0 10vw;will-change:transform}
 .hst::after{display:none}.hst .fr.real>.pic{height:100%;width:auto;max-width:none}
 .hst .fr{display:block;flex:0 0 auto;width:auto;will-change:transform,opacity}
@@ -405,3 +405,8 @@ button.btn{font:400 .78rem "Jost",sans-serif;letter-spacing:.22em}
 /* wedding photos keep the LIORA logo when they pop up */
 .rp.wl::after,.it.wl::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:max(22px,13%);aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:url(/assets/mark.png) center/contain no-repeat;mask:url(/assets/mark.png) center/contain no-repeat;pointer-events:none}
 .rp.wl.pt::after,.it.wl.pt::after{width:max(26px,16%)}
+
+/* strip photos that haven't loaded yet keep a placeholder size, so the scroll length is right before any photo arrives */
+main:not(.gmode) .hst .fr.real:not(.ld){width:calc(var(--ar)*60vh);width:calc(var(--ar)*60svh);height:60vh!important;height:60svh!important}
+main:not(.gmode) .hst .fr.real:not(.ld){position:relative}
+main:not(.gmode) .hst .fr.real:not(.ld)>.pic{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}

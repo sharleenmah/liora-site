@@ -126,7 +126,7 @@ var ROUTES={"/":"home","/portfolio":"pf","/portrait-photography":"ptr","/event-p
 function norm(p){p=(p||"/").replace(/\/index\.html$/,"/").replace(/\/+$/,"");return p||"/"}
 function show(p,h){if(norm(p)=="/trip-planning"){p="/graphic-design";h="#itineraries";try{history.replaceState(null,"",p+h)}catch(e){}}var k=ROUTES[norm(p)]||"home";["home","pf","ptr","evt","dsn","svc","prc","faq","ct","tc"].forEach(function(n){$(n).classList.toggle("on",n==k)});cv=k;document.body.classList.remove("hov");
   document.title=META[k][0];var md=document.querySelector('meta[name="description"]'),cn=document.querySelector('link[rel="canonical"]');if(md)md.setAttribute("content",META[k][1]);if(cn)cn.setAttribute("href","https://lioracreativestudio.com"+(PATHS[k]=="/"?"/":PATHS[k]));
-  var el=null;if(h&&h.length>1){try{el=document.querySelector(h)}catch(e){}}if(el)el.scrollIntoView();else scrollTo(0,0);if(k=="ptr"||k=="evt")sizeHS(k)}
+  var el=null;if(h&&h.length>1){try{el=document.querySelector(h)}catch(e){}}if(el)el.scrollIntoView();else scrollTo(0,0);if(k=="ptr"||k=="evt"){loadNow(k);sizeHS(k);layG($(k))}}
 function nav(p,h,push){h=h||"";var same=(ROUTES[norm(p)]||"home")==cv;
   function doit(){if(push&&(norm(p)+h)!==(location.pathname+location.hash))history.pushState(null,"",norm(p)+h);show(p,h)}
   if(same){doit();return}if(busy)return;busy=true;wipe.className="wipe in";
@@ -179,21 +179,33 @@ setInterval(function(){if(vis&&(TOUCH||Date.now()-lastP>2000)){var b=rv.getBound
 /* portrait and event pages (edit this block, or let the CMS) */
 var AR=[.75,.8,1,.67,.8,.75,1.33,.8,.75],HH=[68,62,72,64,70,63,60,72,66],MT=[0,-7,5,-4,8,-6,4,-8,3],io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
 function pad(n){return(n<10?"0":"")+n}
-function buildG(id){var P=CONTENT.pages[id],fr=P.photos.map(function(p,i){return'<button class="fr g'+(p.feat?' feat':'')+(p.img?' real':'')+'" type="button" data-p="'+id+'" data-i="'+i+'" aria-label="Open '+p.cap+'" style="'+(p.img?'':'aspect-ratio:'+AR[i%AR.length]+';')+'--ar:'+AR[i%AR.length]+';height:'+HH[i%HH.length]+'vh;margin-top:'+MT[i%MT.length]+'vh">'+(p.img?pic(p.img,p.cap):'<div class="ph" style="background:'+bg({img:p.img},i+(id=="evt"?5:0))+'"></div>')+'</button>'}).join("");
+function buildG(id){var P=CONTENT.pages[id],fr=P.photos.map(function(p,i){return'<button class="fr g'+(p.feat?' feat':'')+(p.img?' real':'')+'" type="button" data-p="'+id+'" data-i="'+i+'" aria-label="Open '+p.cap+'" style="'+(p.img?'':'aspect-ratio:'+AR[i%AR.length]+';')+'--ar:'+AR[i%AR.length]+';height:'+HH[i%HH.length]+'vh;margin-top:'+MT[i%MT.length]+'vh">'+(p.img?thumbPic(p.img,p.cap,false):'<div class="ph" style="background:'+bg({img:p.img},i+(id=="evt"?5:0))+'"></div>')+'</button>'}).join("");
   $(id).innerHTML='<a class="sm" href="/portfolio" style="color:var(--yel)">← PORTFOLIO</a><div class="ic" style="margin-top:1.4rem"></div><h1>'+P.title+'</h1><div class="gi"><div>'+P.text.map(function(x){return"<p>"+x+"</p>"}).join("")+'</div><p class="tag">'+P.tag+'</p></div><div class="tg sm"><button class="on" data-m="strip" type="button">STRIP</button><span>/</span><button data-m="grid" type="button">GRID</button></div><div class="hs"><div class="hsv"><div class="hst">'+fr+'</div><div class="hsb"><span class="sm" id="'+id+'n">01 / '+pad(P.photos.length)+'</span><i><b></b></i></div></div></div><div style="text-align:center;padding:4vh 0 2vh"><a class="btn sm" href="'+P.next[0]+'">'+P.next[1]+'</a></div>';
   $(id).querySelectorAll(".g").forEach(function(g){io.observe(g)})}
 function hsMax(t){var c=t.children;if(!c.length)return 0;var f=c[0],l=c[c.length-1];t.style.paddingLeft=Math.max(0,(innerWidth-f.offsetWidth)/2)+"px";t.style.paddingRight=Math.max(0,(innerWidth-l.offsetWidth)/2)+"px";return Math.max(0,l.offsetLeft+l.offsetWidth/2-innerWidth/2)}
-function sizeHS(id){var v=$(id),t=v.querySelector(".hst");t._mx=hsMax(t);v.querySelector(".hs").style.height=(t._mx+innerHeight)+"px";hsUpdate()}
-function hsUpdate(){if(cv!="ptr"&&cv!="evt"||$(cv).classList.contains("gmode"))return;var v=$(cv),hs=v.querySelector(".hs"),t=v.querySelector(".hst"),span=hs.offsetHeight-innerHeight,
+/* the photos of a page start downloading (all at once, no waiting for scroll) the moment that page is opened, not before, so other pages stay light */
+function loadNow(id){[].forEach.call($(id).querySelectorAll(".hst img[loading=lazy]"),function(im,i){if(i<6)im.setAttribute("fetchpriority","high");im.loading="eager"})}
+function sizeHS(id){var v=$(id),t=v.querySelector(".hst"),hs=v.querySelector(".hs"),hv=v.querySelector(".hsv");t._mx=hsMax(t);
+  hs.style.height=(t._mx+(hv.offsetHeight||innerHeight))+"px";hsUpdate()}
+/* the sticky stage keeps a fixed height (CSS), so the scroll distance is simply the strip length: it can't drift when phone toolbars show/hide */
+function hsUpdate(){if(cv!="ptr"&&cv!="evt")return;var v=$(cv);if(v.classList.contains("gmode"))return;var hs=v.querySelector(".hs"),hv=v.querySelector(".hsv"),t=v.querySelector(".hst"),span=hs.offsetHeight-hv.offsetHeight,
   p=span>0?Math.max(0,Math.min(1,-hs.getBoundingClientRect().top/span)):0,c=innerWidth/2,best=0,bd=1e9;
   t.style.transform="translate3d("+(-p*(t._mx||0))+"px,0,0)";
   [].forEach.call(t.children,function(f,i){var b=f.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-c)/innerWidth;if(d<bd){bd=d;best=i}
     f.style.transform="scale("+Math.max(.92,1-d*.16)+")";f.style.opacity=Math.max(.45,1-d*.9)});
   $(cv+"n").textContent=pad(best+1)+" / "+pad(t.children.length);v.querySelector(".hsb b").style.transform="scaleX("+p+")"}
 buildG("ptr");buildG("evt");
-["ptr","evt"].forEach(function(id){[].forEach.call($(id).querySelectorAll(".pic"),function(im){im.addEventListener("load",function(){if(cv==id)sizeHS(id)})})});
+/* phones open these two pages as the GRID by default (strip stays the default on computers, and is still one tap away) */
+if(window.matchMedia&&matchMedia("(max-width:800px)").matches)["ptr","evt"].forEach(function(id){var v=$(id);v.classList.add("gmode");[].forEach.call(v.querySelectorAll(".tg button"),function(b){b.classList.toggle("on",b.dataset.m=="grid")})});
+["ptr","evt"].forEach(function(id){[].forEach.call($(id).querySelectorAll(".hst .pic"),function(im){var fr=im.closest(".fr"),ok=function(){fr.classList.add("ld")};if(im.complete&&im.naturalWidth)ok();im.addEventListener("load",function(){ok();if(cv==id)sizeHS(id)});im.addEventListener("error",ok)})});
 var rafP=0;addEventListener("scroll",function(){if(rafP)return;rafP=requestAnimationFrame(function(){rafP=0;hsUpdate()})},{passive:true});
-addEventListener("resize",function(){if(cv=="ptr"||cv=="evt")sizeHS(cv)});
+var lastW=innerWidth;addEventListener("resize",function(){if(innerWidth!==lastW){lastW=innerWidth;if(cv=="ptr"||cv=="evt")sizeHS(cv)}});
+addEventListener("orientationchange",function(){setTimeout(function(){lastW=innerWidth;if(cv=="ptr"||cv=="evt")sizeHS(cv)},300)});
+addEventListener("pageshow",function(){if(cv=="ptr"||cv=="evt")sizeHS(cv)});addEventListener("load",function(){if(cv=="ptr"||cv=="evt")sizeHS(cv)});
+/* photos load late on phones (lazy images): re-measure whenever any photo changes size so the scroll length is always right */
+(function(){var raf=0,f=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;if(cv=="ptr"||cv=="evt")sizeHS(cv)})};
+ if(window.ResizeObserver){var ro=new ResizeObserver(f);["ptr","evt"].forEach(function(id){[].forEach.call($(id).querySelectorAll(".hst .fr"),function(e){ro.observe(e)})})}
+})();
 /* click-to-enlarge */
 var lb=$("lb"),lbl=null,lbi=0,lbAlt=false,dragMoved=false;
 function lbShow(id,i,alt){var P=CONTENT.pages[id].photos;lbl=id;lbi=(i+P.length)%P.length;var p=P[lbi],ph=$("lbph");
@@ -330,7 +342,10 @@ $("cpy").addEventListener("click",function(){var b=this,ok=function(){b.textCont
  function fb(){var a=document.createElement("textarea");a.value=EM;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();ok()}});
 [].forEach.call(document.querySelectorAll("#ct .car"),function(c){c.addEventListener("scroll",function(){var k=Math.round(c.scrollLeft/c.clientWidth);[].forEach.call(c.parentNode.querySelectorAll(".dots i"),function(d,j){d.classList.toggle("on",j==k)})},{passive:true})});
 /* terms and conditions (edit this block, or let the CMS) */
-function pic(src,alt,eager){return'<img class="pic" src="'+String(src).replace(/"/g,"%22")+'" alt="'+esc(alt||"")+'" decoding="async"'+(eager?' fetchpriority="high"':' loading="lazy"')+'>'}
+/* strip/grid show small compressed copies (media/thumbs, made by tools/make_thumbs.py); the full-size photo opens when tapped. A photo with no small copy yet just uses the original. */
+function thumbSrc(u){var m=/^\/media\/images\/([^\/]+)\.(?:jpe?g|png|webp)$/i.exec(String(u));return m?"/media/thumbs/"+m[1]+".jpg":u}
+function thumbPic(src,alt,eager){var t=thumbSrc(src);return pic(t,alt,eager).replace("<img ",t!==src?'<img onerror="this.onerror=null;this.src=\''+String(src).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;")+'\'" ':"<img ")}
+function pic(src,alt,eager){return'<img class="pic" src="'+String(src).replace(/"/g,"%22")+'" alt="'+esc(alt||"")+'" decoding="async"'+(eager===true?' fetchpriority="high"':eager?' loading="eager"':' loading="lazy"')+'>'}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 $("tc").innerHTML='<div class="ic"></div><h1>TERMS & CONDITIONS</h1><p class="tcl sm" style="color:var(--yel)">SELECT A SERVICE TO READ ITS TERMS</p><div class="tcw">'+CONTENT.terms.map(function(s,i){
  return'<details class="sv3"><summary><span class="sm" style="color:var(--yel)">'+pad(i+1)+'</span><h2>'+esc(s.name)+'</h2></summary><div class="tcb">'+s.sec.map(function(c){
