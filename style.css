@@ -406,15 +406,6 @@ button.btn{font:400 .78rem "Jost",sans-serif;letter-spacing:.22em}
 .rp.wl::after,.it.wl::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:max(22px,13%);aspect-ratio:900/680;background:#fff;opacity:.7;-webkit-mask:url(/assets/mark.png) center/contain no-repeat;mask:url(/assets/mark.png) center/contain no-repeat;pointer-events:none}
 .rp.wl.pt::after,.it.wl.pt::after{width:max(26px,16%)}
 
-/* strip: SWIPE option (phones only) */
-.tg .swo{display:none}
-@media (max-width:800px){.tg .swo{display:inline}.tg button.swo{display:inline-block}
- .smode .hs{height:auto!important}
- .smode .hsv{position:relative;height:78vh;height:78svh;overflow:hidden}
- .smode .hst{overflow-x:auto;overflow-y:hidden;transform:none!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
- .smode .hst::-webkit-scrollbar{display:none}
- .smode .hst .fr{scroll-snap-align:center;transform:none!important;opacity:1!important}}
-
 /* strip photos that haven't loaded yet keep a placeholder size, so the scroll length is right before any photo arrives */
 main:not(.gmode) .hst .fr.real:not(.ld){width:calc(var(--ar)*60vh);width:calc(var(--ar)*60svh);height:60vh!important;height:60svh!important}
 main:not(.gmode) .hst .fr.real:not(.ld){position:relative}
