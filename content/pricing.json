@@ -117,10 +117,32 @@
     "intro": "Your wedding day is full of moments you’ll want to relive: the nerves before the ceremony, the quiet glances, the dance floor at midnight. I capture it all with elegant, candid coverage and professional editing, so you can be fully present on the day. Coverage is available in the UK and abroad.",
     "packages": [
       {
-        "name": "Engagement Shoots",
+        "name": "Engagement Standard",
         "price": "£350",
         "best_for": "Engagements and pre-wedding shoots",
-        "details": "50% off when you book it with your wedding\nUp to 2 hours · 20 edited photos · 1 location\nHalf day · 30 edited photos · 2 locations\nHalf day · 50 edited photos · unlimited locations\n2-hour studio shoot · 25 edited photos\n3-hour studio shoot · 40 edited photos"
+        "group": "Engagement Shoots · 50% off when you book with your wedding",
+        "details": "2 hours\n25 edited photos\nUp to 2 locations in the same city\nPlanning call, with outfit and location advice\nUse in your save-the-dates and wedding website"
+      },
+      {
+        "name": "Engagement Premium",
+        "price": "£450",
+        "best_for": "Engagements and pre-wedding shoots",
+        "group": "Engagement Shoots · 50% off when you book with your wedding",
+        "details": "3 hours\n45 edited photos\nUnlimited locations in the same city\nOutfit change\nPlanning call, with outfit and location advice\nUse in your save-the-dates and wedding website"
+      },
+      {
+        "name": "Studio Engagement Standard",
+        "price": "£465",
+        "best_for": "Studio engagement shoots",
+        "group": "Engagement Shoots · 50% off when you book with your wedding",
+        "details": "2 hours\n25 edited photos\nPhotography studio, hire included\nPlanning call, with outfit and location advice\nUse in your save-the-dates and wedding website"
+      },
+      {
+        "name": "Studio Engagement Premium",
+        "price": "£595",
+        "best_for": "Studio engagement shoots",
+        "group": "Engagement Shoots · 50% off when you book with your wedding",
+        "details": "3 hours\n45 edited photos\nPhotography studio, hire included\nOutfit change\nPlanning call, with outfit and location advice\nUse in your save-the-dates and wedding website"
       },
       {
         "name": "Civil, Elopement, Microwedding & Registry",
