@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Make small, compressed copies of the Event and Portrait photos.
+"""Make small, compressed copies of the Event, Portrait and Services photos.
 
-The strip/grid on those pages show these small copies (media/thumbs/<name>.jpg);
+The strip/grid and the Services panels show these small copies (media/thumbs/<name>.jpg);
 the full-size photo only loads when someone taps a photo to enlarge it.
 Run:  python3 tools/make_thumbs.py        (needs Pillow: pip install pillow)
 Only missing or outdated copies are made, so it is quick to re-run.
@@ -10,7 +10,7 @@ import json, os, sys
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LISTS = ["content/event-photos.json", "content/portrait-photos.json"]
+LISTS = ["content/event-photos.json", "content/portrait-photos.json", "content/services.json"]
 OUT = os.path.join(ROOT, "media", "thumbs")
 LONG_EDGE, QUALITY = 1200, 72
 
