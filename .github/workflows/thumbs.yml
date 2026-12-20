@@ -1,6 +1,6 @@
 name: Make small copies of new photos
 
-# When photos are added/changed for the Event or Portrait pages (e.g. through the CMS),
+# When photos are added/changed for the Event, Portrait or Services pages (e.g. through the CMS),
 # make their small compressed copies in media/thumbs so the pages stay fast.
 on:
   push:
@@ -8,6 +8,7 @@ on:
     paths:
       - "content/event-photos.json"
       - "content/portrait-photos.json"
+      - "content/services.json"
       - "media/images/**"
   workflow_dispatch:
 
