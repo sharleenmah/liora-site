@@ -16,7 +16,7 @@ function lines(t){return String(t||"").split("\n").map(function(x){return x.trim
 function paras(t){return String(t||"").split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function meta(t){return String(t||"").split("\n").map(function(l){var i=l.indexOf(":");return i<0?null:[l.slice(0,i).trim(),l.slice(i+1).trim()]}).filter(Boolean)}
 function mkph(label,n){var a=[];for(var i=1;i<=n;i++)a.push({img:"",hd:"",caption:label+" "+i,year:""});return a}
-function pho(list,label,n){return A(list,mkph(label,n)).map(function(p,i){return{img:p.img||"",hd:p.hd||"",cap:p.caption||label+" "+(i+1),year:p.year||"",feat:p.featured===true||p.featured==="true"}})}
+function pho(list,label,n,seo){return A(list,mkph(label,n)).map(function(p,i){return{img:p.img||"",hd:p.hd||"",cap:p.caption||(seo||label)+" "+(i+1),year:p.year||"",feat:p.featured===true||p.featured==="true"}})}
 function post(p){var t=p.type||"image",im=Array.isArray(p.images)?p.images:[];if(t=="carousel"){var sl=im.length?im.map(function(s){return{s:s}}):E(3).map(function(s){return{s:s}});[1,2,3].map(function(n){return{v:p["video_"+n],at:parseInt(p["video_"+n+"_at"],10)}}).filter(function(x){return x.v}).sort(function(a,b){return(isNaN(a.at)?1e9:a.at)-(isNaN(b.at)?1e9:b.at)}).forEach(function(x){var k=isNaN(x.at)?sl.length:Math.max(0,Math.min(sl.length,x.at-1));sl.splice(k,0,{s:x.v,vid:1})});return{type:"carousel",src:sl,href:p.link||""}}return t=="video"?{type:"video",src:p.video||"",href:p.link||""}:{type:"image",src:im[0]||"",href:p.link||""}}
 function parseTerms(t){var secs=[],cur=null,para=[],ul=null;
   function ensure(){if(!cur){cur={t:"",b:[]};secs.push(cur)}}
@@ -39,7 +39,7 @@ function build(D){
   if(typeof site.marquee=="string"&&site.marquee.trim())[].forEach.call(document.querySelectorAll("#mq span"),function(s){s.textContent=site.marquee});
   /* data */
   CONTENT.portrait={img:site.my_photo||""};
-  var ptr=pho(D["portrait-photos"],"Portrait",9),evt=pho(D["event-photos"],"Event",9);
+  var ptr=pho(D["portrait-photos"],"Portrait",9,"Portrait photography in Bristol by LIORA Creative Studio, photo"),evt=pho(D["event-photos"],"Event",9,"Event photography in Bristol by LIORA Creative Studio, photo");
   var rp=A(site.random_photos,null);
   var seen={},all=[],yr={};ptr.concat(evt).forEach(function(p){if(p.img)yr[p.img]=p.year});
   /* camera file numbers (IMG_4875) in the file name: close numbers = same shoot, wherever the photo sits in the lists */
@@ -210,7 +210,7 @@ addEventListener("pageshow",function(){if(cv=="ptr"||cv=="evt")sizeHS(cv)});addE
 var lb=$("lb"),lbl=null,lbi=0,lbAlt=false,dragMoved=false;
 function lbShow(id,i,alt){var P=CONTENT.pages[id].photos;lbl=id;lbi=(i+P.length)%P.length;var p=P[lbi],ph=$("lbph");
   var src=alt?p.alt:(p.hd||p.img);
-  if(src){ph.className="lbph real";ph.style.background="none";ph.innerHTML='<img src="'+String(src).replace(/"/g,"%22")+'" alt="">'}
+  if(src){ph.className="lbph real";ph.style.background="none";ph.innerHTML='<img src="'+String(src).replace(/"/g,"%22")+'" alt="'+esc(p.cap||"")+'">'}
   else{ph.className="lbph";ph.innerHTML="";ph.style.setProperty("--ar",alt?(p.arAlt||1.33):(p.ar||AR[lbi%AR.length]));ph.style.background=bg({img:src},lbi+(id=="evt"?5:0)+(alt?9:0))}
   lbAlt=!!alt;
   $("lbc").textContent=(p.year||"")+"  ·  "+(lbi+1)+" / "+P.length+(p.alt!==undefined?"  ·  CLICK IMAGE FOR IN-PLACE VIEW":"");lb.classList.add("on");document.body.classList.add("lock")}
